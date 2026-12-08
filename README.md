@@ -1,9 +1,6 @@
 # 303-404 — Hardware Music Guides
 
-Six single-page interactive courses that share one runtime and design system,
-plus three connected play spaces — Groove Studio, Beat Arcade and Drop Lab —
-and a guided practice home. Everything is synthesized in the browser: no
-samples, no accounts, no build step for the shipped pages.
+Six single-page interactive courses that share one runtime and design system, plus three connected play spaces — Groove Studio, Beat Arcade and Drop Lab — and a guided practice home. Everything is synthesized in the browser: no samples, no accounts, and no build step for the shipped pages.
 
 | Course | Hardware | Length |
 | --- | --- | --- |
@@ -16,130 +13,39 @@ samples, no accounts, no build step for the shipped pages.
 
 ## The courses
 
-- **TD-3 & RD-6** — wiring and basic drum sequencing through acid-bass
-  programming, sync, pattern chaining, performance and troubleshooting.
-  Week 8 is a **Song Bank** of 31 TD-3 pattern cards (original practice
-  patterns, written-out step tables, and patterns transcribed from fan-made
-  charts, each labelled by source type); Week 9 is a **Drum Bank** of 11
-  patterns rendered as TR-808 rhythm pattern sheets across the AC, BD, SD,
-  LT, MT, HT, RS, CP, CB, CY, OH and CH rows, each loading into a synthesized
-  drum engine at its own tempo. Provenance is explicit: unknown tempos are
-  labelled estimates, and six legacy chart entries stay flagged
-  `needsAccentSlideReview` until their source rows can be revalidated.
-- **TR-06** — Pattern Write, then the sequencer features the original 606
-  never had (velocity, sub-step, probability, Step Loop), the Inst locker,
-  analog trigger I/O into a 303, and a USB / Mix In session. Week 1 ships a
-  visual 16-step paper grid for copying patterns onto the hardware; it does
-  not play audio.
-- **DDJ-FLX4** — one eight-week intensive, five applied sessions per week,
-  each week ending in a recorded milestone: wiring and cueing, manual
-  beatmatching, mixer and EQ work, hot cues and loops, FX-led transitions,
-  Camelot harmonic mixing, a planned 28–32 minute energy arc, and a final
-  re-record/export/self-assessment week. The **Transition Bank** holds 12
-  technique cards (not audio), filterable by type and difficulty. Video
-  references are YouTube *search* links, never guessed upload IDs.
-- **MPK Mini MK4** — the only keyboard/pad-controller course. The MK4 makes
-  no sound of its own, and the course says so: part of learning it is
-  learning MPC Beats or a DAW. In the browser, five parameterized drum
-  voices and one subtractive synth voice stand in. Grid cells store a
-  velocity, not a boolean. Three guarantees are enforced by tests: no key
-  can produce an out-of-scale note, chords stack only scale tones (with the
-  Roman numeral read off the intervals actually produced), and Arpeggiator
-  Mutate never leaves the held chord.
-- **Hybrid Live Set** — a follow-on for learners who finished both hardware
-  guides: shared signal flow and clocking, layer roles, coordinated
-  transitions, a 10–12 minute full arrangement, stage-readiness and
-  recovery drills, and genre variants. Week 4 has a dual-pane performance
-  timeline showing the TD-3/RD-6 role and the DDJ-FLX4 role side by side,
-  keyboard-navigable on narrow screens.
-- **Sample & Circuit** — power and routing, live vs step recording, slicing,
-  motion recording, pattern chaining, resampling, performance controls and
-  a final stereo export. The **Slice Bank** holds 15 cards; every bundled
-  sound is deterministically generated in the browser
-  (`sourceType: original_synthesis`) — the repo embeds no commercial
-  recordings. The in-page `SamplerEngine` provides `loadSample()`,
-  transient-based `slice()`, `playSlice()`, OfflineAudioContext-backed
-  `resample()` and stereo PCM `exportWav()` (44.1/48 kHz, 16 or 24 bit).
-  You can also decode your own WAV, AIFF or MP3 locally; imported audio is
-  not persisted.
+- **TD-3 & RD-6** — starts with wiring and basic drum sequencing, then moves through acid-bass programming, sync, pattern chaining, performance and troubleshooting. Week 8 is a **Song Bank** of 31 TD-3 pattern cards (original practice patterns, written-out step tables, and patterns transcribed from fan-made charts, each labelled by source type). Week 9 is a **Drum Bank** of 11 patterns drawn as TR-808 rhythm pattern sheets across the AC, BD, SD, LT, MT, HT, RS, CP, CB, CY, OH and CH rows, each one loading into a synthesized drum engine at its own tempo. Provenance is spelled out: unknown tempos are labelled as estimates, and six legacy chart entries stay flagged `needsAccentSlideReview` until their source rows can be checked again.
+- **TR-06** — Pattern Write first, then the sequencer features the original 606 never had (velocity, sub-step, probability, Step Loop), the Inst locker, analog trigger I/O into a 303, and a USB / Mix In session. Week 1 ships a visual 16-step paper grid for copying patterns onto the hardware. It doesn't play audio.
+- **DDJ-FLX4** — one eight-week intensive, five applied sessions a week, each week ending in a recorded milestone: wiring and cueing, manual beatmatching, mixer and EQ work, hot cues and loops, FX-led transitions, Camelot harmonic mixing, a planned 28–32 minute energy arc, and a final week of re-recording, export and self-assessment. The **Transition Bank** holds 12 technique cards (not audio), filterable by type and difficulty. Video references are YouTube *search* links, never guessed upload IDs.
+- **MPK Mini MK4** — the only keyboard/pad-controller course. The MK4 makes no sound of its own, and the course says so plainly: part of learning it is learning MPC Beats or a DAW. In the browser, five parameterized drum voices and one subtractive synth voice stand in for the real thing. Grid cells store a velocity, not a boolean. Three guarantees are enforced by tests: no key can produce an out-of-scale note, chords stack only scale tones (with the Roman numeral read off the intervals actually produced), and Arpeggiator Mutate never leaves the held chord.
+- **Hybrid Live Set** — a follow-on for learners who've finished both hardware guides: shared signal flow and clocking, layer roles, coordinated transitions, a 10–12 minute full arrangement, stage-readiness and recovery drills, and genre variants. Week 4 has a dual-pane performance timeline showing the TD-3/RD-6 role and the DDJ-FLX4 role side by side, and it's keyboard-navigable on narrow screens.
+- **Sample & Circuit** — power and routing, live vs step recording, slicing, motion recording, pattern chaining, resampling, performance controls and a final stereo export. The **Slice Bank** holds 15 cards. Every bundled sound is generated in the browser (`sourceType: original_synthesis`) — the repo embeds no commercial recordings. The in-page `SamplerEngine` provides `loadSample()`, transient-based `slice()`, `playSlice()`, OfflineAudioContext-backed `resample()` and stereo PCM `exportWav()` (44.1/48 kHz, 16 or 24 bit). You can also decode your own WAV, AIFF or MP3 locally; imported audio isn't persisted.
 
 ## Groove Studio
 
-`groove-studio.html` is the creative workspace the lessons feed into.
-**Use in Groove Studio** on a Song Bank or Drum Bank card starts a separate
-project from that pattern; the starter project is an intro, groove,
-breakdown and return that plays as a one-minute form at 128 BPM.
+`groove-studio.html` is the creative workspace the lessons feed into. **Use in Groove Studio** on a Song Bank or Drum Bank card starts a separate project from that pattern; the starter project is an intro, groove, breakdown and return that plays as a one-minute form at 128 BPM.
 
-- Four independent scenes, each with drum hits, bass notes, rests, accents,
-  slides, mutes, track levels, cutoff, resonance and waveform.
-- All 31 bass patterns and 11 drum patterns are combinable. Drums keep
-  16/32-step lengths and RS/CL or CP/MA switch pairs; bass patterns keep
-  their own cycle, including the shorter 8- and 10-step patterns.
-- Loop a scene and queue the next on a bar boundary, or reorder up to eight
-  arrangement sections totalling 32 bars.
-- Export the arrangement as stereo 44.1 kHz / 16-bit WAV, including 1.1
-  seconds of release tails. Offline export and playback share the same
-  synthesis engine and step events.
-- Record live output (scene launches, mutes, sound changes) via
-  `MediaStreamAudioDestinationNode` and `MediaRecorder`; takes stop after
-  three minutes and do not persist on reload.
-- Projects autosave to browser-local storage, with undo/redo, save-as-copy,
-  and portable `.groove.json` import/export. Invalid imports do not replace
-  current work; quota failures and conflicting edits in another tab are
-  surfaced rather than silently overwriting.
+- Four independent scenes, each with drum hits, bass notes, rests, accents, slides, mutes, track levels, cutoff, resonance and waveform.
+- All 31 bass patterns and 11 drum patterns can be combined. Drums keep 16/32-step lengths and RS/CL or CP/MA switch pairs; bass patterns keep their own cycle, including the shorter 8- and 10-step patterns.
+- Loop a scene and queue the next one on a bar boundary, or reorder up to eight arrangement sections totalling 32 bars.
+- Export the arrangement as stereo 44.1 kHz / 16-bit WAV, including 1.1 seconds of release tails. Offline export and playback share the same synthesis engine and step events.
+- Record live output (scene launches, mutes, sound changes) via `MediaStreamAudioDestinationNode` and `MediaRecorder`; takes stop after three minutes and don't persist on reload.
+- Projects autosave to browser-local storage, with undo/redo, save-as-copy, and portable `.groove.json` import/export. An invalid import won't replace your current work, and quota failures and conflicting edits in another tab are surfaced instead of silently overwriting.
 
-The studio synthesizes its own sounds — an approximation of the instruments,
-not a hardware input or a sample player.
+The studio synthesizes its own sounds — an approximation of the instruments, not a hardware input or a sample player.
 
 ## Beat Arcade
 
-Six short drum-pattern challenges, open from Home or Groove Studio. Hear a
-reference loop, rebuild it on three rows of 16 pads, then **Check my beat**:
-each exactly matching instrument earns one star, with text and pad feedback
-for missing and extra hits. It checks the programmed pattern, not
-performance timing. All six beats are open immediately; you can solo the
-kick, snare or hi-hat, slow playback to 75%, or reveal the reference — hints
-carry no penalty, and there is no timer, streak or course credit. Best
-stars persist under immutable `303-404/arcade/v1/<beat-id>/<stars>` keys and
-a lesser attempt cannot replace a better score.
+Six short drum-pattern challenges, open from Home or Groove Studio. You hear a reference loop, rebuild it on three rows of 16 pads, then hit **Check my beat**: each instrument that matches exactly earns one star, with text and pad feedback for missing and extra hits. It checks the programmed pattern, not your performance timing. All six beats are open right away; you can solo the kick, snare or hi-hat, slow playback to 75%, or reveal the reference — hints carry no penalty, and there's no timer, streak or course credit. Best stars persist under immutable `303-404/arcade/v1/<beat-id>/<stars>` keys, and a worse attempt can't replace a better score.
 
-**Remix Mode** turns any attempt into an A/B pair: A is your original, B an
-independent copy you can edit, with one-click variations (**Add a fill**,
-**Make it sparse**, **Add acid bass** — three original C-minor phrases),
-full-scene undo/redo for up to 40 changes, and bar-queued A/B comparison.
-**Keep this version** saves both scenes as a new Studio project; existing
-projects are never replaced. **Guide my remix** is an optional guided
-variant: hear A, change one hi-hat pad, hear B, pick a reflection
-(**More space**, **More movement**, **Still exploring** — all equally
-valid), and save. It checks the hat edit and the playback, not your taste.
+**Remix Mode** turns any attempt into an A/B pair: A is your original, B an independent copy you can edit, with one-click variations (**Add a fill**, **Make it sparse**, **Add acid bass** — three original C-minor phrases), full-scene undo/redo for up to 40 changes, and bar-queued A/B comparison. **Keep this version** saves both scenes as a new Studio project; existing projects are never replaced. **Guide my remix** is an optional guided variant: hear A, change one hi-hat pad, hear B, pick a reflection (**More space**, **More movement**, **Still exploring** — all equally valid), and save. It checks the hat edit and the playback, not your taste.
 
 ## Drop Lab
 
-A ready-to-play intro, groove, breakdown and return on four large scene
-pads (or keys 1–4). Scene changes queue on the next bar, with separate
-indicators for the scene you hear and the one coming next. Mute drums or
-bass, sweep the bass filter, or reset the current scene. **Make the return
-land** is a guided challenge: play each scene in order for one full bar —
-no score, no saved progress. **Record a take** captures up to 60 seconds of
-live output including scene launches, mutes and filter moves; takes live
-only for the current visit. Sets can be built from an Arcade beat, imported
-from Studio, and saved back to Studio as a separate project.
+A ready-to-play intro, groove, breakdown and return on four large scene pads (or keys 1–4). Scene changes queue on the next bar, with separate indicators for the scene you're hearing and the one coming next. Mute drums or bass, sweep the bass filter, or reset the current scene. **Make the return land** is a guided challenge: play each scene in order for one full bar — no score, no saved progress. **Record a take** captures up to 60 seconds of live output, including scene launches, mutes and filter moves; takes live only for the current visit. Sets can be built from an Arcade beat, imported from Studio, and saved back to Studio as a separate project.
 
 ## Practice home
 
-`index.html` is the home and main menu: routes into guided practice, all
-six courses and Groove Studio free play. Seven original sessions
-("Your first finished groove") each take about 10–15 minutes and end in a
-musical result — a finished groove, a breakdown, a rehearsed return, a kept
-take. Each has three actions, three listening goals, an optional stretch
-challenge and a short reflection. Completing a session requires all three
-goals and a self-assessment; these are self-reported listening checks, not
-automated audio assessment. Checklists and reflections save in the browser
-under `303-404/practice-sessions/v1/<session-id>` keys, and Home resumes
-the most recently saved unfinished session. The practice-day count is
-distinct local dates with a completed session in the last seven calendar
-days. Course cards show saved checklist counts and a **Continue lesson**
-link read from the existing course saves.
+`index.html` is the home and main menu: routes into guided practice, all six courses and Groove Studio free play. Seven original sessions ("Your first finished groove") each take about 10–15 minutes and end in a musical result — a finished groove, a breakdown, a rehearsed return, a kept take. Each has three actions, three listening goals, an optional stretch challenge and a short reflection. To complete a session you need all three goals and a self-assessment; these are self-reported listening checks, not automated audio assessment. Checklists and reflections save in the browser under `303-404/practice-sessions/v1/<session-id>` keys, and Home resumes the most recently saved unfinished session. The practice-day count is the distinct local dates with a completed session in the last seven calendar days. Course cards show saved checklist counts and a **Continue lesson** link read from the existing course saves.
 
 ## Run it
 
@@ -151,11 +57,7 @@ python -m http.server 8000
 npx serve .
 ```
 
-Then open `http://localhost:8000/`. Keep the same hostname and port to keep
-using the same browser saves. Individual `.dc.html` files can be opened
-directly, but browsers may isolate or block `file:` storage, so Home may
-not see saves made that way. The guides load React 18, ReactDOM, Babel
-Standalone and fonts at runtime; audio starts only after a user gesture.
+Then open `http://localhost:8000/`. Keep the same hostname and port if you want to keep using the same browser saves. Individual `.dc.html` files can be opened directly, but browsers may isolate or block `file:` storage, so Home may not see saves made that way. The guides load React 18, ReactDOM, Babel Standalone and fonts at runtime; audio starts only after a user gesture.
 
 Optional auto-refresh dev preview (the shipped pages need no build):
 
@@ -166,17 +68,7 @@ npm run dev        # Vite; requires Node 20.19+ or 22.12+
 
 ## Persistence contract
 
-Every guide persists serializable learner state to versioned, namespaced
-`localStorage` through the shared `DCCourseLogic` adapter in `support.js`,
-under keys `303-404/behringer/v1`, `303-404/tr06/v1`,
-`303-404/ddj-flx4/v1`, `303-404/mpk-mini-mk4/v1`, `303-404/hybrid/v1` and
-`303-404/sample-circuit/v1`. Stored: step, checklists, patterns, mixer and
-knob settings, tempo, selections. Never stored: playing flags, playheads,
-recorder state, audio nodes or contexts, imported audio, object URLs.
-Saves are debounced, skipped when unchanged, and flushed on
-`pagehide`/`visibilitychange`. A version mismatch is ignored; Start Over
-resets in-memory state. Studio projects, Arcade scores, practice sessions
-and course saves are all separate stores.
+Every guide persists serializable learner state to versioned, namespaced `localStorage` through the shared `DCCourseLogic` adapter in `support.js`, under keys `303-404/behringer/v1`, `303-404/tr06/v1`, `303-404/ddj-flx4/v1`, `303-404/mpk-mini-mk4/v1`, `303-404/hybrid/v1` and `303-404/sample-circuit/v1`. Stored: step, checklists, patterns, mixer and knob settings, tempo, selections. Never stored: playing flags, playheads, recorder state, audio nodes or contexts, imported audio, object URLs. Saves are debounced, skipped when nothing changed, and flushed on `pagehide`/`visibilitychange`. A version mismatch is ignored; Start Over resets in-memory state. Studio projects, Arcade scores, practice sessions and course saves are all separate stores.
 
 ## Tests
 
@@ -184,31 +76,17 @@ and course saves are all separate stores.
 npm test
 ```
 
-No install step: the suite uses Node's built-in `node:test` and
-`node:assert` on Node 20+, and GitHub Actions runs it on Node 20 and 22 for
-pushes to `main` and pull requests. Twenty test files in `test/` guard,
-among other things:
+There's no install step: the suite uses Node's built-in `node:test` and `node:assert` on Node 20+, and GitHub Actions runs it on Node 20 and 22 for pushes to `main` and pull requests. Twenty test files in `test/` guard, among other things:
 
-- `structure` — step rendering, unique ids, Course Map behaviour, restart
-  state, accessibility and design-system rules across all six guides
-- `songbank` / `drumbank` / `slicebank` / `transitionbank` — card schemas,
-  provenance, tempo rules, chart/engine agreement
-- `mpk` — scale snapping, scale-only chord stacks, arp orderings, Mutate
-  staying inside the held chord, knob fallback defaults
-- `timing` — lookahead scheduling, exact grids, swing, filter envelopes,
-  pattern-chain boundaries
-- `studio` / `arcade` / `mission` / `drop` — project validation and
-  isolation, exact-lane scoring, immutable best scores, guided-remix
-  progression, scene generation and take capture, all against DOM/audio
-  doubles (no browser layout or sound assessment)
-- `home` / `practice-sessions` / `practice-path` — catalog consistency,
-  honest checklist progress, corrupt-save isolation, quota failure,
-  cross-tab conflicts
-- `boot` — optional Playwright boot check, skipped when Playwright is not
-  installed
+- `structure` — step rendering, unique ids, Course Map behaviour, restart state, accessibility and design-system rules across all six guides
+- `songbank` / `drumbank` / `slicebank` / `transitionbank` — card schemas, provenance, tempo rules, chart/engine agreement
+- `mpk` — scale snapping, scale-only chord stacks, arp orderings, Mutate staying inside the held chord, knob fallback defaults
+- `timing` — lookahead scheduling, exact grids, swing, filter envelopes, pattern-chain boundaries
+- `studio` / `arcade` / `mission` / `drop` — project validation and isolation, exact-lane scoring, immutable best scores, guided-remix progression, scene generation and take capture, all against DOM/audio doubles (no browser layout or sound assessment)
+- `home` / `practice-sessions` / `practice-path` — catalog consistency, honest checklist progress, corrupt-save isolation, quota failure, cross-tab conflicts
+- `boot` — optional Playwright boot check, skipped when Playwright isn't installed
 
-The harness loads each guide's inline component logic against a stub
-runtime and a stub Web Audio API.
+The harness loads each guide's inline component logic against a stub runtime and a stub Web Audio API.
 
 ## Files
 
@@ -242,22 +120,12 @@ docs/full-spec.md                the complete feature specification
 docs/HANDOFF_*.md                maintainer handoff notes per feature
 ```
 
-Two files are generated: after changing course steps, run `npm run catalog`
-and commit `course-catalog.js` (`npm test` detects drift); after changing
-either bank, run `npm run studio:banks` and commit `studio/banks.js`.
+Two files are generated: after changing course steps, run `npm run catalog` and commit `course-catalog.js` (`npm test` detects drift); after changing either bank, run `npm run studio:banks` and commit `studio/banks.js`.
 
-**`support.js` provenance:** it is generated from the external `dc-runtime`
-TypeScript repo. The `DCCourseLogic` block between the
-`__DC_COURSE_SHARED_START__`/`__END__` markers is hand-maintained in this
-repo and must be re-inserted after any rebuild — a blind regeneration drops
-it.
+**`support.js` provenance:** it's generated from the external `dc-runtime` TypeScript repo. The `DCCourseLogic` block between the `__DC_COURSE_SHARED_START__`/`__END__` markers is hand-maintained in this repo and has to be re-inserted after any rebuild — a blind regeneration drops it.
 
 ## Full specification
 
-The complete feature specification — course contracts, Groove Studio and
-Slice Bank behaviour, Beat Arcade rules and persistence details — lives in
-[docs/full-spec.md](docs/full-spec.md). It is the design record for the
-project; this README is the front door.
+The complete feature specification — course contracts, Groove Studio and Slice Bank behaviour, Beat Arcade rules and persistence details — lives in [docs/full-spec.md](docs/full-spec.md). It's the design record for the project; this README is the front door.
 
-Original course code is MIT-licensed (`LICENSE`); dataset and CDN
-attributions are in `THIRD-PARTY-NOTICES.md` and are not re-licensed.
+Original course code is MIT-licensed (`LICENSE`); dataset and CDN attributions are in `THIRD-PARTY-NOTICES.md` and aren't re-licensed.

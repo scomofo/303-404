@@ -66,6 +66,39 @@ npm ci
 npm run dev        # Vite; requires Node 20.19+ or 22.12+
 ```
 
+<!-- course-reference:start -->
+
+## TD-3 and RD-6 reference
+
+The course covers **39 steps**. The Song Bank has 31 cards by default. The Drum Bank contains `DRUM_CARDS`, from which 11 pattern sheets ship by default.
+
+Song cards identify original practice patterns, written-out step tables and patterns transcribed from real fan-made charts using `sourceType`. The common layout does not claim that every pattern originated on a Roland sheet. Notes use `null` for a rest. Check `homeOctave` and `overdrive` for playback and `needsAccentSlideReview` for entries with unverified articulations.
+
+Drum cards identify their sources, including tr808r and GiantSteps. Check `bpmConfirmed` before treating the displayed tempo as authoritative. The `pair` and `voicing` fields describe paired patterns and instrument voicing.
+
+## Hybrid Live Set Guide
+
+| Week | Topic |
+| --- | --- |
+| 1 | Signal Flow & Clocking |
+| 2 | Layer Roles |
+| 3 | Transitions & Drops |
+| 4 | Full Hybrid Arrangement |
+| 5 | Stage Readiness |
+| 6 | Genre Variants |
+
+## TR-06 Guide
+
+| Week | Topic |
+| --- | --- |
+| 1 | Write the first 16 |
+| 2 | The sequencer the 606 never had |
+| 3 | ACB parameters and the Inst locker |
+| 4 | Five outs, one in, a 303 on the other end |
+| 5 | USB, Mix In, and a session with the 303 |
+
+<!-- course-reference:end -->
+
 ## Persistence contract
 
 Every guide persists serializable learner state to versioned, namespaced `localStorage` through the shared `DCCourseLogic` adapter in `support.js`, under keys `303-404/behringer/v1`, `303-404/tr06/v1`, `303-404/ddj-flx4/v1`, `303-404/mpk-mini-mk4/v1`, `303-404/hybrid/v1` and `303-404/sample-circuit/v1`. Stored: step, checklists, patterns, mixer and knob settings, tempo, selections. Never stored: playing flags, playheads, recorder state, audio nodes or contexts, imported audio, object URLs. Saves are debounced, skipped when nothing changed, and flushed on `pagehide`/`visibilitychange`. A version mismatch is ignored; Start Over resets in-memory state. Studio projects, Arcade scores, practice sessions and course saves are all separate stores.
@@ -104,6 +137,7 @@ studio/                          project schema/store, shared audio engine, app
 arcade/                          game targets/scoring, remix, guided mission, app
 drop/                            scene generation/imports, app
 banks/song-cards.js              Song Bank cards (add cards here)
+uploads/                         reference photos of the TD-3 and RD-6
 banks/drum-cards.js              Drum Bank cards (add cards here)
 Behringer Setup Guide.dc.html    TD-3/RD-6 course and audio engines
 TR-06 Guide.dc.html              TR-06 course

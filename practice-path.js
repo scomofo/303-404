@@ -68,12 +68,22 @@
     const initial = P.getSession(params.get('mission'));
     if (!initial) return; // Free play and unknown links leave the studio usable.
     const studio = globalThis.DCStudioSession;
+    // Keep a handoff on this history entry until the session has its own save.
+    // Opening the brief alone must not create a draft or count as practice.
+    const launch = params.has('project')
+      ? P.musicRef({ projectId: params.get('project'), scene: params.get('scene') })
+      : P.musicRef(window.history.state?.practiceMusic);
+    if (params.has('project')) {
+      const url = new URL(window.location.href);
+      for (const key of ['project', 'scene', 'bpm']) url.searchParams.delete(key);
+      try { window.history.replaceState({ practiceMusic: launch }, '', url); } catch { /* The original link still works on reload. */ }
+    }
     let current, unsaved = false;
     $('mini-brief').hidden = false;
     $('mini-brief').addEventListener('click', () => { panel.open = true; });
     $('return-to-session').hidden = false;
     $('return-to-session').addEventListener('click', () => { panel.open = true; });
-    function open(session, focus = false) {
+    function open(session, inherited, focus = false) {
       current = session;
       unsaved = false;
       let record, readError = false;
@@ -158,7 +168,7 @@
           if (!ref || unsaved || readError || (record.projectId && ref.projectId !== record.projectId && !explicit)) return;
           if (ref.projectId !== record.projectId || ref.scene !== record.scene) saveDraft(explicit);
         };
-        studio.enter(session.id, record);
+        studio.enter(session.id, record.projectId ? record : inherited);
       }
       saveLater.addEventListener('click', () => {
         const kept = studio?.save();
@@ -171,8 +181,9 @@
         if (studio && !studio.prepareSwitch()) return false;
         const url = new URL(window.location.href); url.searchParams.set('mission', target.id);
         url.searchParams.delete('project'); url.searchParams.delete('scene');
-        window.history.replaceState(null, '', url);
-        open(target, true);
+        const music = P.musicRef(studio?.saved());
+        window.history.replaceState({ practiceMusic: music }, '', url);
+        open(target, music, true);
         return true;
       }
       session.checks.forEach((text, i) => {
@@ -221,7 +232,7 @@
       if (record.completedAt) feedback.textContent = 'Completed before. Practise again or move to the next session.';
       if (focus) $('guided-session-heading').focus();
     }
-    open(initial);
+    open(initial, launch);
     window.addEventListener('beforeunload', event => {
       if (unsaved) { event.preventDefault(); event.returnValue = ''; }
     });

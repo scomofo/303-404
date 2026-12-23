@@ -166,6 +166,50 @@ test('Guide Boot Check: guides load without errors', { skip: !chromium }, async 
         assert.ok(await page.isVisible('#project-list'));
       } finally { await page.close(); }
     });
+    await t.test('an untouched next session keeps its inherited scene through reload and history navigation', async () => {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      page.setDefaultTimeout(8000);
+      const checkScene = async () => {
+        assert.equal(await page.inputValue('#project-name'), 'Night bus');
+        assert.equal(await page.getAttribute('[data-scene="D"]', 'aria-pressed'), 'true');
+      };
+      try {
+        await page.goto(baseUrl + '/groove-studio.html?mission=pocket');
+        await page.fill('#project-name', 'Night bus');
+        await page.click('[data-scene="D"]');
+        for (const box of await page.locator('.session-check input').all()) await box.check();
+        await page.selectOption('.session-reflection select', 'ready');
+        await page.click('.session-primary');
+        await page.waitForSelector('.session-next');
+        await page.goto(baseUrl + '/beat-arcade.html');
+        await page.click('[data-voice="bd"] [data-step="0"]');
+        await page.click('#open-studio');
+        await page.waitForSelector('#scene-tabs button');
+        assert.notEqual(await page.inputValue('#project-name'), 'Night bus');
+        await page.goto(baseUrl);
+        await page.click('#room-continue');
+        assert.equal(await page.inputValue('.session-choice'), 'bass-space');
+        await checkScene();
+        await page.reload();
+        await checkScene();
+        await page.goBack();
+        assert.equal(await page.textContent('#room-title'), 'Night bus');
+        await page.goForward();
+        await checkScene();
+        assert.equal(await page.evaluate(() => localStorage.getItem('303-404/practice-sessions/v1/bass-space')), null);
+        await page.selectOption('.session-choice', 'variation');
+        await page.reload();
+        await checkScene();
+        await page.evaluate(() => {
+          const record = JSON.parse(localStorage.getItem('303-404/practice-sessions/v1/pocket'));
+          localStorage.removeItem('303-404/studio/project/' + record.projectId);
+        });
+        await page.reload();
+        assert.match(await page.textContent('#error'), /missing or unreadable/);
+        assert.ok(await page.isVisible('#project-list'));
+        assert.equal(await page.inputValue('#project-name'), 'My first groove');
+      } finally { await page.close(); }
+    });
     await t.test('sampler keeps slider focus and renders audible pattern edits into a four-bar WAV', async () => {
       const page = await browser.newPage();
       page.setDefaultTimeout(8000);

@@ -345,7 +345,8 @@
   const params = new URLSearchParams(window.location.search);
   const selections = { bass: params.get('bass'), drums: params.get('drums'), bpm: Number(params.get('bpm')) };
   const fromBank = banks.bass.some(c => c.id === selections.bass) || banks.drums.some(c => c.id === selections.drums);
-  const requestedProject = params.get('project');
+  // Guided links are resolved by practice-path after it reads the session save.
+  const requestedProject = globalThis.DCPracticeSessions?.getSession(params.get('mission')) ? null : params.get('project');
   if (requestedProject && !fromBank) {
     const requested = projects.get(requestedProject);
     if (requested) {

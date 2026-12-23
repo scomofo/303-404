@@ -18,6 +18,7 @@ export function buildCatalog() {
         steps: inst.STEPS.map(step => ({
           id: step.id, title: step.title, week: step.weekTag,
           items: step.items?.length || 0,
+          ...(inst.optionalStep(step) ? { optional: true } : {}),
         })),
       };
     } finally {

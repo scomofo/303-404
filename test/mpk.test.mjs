@@ -512,3 +512,43 @@ test('every lesson names a source and a week the course actually has', () => {
     assert.doesNotMatch(lesson.title, /https?:/, `lesson ${lesson.id} carries a URL in its title`);
   }
 });
+
+test('MPK physical banks and starter labels match the hardware and sequencer respectively', () => {
+  const { inst } = loadComponent(MPK);
+  assert.match(inst.LAYOUT_PARTS.find(p => p.id === 'banks').blurb, /two banks of eight/);
+  assert.ok(inst.LAYOUT_PARTS.some(p => p.id === 'midi'));
+  const view = renderStep(inst, inst.STEPS.findIndex(s => s.id === 'w3-2'));
+  assert.equal(view.progressionLabel, 'i–VI–iv–v');
+  assert.equal(view.progSlots.map(s => s.degreeLabel).join('–'), view.progressionLabel);
+  const lofi = inst.STYLES.find(style => style.id === 'lofi');
+  assert.ok(lofi.beat['a-hat'].some(([col]) => col % 2), 'swing needs a delayed hat');
+});
+
+test('MPK preview preserves edits on play, remembers the original after reload and can undo a keep', t => {
+  const { inst, dispose } = loadComponent(MPK);
+  t.after(dispose);
+  const index = inst.STEPS.findIndex(s => s.id === 'w6-1');
+  const styles = () => renderStep(inst, index);
+  inst.toggleBeatCell('a-kick', 2);
+  const original = JSON.parse(JSON.stringify(inst.styleSnapshot(inst.state)));
+  styles().styleCards[0].load();
+  assert.ok(styles().previewingStyle);
+  assert.equal(styles().styleCards[1].locked, true);
+  inst.toggleBeatCell('a-kick', 1);
+  styles().styleCards[0].load();
+  assert.equal(inst.state.songPlaying, true);
+  assert.equal(inst.state.beat['a-kick'][1], 88);
+  inst.stopAll();
+  const second = loadComponent(MPK);
+  t.after(second.dispose);
+  second.inst.setState(JSON.parse(JSON.stringify(inst.snapshotForPersist())));
+  const restored = () => renderStep(second.inst, index);
+  restored().keepStyle();
+  assert.equal(restored().previewingStyle, false);
+  assert.equal(second.inst.state.beat['a-kick'][1], 88);
+  restored().currentStep.items[0].toggle();
+  restored().undoStyle();
+  assert.equal(restored().canUndoStyle, false);
+  assert.deepEqual(second.inst.styleSnapshot(second.inst.state), original);
+  assert.equal(restored().currentStep.items[0].checked, true);
+});

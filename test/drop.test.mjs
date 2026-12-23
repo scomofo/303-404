@@ -186,7 +186,17 @@ test('recording failures preserve previous takes, restore controls, and replace 
   assert.equal(a.$('take-preview').src, first); assert.equal(a.revoked.length, 0); assert.equal(a.timers.size, 0);
   assert.equal(a.$('record').disabled, false); assert.match(a.$('error').textContent, /Codec failed/);
   await a.$('record').fire('click'); await a.$('record').fire('click'); a.recorders[2].finish(); await flush();
-  assert.deepEqual(a.revoked, [first]); assert.notEqual(a.$('take-preview').src, first);
+  assert.deepEqual(a.revoked, []); assert.notEqual(a.$('take-preview').src, first);
+  assert.equal(a.$('take-preview-previous').src, first);
+  assert.equal(a.$('download-take-previous').href, first);
+  assert.notEqual(a.$('download-take-previous').download, a.$('download-take').download);
+  a.window.confirm = () => false;
+  await a.$('record').fire('click'); assert.equal(a.recorders.length, 3);
+  await a.$('download-take-previous').fire('click');
+  await a.$('record').fire('click'); await a.$('record').fire('click'); a.recorders[3].finish(); await flush();
+  assert.deepEqual(a.revoked, [first]);
+  await a.window.fire('pagehide', { persisted: false });
+  assert.equal(a.revoked.length, 3);
   const unavailable = app({ failRecorder: true }); await unavailable.$('record').fire('click');
   assert.equal(unavailable.$('record').disabled, false); assert.match(unavailable.$('record-status').textContent, /unavailable/);
 });

@@ -12,7 +12,7 @@ This handoff describes the code that is present on the branch containing it. It 
 | Module | File | Current scope | Primary interactive features |
 | --- | --- | --- | --- |
 | #1 — TD-3/RD-6 Guide | `Behringer Setup Guide.dc.html` | 10 weeks, 39 steps, 31 Song Bank cards, 11 Drum Bank sheets | Course Map, checklists, RD-6/TD-3 editors and audio, Song Bank, Drum Bank, performance exercises |
-| #4 — Hybrid Live Set | `Hybrid Live Set.dc.html` | 6 weeks, 20 total steps including overview and completion | Course Map, independent checklists, visual layer mutes, selectable dual-pane performance timeline |
+| #4 — Hybrid Live Set | `Hybrid Live Set.dc.html` | 6 weeks, 20 total steps including overview and completion | Course Map, independent checklists, visual layer mutes, tempo-aware timeline, rig notes and recovery timer |
 
 > Counts verified 2026-09-03 via `test/harness.mjs` (`Behringer: 39 steps / 31 songs / 11 drums; Hybrid: 20 steps / 6 week-intro steps`). `test/structure.test.mjs` pins the README step/week counts; keep this table in sync when bank data changes.
 
@@ -24,7 +24,7 @@ The Course Map can jump directly to any step. Checklist state records what the l
 
 ### Module #4: Hybrid Live Set Guide
 
-The Hybrid guide is a follow-on course for learners who already know the TD-3/RD-6 and DDJ-FLX4 material. It combines those systems conceptually into a six-week performance workflow. It does not import progress or engines from the other guides and keeps its own independent in-memory state.
+The Hybrid guide is a follow-on course for learners who already know the TD-3/RD-6 and DDJ-FLX4 material. It combines those systems conceptually into a six-week performance workflow. It stores its own progress and rig notes under `303-404/hybrid/v1`. The exercises use visual prompts and a stopwatch. Performers supply their own equipment and verify clocking by ear.
 
 Its performance map currently contains these sections:
 
@@ -49,10 +49,10 @@ Shared dependencies:
 
 - `support.js` — generated DC runtime. It loads and hosts the component/template system and supplies state integration. It does **not** contain the TD-3, RD-6, Drum Bank, or Hybrid audio engines. The `DCCourseLogic` block between `__DC_COURSE_SHARED_START__` and `__DC_COURSE_SHARED_END__` is explicitly hand-maintained in this repo; preserve it when regenerating the surrounding runtime.
 - `_ds/` — Organic design-system assets and CSS variables. Use its color, spacing, radius, typography, and shadow tokens instead of hardcoded visual values.
-- React 18 and ReactDOM — loaded from a CDN by `support.js`.
-- Babel Standalone — also loaded by the runtime when required.
+- React 18 and ReactDOM load from `vendor/` through `support.js`. The fonts are local too.
+- Babel Standalone is only needed for external JSX imports. The runtime pins it on unpkg.
 
-There is no application build step. The guides can be opened directly, but a local static server is the more reliable development path. Internet access is required for the CDN dependencies and fonts unless they are vendored locally.
+Use a local static server. There is no application build step. Manuals and video search links require internet access.
 
 ### Where the audio code lives
 
@@ -89,7 +89,7 @@ completion separately from lesson position. Both guides link back through
 **Dismiss** action; use Start Over to reset a course. After changing lesson
 titles, IDs or checklist lengths, run `npm run catalog` to update the home data.
 
-The Song Bank does not currently have a favorites feature.
+Both banks store pins (`sbPinned`, `dbPinned`) and the last two distinct previews (`sbRecent`, `dbRecent`) by card ID. Start Over clears them. The current filter, expanded chart and uncommitted drum tempo stay in memory and clear on navigation.
 
 ### `initialState()` is the reset contract
 
@@ -113,6 +113,18 @@ The Hybrid checklist currently uses local step ids such as `w1-1` and `w5-1`. Th
 Do not persist transient audio objects, timers, oscillators, or Web Audio nodes. Persist serializable learner state only, and version the stored schema so future migrations are possible.
 
 ## 4. Module #1 — Data and Behavior Rules
+
+### Hardware instructions
+
+Use the model-specific [RD-6 Quick Start Guide](https://cdn-media.empowertribe.com/c0380d2b03584de98e96f57f6c8b99b4/RD-6_QSG_WW.pdf) (pp. 16–17, 34–35 and 52–53) and [TD-3-MO Quick Start Guide](https://cdn-media.empowertribe.com/0bb5115060fa46eabc939cefcac50001/QSG_BE_0718-ABX_TD-3-MO_WW.pdf) (pp. 20–21, 38–39 and 56–59). Protect saved patterns before writing or clearing, power down before patching and start with low monitoring levels.
+
+The RD-6 guide describes TS patching and lists TRS sync with clock on the tip and start on the ring. Verify cable, pulse rate and start order on the physical units before promising simultaneous starts. Check the first downbeat, drift and restart. Browser sounds and control presets illustrate listening exercises. The guide cannot verify a hardware performance.
+
+### Card previews and Live Morph
+
+Each card has a Play/Stop control. The active title, tempo and playback position remain visible while browsing. Expand a chart to see the full source and steps. Use **Pinned** for a practice list or **Last two** to compare recent auditions. The Studio link includes the card ID and playback tempo. A source estimate is marked on the card.
+
+Week 10 Live Morph can use the Week 2 line or a Song Bank card at its own BPM and length. The exercise follows its pitches, waveform, accents, slides and rests. Cutoff and resonance update on the next scheduled notes. Soft Attack rounds only non-accented attacks. Drive and envelope controls are illustrative and do not overwrite source data.
 
 ### Song Bank: `SONG_CARDS`
 
@@ -143,7 +155,7 @@ Exactly six chart entries currently carry `needsAccentSlideReview: true`:
 
 These flags are transparent provenance warnings. Do not remove, hide, or set them to false without revalidating the original accent and slide rows and updating the corresponding tests.
 
-*Status 2026-09-23:* re-checked during the `scout/quick-wins` pass. The source comments in `Behringer Setup Guide.dc.html` confirm these six accent/slide arrays were merged from scanned "ML-303 Pattern Chart" worksheets whose lower ●/○/— row is now understood as note/tie/rest — and the scans are not stored anywhere in this repo. The correct rows cannot be determined from any in-repo source, so per the Safe-Change Rules (preserve source omissions instead of inventing Song or Drum Bank facts) the flags stay as-is. To resolve: obtain the original ML-303 Pattern Chart worksheet images, revalidate each card's accent/slide rows against them, clear the flags, and update the `test/songbank.test.mjs` / `test/studio.test.mjs` expectations.
+*Status 2026-09-23:* re-checked during the `scout/quick-wins` pass. The source comments in `banks/song-cards.js` confirm these six accent/slide arrays were merged from scanned "ML-303 Pattern Chart" worksheets whose lower ●/○/— row is now understood as note/tie/rest — and the scans are not stored anywhere in this repo. The correct rows cannot be determined from any in-repo source, so per the Safe-Change Rules (preserve source omissions instead of inventing Song or Drum Bank facts) the flags stay as-is. To resolve: obtain the original ML-303 Pattern Chart worksheet images, revalidate each card's accent/slide rows against them, clear the flags, and update the `test/songbank.test.mjs` / `test/studio.test.mjs` expectations.
 
 ### Drum Bank: `DRUM_CARDS`
 
@@ -185,14 +197,7 @@ Never change one side without the other. `test/drumbank.test.mjs` explicitly gua
 
 #### Card loading and tempo behavior
 
-Loading a Drum Bank card currently:
-
-1. stops any running Drum Bank sequence;
-2. copies the card's rows into component state;
-3. stores its step count, BPM, switch-pair settings, and selected id;
-4. waits for the learner to press **Play Pattern**.
-
-Loading does **not** automatically resume or retrigger playback.
+**Play** loads a different card and starts it in the same gesture. **Stop** ends playback. Loading alone, as in the worked example, still copies the rows, length, tempo, switch pairs and selected ID without playing. A closed hat shortens a simultaneous or ringing open hat. The tempo field commits on Enter or when focus leaves it. Committing restarts a playing pattern and preserves the chosen volume, including zero.
 
 When Play is pressed, the scheduler captures the loaded length and computes a sixteenth-note duration as:
 
@@ -215,10 +220,17 @@ PR #14 originally used a 0.3-second noise buffer for a one-second cymbal envelop
 The Hybrid guide owns these state fields:
 
 ```text
-step, dialogOpen, checks, muteRd6, muteTd3, muteFlx4, perfmapSel
+step, dialogOpen, checks, muteRd6, muteTd3, muteFlx4, perfmapSel,
+bpm, rigNote, recoveryNote, recoverySeconds
 ```
 
 It does not read Module #1 or DDJ-FLX4 completion state. Its checklist arrays are keyed by Hybrid step id and Start Over clears them.
+
+### Signal path
+
+Week 1 routes the RD-6 and TD-3-MO to two mono line inputs and the FLX4 stereo master to a separate pair on an external mixer. Monitor or record that mixer for the full set. The FLX4 connects to a host device with a checked library and backup.
+
+The hardware clock option uses RD-6 internal clock and TD-3-MO trigger input at matching rates. The computer option sends MIDI clock to both USB destinations. Rehearse the DJ deck match manually unless the rig has a tested shared clock. Record the host, connections, rate and start order. Check the first downbeat, stop, restart and drift over 32 bars on the actual devices.
 
 ### Performance timeline
 
@@ -231,12 +243,17 @@ It does not read Module #1 or DDJ-FLX4 completion state. Its checklist arrays ar
 - `rd6`
 - `td3`
 - `flx4`
+- `fallback`
 
-Selecting a section updates `perfmapSel`; the detail card then shows the three device roles for that section. The scroll region has `tabIndex="0"`, an accessible name, internal horizontal overflow, and keyboard selection. Selection calls `scrollIntoView()` when the browser exposes it.
+The five sections total 630 seconds. The tempo slider covers 60–200 BPM. In 4/4, each cumulative boundary is `Math.round(elapsedSeconds * bpm / 240)`. Rounding the boundary once keeps consecutive ranges contiguous. At 128 BPM the set spans 336 bars.
+
+Selecting a section updates `perfmapSel`. The detail card shows the three device roles, bar range and fallback for that section. The scroll region has `tabIndex="0"`, an accessible name, internal horizontal overflow, and keyboard selection. Selection calls `scrollIntoView()` when the browser exposes it.
 
 ### Layer mutes
 
-The RD-6, TD-3, and FLX4 mute buttons are visual practice controls. They do not mute real audio, connect to another module, or operate hardware. Their state is independent, appears during phrase practice and the performance map, and resets through `initialState()`.
+The RD-6, TD-3, and FLX4 mute buttons are visual practice controls. They do not mute real audio, connect to another module, or operate hardware. The mutes appear in phrase practice, the performance map and the recovery drill. Start Over resets them.
+
+The Week 4 and Week 5 drill marks the TD-3 muted and the DJ deck live while timing the bass return. The learner performs the mute and return physically. Stopping the timer marks the bass live and stores elapsed seconds to one decimal place. The last completed time, observation and rig note survive reload when saving succeeds. A running timer stays in memory. Leaving the lesson cancels it.
 
 ### Timeline accessibility boundary
 
@@ -289,7 +306,8 @@ node --test \
 - RD-6, TD-3, and FLX4 descriptions for every section;
 - independent checklist state and reset behavior;
 - Course Map grouping;
-- independent visual layer mutes and reset behavior.
+- independent visual layer mutes and reset behavior
+- consecutive bar counts, fallback descriptions, recovery timing and saved observations.
 
 It does **not** execute React DOM, calculate responsive layout, or prove physical scrolling in a real browser.
 
@@ -334,16 +352,19 @@ http://localhost:8000/Hybrid%20Live%20Set.dc.html
 
 - Click through Week 1 to Week 10.
 - Use Course Map to visit every week and return focus after closing it.
-- Load and play representative Song Bank cards.
+- Play consecutive Song Bank cards, compare **Last two** and pin one.
+- Play “Are You There” and verify the display wraps at ten steps. Open **See the playing steps**, try Live Morph and adjust the filter.
+- Check that **Use in Groove Studio** transfers the selected card and its playback tempo.
 - Check both 16- and 32-step Drum Bank sheets on desktop and a narrow viewport.
 - Verify horizontal sheet scrolling remains inside the card.
 - Confirm Play, Stop, navigation, and Start Over leave no audio running.
-- Refresh once and confirm the currently documented memory-only reset behavior.
+- Reload and verify pins, recent cards and checks survive in a writable browser. Confirm playback remains stopped.
 
 ### Module #4 browser pass
 
 - Click every performance section and confirm the detail card changes correctly.
 - Toggle each layer mute independently in phrase practice and the performance map.
+- Change the tempo, check consecutive bar numbers and rehearse a fallback. Start and stop the recovery timer, enter an observation, reload and verify the time and note.
 - Tick Week 1 and Week 5 items, then confirm Start Over clears both.
 - Exercise Course Map focus trapping and return focus.
 - On a narrow viewport, verify internal horizontal scrolling, page-width containment, Tab focus, and Left/Right/Home/End behavior.
@@ -354,11 +375,11 @@ http://localhost:8000/Hybrid%20Live%20Set.dc.html
 | --- | --- | --- | --- |
 | Learner progress persistence | #1 and #4 | Shipped 2026-09-03 | Versioned localStorage (`303-404/behringer/v1`, `303-404/hybrid/v1`); transients excluded, guarded by `test/regression.test.mjs` |
 | Six legacy Song Bank charts need accent/slide source revalidation | #1 | Medium | `needsAccentSlideReview: true` remains on the six named cards |
-| No real-browser regression coverage for responsive layout, focus, scrolling, or CDN/runtime boot | #1 and #4 | Medium | Node tests inspect logic and limited markup only (static smoke only, per 2026-09-03 decision; no Playwright) |
+| No real-browser regression coverage for responsive layout, focus, scrolling, or runtime boot | #1 and #4 | Medium | Node tests inspect logic and limited markup only (static smoke only, per 2026-09-03 decision; no Playwright) |
 | Cymbal buffer fix lacks a direct duration regression test | #1 | Shipped 2026-09-03 | `test/regression.test.mjs` asserts 1.1s buffer ≥ longest voice + tail |
-| CDN dependencies limit offline use | #1 and #4 | Low (keep-CDN decision 2026-09-03) | Pinned unpkg + SRI + CSP; no vendoring |
+| External resources require internet access | #1 and #4 | Low | The core runtime and fonts ship locally. Manuals, video links and optional JSX imports can require a network. |
 
-YouTube search links belong to the DDJ-FLX4 Practice Plan and are outside this two-module handoff. MPK synth and Mutate behavior are also outside scope and should not appear as Module #4 issues.
+YouTube search links belong to the DDJ-FLX4 intensive and are outside this two-module handoff. MPK synth and Mutate behavior are also outside scope and should not appear as Module #4 issues.
 
 ## 9. Safe-Change Rules
 
@@ -392,7 +413,7 @@ Before merging changes to these modules:
 
 Use these in order:
 
-1. Current module code and data in the two `.dc.html` files.
+1. Current module code in both `.dc.html` files and card data in `banks/`.
 2. Focused assertions in `test/songbank.test.mjs`, `test/drumbank.test.mjs`, `test/timing.test.mjs`, `test/hybrid.test.mjs`, and shared assertions in `test/structure.test.mjs`.
 3. `package.json` for the test command and supported Node version.
 4. `README.md` for user-facing intent, checked against implementation.
@@ -407,7 +428,7 @@ Tests are executable specifications for the behavior they assert, but they are n
 | Song Bank source types are `original` / `written` / `transcribed` | Actual values are `practice` / `chart` / `table` |
 | The Hybrid guide ships a dual-pane, scrollable, keyboard-focusable timeline | The draft was initially ahead of the implementation; this branch now ships the timeline and keyboard selection, while real layout still requires browser QA |
 | Hybrid tests enforce horizontal keyboard scrolling | They now guard markup and selection logic, but the Node harness still cannot prove physical browser scrolling |
-| Drum-card loading retriggers playback at the new BPM | Loading stops playback and stores the new BPM; the learner presses Play to start a new scheduler |
+| Drum-card loading retriggers playback at the new BPM | Loading alone stops playback and stores the new BPM. The card Play button loads and plays in one action. |
 | Hybrid checklist keys are globally namespaced | They are local step ids inside an independent component; module namespacing becomes necessary if persistence is shared |
 | Adding a DOM control necessarily requires harness-stub changes | The harness does not render the DOM; only logic that uses missing browser globals may need stubs |
 | Node 20 is required because it introduced `node:test` | Node 20+ is the repository support policy and CI matrix |

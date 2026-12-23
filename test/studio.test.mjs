@@ -389,3 +389,27 @@ test('default transport timers retain their browser receiver', () => {
     transport.stop(); assert.equal(cancelled, true);
   } finally { scope.setTimeout = previousTimer; scope.clearTimeout = previousCancel; }
 });
+
+test('an editable comparison and selected scene round-trip without mutating the original', () => {
+  const project = fresh(), original = P.copy(project.scenes[3]);
+  project.lastScene = 'D';
+  project.original = original;
+  const store = new P.ProjectStore(storage());
+  store.save(project);
+  assert.equal(store.isCurrent(project.id), true);
+  const saved = store.list().projects[0];
+  assert.equal(P.defaultScene(saved), 'D');
+  saved.scenes[3].drums.rows.bd.length = 0;
+  assert.deepEqual(plain(saved.original), plain(original));
+  assert.throws(() => P.validateProject({ ...project, original: { ...original, id: 'Z' } }));
+  assert.throws(() => P.validateProject({ ...project, original: { ...original, mix: {} } }));
+  assert.equal(P.defaultScene({ arrangement: [{ scene: 'A', bars: 4 }] }), 'A');
+});
+
+test('bank handoffs use explicit tempo or the selected tempo and reject out-of-range values', () => {
+  const bass = banks.bass[0];
+  assert.equal(P.createProject(banks, { bass: bass.id }).bpm, bass.bpm);
+  assert.equal(P.createProject(banks, { bass: bass.id, bpm: 147 }).bpm, 147);
+  assert.equal(P.createProject(banks, { bass: bass.id, bpm: 400 }).bpm, bass.bpm);
+  assert.equal(P.createProject(banks, { drums: banks.drums[0].id }).bpm, banks.drums[0].bpm);
+});

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import '../arcade/game.js';
 import assert from 'node:assert/strict';
 import { loadComponent, readGuide, renderStep } from './harness.mjs';
 
@@ -115,4 +116,33 @@ test('README TR-06 week table lists every built week', () => {
   assert.ok(section, 'README is missing a TR-06 Guide section');
   const rows = (section.split('\n## ')[0].match(/^\| \d+ \|/gm) || []).length;
   assert.equal(rows, weeks, 'README TR-06 week table does not list every built week');
+});
+
+test('each Arcade reference uses the original hits and keeps the paper grid and self-report separate', () => {
+  const { inst } = loadComponent(FILE);
+  const i = inst.STEPS.findIndex(s => s.showGrid);
+  const view = () => renderStep(inst, i);
+  view().gridRows[0].cells[3].toggle();
+  const before = structuredClone(inst.state.grid);
+  assert.ok(inst.references.length >= 6);
+  assert.equal(view().hasBeat, false);
+  for (const beat of globalThis.DCBeatArcade.CHALLENGES) {
+    inst.setState({referenceId:beat.id, hiddenRows:[]});
+    assert.equal(view().playedBeat, false);
+    assert.equal(view().beatTitle, beat.title + ' · ' + beat.bpm + ' BPM');
+    view().referenceRows.forEach((row, j) => {
+      const steps = row.steps.filter(s => s.cls === 'hit').map(s => s.number - 1);
+      assert.deepEqual(steps, beat.rows[['bd','sd','ch'][j]]);
+    });
+    view().referenceRows[2].toggle();
+    assert.equal(view().referenceRows[2].shown, false);
+    view().togglePlayed();
+    assert.equal(view().playedBeat, true);
+    assert.deepEqual(inst.state.grid, before);
+    assert.deepEqual(inst.state.checks, {});
+  }
+  assert.deepEqual(inst.snapshotForPersist().playedReferences, inst.references.map(b => b.id));
+  inst.restart();
+  assert.equal(view().hasBeat, false);
+  assert.deepEqual(inst.state.playedReferences, []);
 });

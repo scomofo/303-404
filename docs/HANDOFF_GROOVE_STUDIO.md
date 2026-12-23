@@ -1,15 +1,18 @@
 # Groove Studio
 
 The studio adds a creative destination to the six-course app. Open it from the
-home or course header; the Behringer bank cards also pass a specific pattern in
-`?bass=<id>` or `?drums=<id>`. These links create a new project, preserving saved
-ones. No imported audio or hardware connection is required.
+home or course header. Behringer cards pass a pattern and playback tempo with
+`?bass=<id>&bpm=<tempo>` or `?drums=<id>&bpm=<tempo>`. Older links without a
+tempo use the selected card’s BPM. These links create a new project and preserve
+saved projects. No imported audio or hardware connection is required.
 
 ## Ownership and data
 
 - `studio/project.js`: `DCStudioProject`, version 1, four ordered scenes A–D.
   Each scene owns separate drum, bass, source and mix objects. The arrangement
-  references scenes by ID, with 1–8 sections and at most 32 bars.
+  references scenes by ID, with 1–8 sections and at most 32 bars. Optional
+  fields `original` and `lastScene` keep the comparison and selected scene.
+  The session record can reference this project by ID and scene.
 - Drum steps are 16 or 32; bass lengths are 2–32. All hit, accent and slide
   positions are zero-based. Notes are names such as `F#2`, with `null` for rests.
   A slide belongs to the note that leads into the next note.
@@ -58,8 +61,7 @@ extension, has a three-minute cap, and stops tracks/disconnects capture on finis
 The app pauses playback when hidden and saves edits on page exit. Changing
 tempo, arrangement, project, undo or redo stops transport. Pattern and scene
 sound edits affect steps not already in the lookahead queue. Master changes
-ramp over 15 ms. The latest live take has a playback/download URL until replaced
-or the page is discarded; project backups do not include it.
+ramp over 15 ms. The latest two successful takes have separate download URLs until replaced or discarded. A third take prompts before replacing an undownloaded take. Backups contain no audio.
 
 ## Validation and remaining checks
 

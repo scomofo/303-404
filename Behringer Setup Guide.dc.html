@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for unpkg React/Babel is enforced in support.js cdnScriptFor(). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
+<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for local React and optional Babel is enforced in support.js cdnScriptFor(). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>TD-3 &amp; RD-6 Guide</title>
+<script src="./practice-activity.js"></script>
 <script src="./support.js"></script>
 <script src="./banks/song-cards.js"></script>
 <script src="./banks/drum-cards.js"></script>
@@ -16,7 +17,45 @@
 <helmet>
 <link rel="stylesheet" href="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/styles.css">
 <script src="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/_ds_bundle.js"></script>
-<style>a{color:var(--color-accent);} a:hover{color:var(--color-accent-700);}</style>
+<style>a{color:var(--color-accent);} a:hover{color:var(--color-accent-700);}
+.note-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 4px;justify-items:center;padding:3px}
+@media(max-width:490px){.note-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bank-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;isolation:isolate}
+.bank-list .btn,.bank-actions .btn{min-height:42px;height:auto;white-space:normal;line-height:1.3;padding:9px 12px;text-align:center}
+.bank-list .btn{scroll-margin-top:100px}
+.bank-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bank-list .btn[aria-pressed="true"]{background:var(--color-accent);color:var(--color-bg)}
+.bank-card{padding:14px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-bg);overflow-wrap:anywhere;min-width:0}
+.bank-card h3{font-size:19px;line-height:1.13;margin:0 0 5px}
+.bank-card p,.bank-list p{font-size:13px;line-height:1.45;margin:0}
+.bank-card .bank-actions{margin-top:10px}
+.bank-current{position:sticky;top:0;z-index:1;padding:10px 12px;background:var(--color-accent-100);color:var(--color-text);border-radius:var(--radius-md);display:flex;align-items:center;gap:8px;min-height:74px}
+.bank-actions input{accent-color:var(--color-accent)}
+input[aria-label="Drum pattern tempo in BPM"]{font-size:16px;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-divider);border-radius:var(--radius-sm);min-height:42px}
+.bank-current strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bank-current small{display:block;font-size:12px;font-variant-numeric:tabular-nums}
+.bank-list summary{cursor:pointer;padding:9px 0;font-size:14px;font-weight:600}
+.bank-card [role=region]{margin-top:14px}
+.bank-list [role=region]{scroll-margin-top:100px}
+.morph-controls{display:grid;gap:12px;font-size:14px}
+.morph-controls label{display:grid;gap:4px;min-width:0}
+.morph-controls input,.morph-controls select{width:100%;margin:0;min-width:0;height:42px;accent-color:var(--color-accent)}
+.morph-controls select{font-size:16px;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-divider);border-radius:var(--radius-sm);padding:0 8px}
+.performance-sections{display:flex;border-radius:var(--radius-md);min-height:44px}
+@media(max-width:760px){
+.performance-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+.performance-sections button{min-height:44px;border-radius:var(--radius-md);font-size:13px!important}
+}
+@media(max-width:650px){
+main .card{padding:var(--space-4)!important}
+main .seg{max-width:100%;flex-wrap:wrap}
+.bank-card{padding:12px}
+.bank-list .btn{font-size:12px;padding:9px 10px}
+.bank-card .bank-actions .btn{flex:1 1 auto}
+.bank-card .bank-actions a.btn{flex-basis:100%}
+.bank-current{font-size:14px}
+}
+</style>
 </helmet>
 <div style="min-height:100vh;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);display:flex;flex-direction:column;">
 
@@ -64,15 +103,20 @@
                 <ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                   <li>Behringer TD-3-MO Acid Synthesizer</li>
                   <li>Behringer RD-6-BK Drum Machine</li>
-                  <li>1x 3.5mm TS patch cable (Clock Sync)</li>
-                  <li>2x 1/4" TS audio cables</li>
+                  <li>3.5 mm sync cable compatible with your devices (see Week 3)</li>
+                  <li>Two ¼-inch audio cables for the unbalanced main outputs</li>
                   <li>Audio Mixer or Audio Interface with Headphones/Speakers</li>
                   <li>USB or 5-pin MIDI cable (optional, for Week 6 external sync)</li>
                 </ul>
               </li>
             </ul>
           </div>
+          <p style="font-size:14px;margin:0;line-height:1.5;">The browser synthesizes practice sounds. It cannot read your hardware, verify cabling or back up your patterns. Use the TD-3-MO instructions for that model. The original TD-3 has different controls.</p>
           <button type="button" class="btn btn-primary" onclick="{{ goNext }}" style="align-self:flex-start;">Start Week 1 →</button>
+          <div class="bank-actions">
+            <button type="button" class="btn btn-secondary" onclick="{{ openSongs }}">Song Bank</button>
+            <button type="button" class="btn btn-secondary" onclick="{{ openDrums }}">Drum Bank</button>
+          </div>
         </div>
       </sc-if>
 
@@ -95,198 +139,93 @@
             </sc-if>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            <sc-for list="{{ currentStep.items }}" as="item" hint-placeholder-count="3">
-              <div style="display:flex;flex-direction:column;gap:4px;">
-                <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;">
-                  <input type="checkbox" checked="{{ item.checked }}" onchange="{{ item.toggle }}" style="margin-top:4px;width:18px;height:18px;accent-color:var(--color-accent);flex:none;" />
-                  <span style="{{ item.textStyle }}font-size:14.5px;line-height:1.5;">{{ item.text }}</span>
-                </label>
-                <sc-if value="{{ item.hasSub }}" hint-placeholder-val="{{ false }}">
-                  <ul style="margin:0 0 0 30px;padding-left:18px;font-size:13.5px;opacity:.8;display:flex;flex-direction:column;gap:3px;">
-                    <sc-for list="{{ item.subitems }}" as="sub" hint-placeholder-count="4">
-                      <li>{{ sub }}</li>
-                    </sc-for>
-                  </ul>
+          <sc-if value="{{ currentStep.showBank }}" hint-placeholder-val="{{ false }}">
+            <section class="bank-list" aria-label="{{ bankTitle }}">
+              <div class="bank-current">
+                <div style="min-width:0;flex:1;">
+                  <strong title="{{ bankNow }}">{{ bankNow }}</strong>
+                  <small>{{ bankPosition }}</small>
+                </div>
+                <sc-if value="{{ bankSelected }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" class="btn btn-primary" onclick="{{ bankPlayToggle }}" aria-label="{{ bankPlayName }}">{{ bankPlayLabel }}</button>
                 </sc-if>
               </div>
-            </sc-for>
-          </div>
-
-          <sc-if value="{{ currentStep.showKnobs }}" hint-placeholder-val="{{ false }}">
-            <div>
-              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin-bottom:10px;">Knob positions</div>
-              <div style="display:flex;gap:var(--space-4);flex-wrap:wrap;">
-                <sc-for list="{{ currentStep.knobs }}" as="knob" hint-placeholder-count="3">
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:84px;">
-                    <div style="width:56px;height:56px;border-radius:50%;background:var(--color-neutral-300);box-shadow:var(--shadow-sm);position:relative;">
-                      <div style="position:absolute;bottom:50%;left:50%;width:3px;height:22px;margin-left:-1.5px;background:var(--color-accent-700);border-radius:2px;transform-origin:50% 100%;transform:rotate({{ knob.rot }}deg);"></div>
+              <details>
+                <summary>See the playing steps</summary>
+                <p>{{ bankHelp }}</p>
+                <sc-if value="{{ bankSelected }}" hint-placeholder-val="{{ false }}">
+                  <sc-if value="{{ currentStep.showSongBank }}" hint-placeholder-val="{{ false }}">
+                  <div style="overflow-x:auto;">
+                    <div class="note-strip">
+                      <sc-for list="{{ sbCells }}" as="c" hint-placeholder-count="16">
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:40px;">
+                          <div style="width:40px;height:40px;border-radius:8px;background:{{ c.bg }};border:{{ c.border }};display:flex;align-items:center;justify-content:center;">
+                            <span style="font-size:11px;font-weight:700;color:{{ c.textColor }};">{{ c.note }}</span>
+                          </div>
+                          <div style="display:flex;gap:2px;height:6px;align-items:center;">
+                            <sc-if value="{{ c.accent }}" hint-placeholder-val="{{ false }}">
+                              <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent-2-600);"></span>
+                            </sc-if>
+                            <sc-if value="{{ c.slide }}" hint-placeholder-val="{{ false }}">
+                              <span style="width:12px;height:3px;border-radius:2px;background:var(--color-accent-700);"></span>
+                            </sc-if>
+                          </div>
+                        </div>
+                      </sc-for>
                     </div>
-                    <div style="font-size:11.5px;font-weight:600;text-align:center;">{{ knob.label }}</div>
-                    <div style="font-size:10.5px;opacity:.6;">{{ knob.hourLabel }}</div>
                   </div>
-                </sc-for>
-              </div>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showSwitches }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <sc-for list="{{ currentStep.switches }}" as="sw" hint-placeholder-count="2">
-                <span class="tag tag-outline">{{ sw.label }}: {{ sw.value }}</span>
-              </sc-for>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showCablesAudio }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Signal path — tap to mark connected</div>
-              <sc-for list="{{ cablesAudio }}" as="c" hint-placeholder-count="2">
-                <button type="button" onclick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-md);border:1px dashed var(--color-divider);background:var(--color-surface);cursor:pointer;text-align:left;">
-                  <span class="tag tag-neutral" style="flex:none;">{{ c.from }}</span>
-                  <span style="flex:1 1 40px;min-width:40px;height:2px;background:{{ c.lineColor }};"></span>
-                  <span class="tag tag-neutral" style="flex:none;">{{ c.to }}</span>
-                  <span style="width:9px;height:9px;border-radius:50%;background:{{ c.dotColor }};flex:none;"></span>
-                  <span style="font-size:12px;opacity:.7;white-space:nowrap;">{{ c.statusText }}</span>
-                </button>
-              </sc-for>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showSync }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Sync cable — tap to mark connected</div>
-              <sc-for list="{{ syncCable }}" as="c" hint-placeholder-count="1">
-                <button type="button" onclick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-md);border:1px dashed var(--color-divider);background:var(--color-surface);cursor:pointer;text-align:left;">
-                  <span class="tag tag-neutral" style="flex:none;">{{ c.from }}</span>
-                  <span style="flex:1 1 40px;min-width:40px;height:2px;background:{{ c.lineColor }};"></span>
-                  <span class="tag tag-neutral" style="flex:none;">{{ c.to }}</span>
-                  <span style="width:9px;height:9px;border-radius:50%;background:{{ c.dotColor }};flex:none;"></span>
-                  <span style="font-size:12px;opacity:.7;white-space:nowrap;">{{ c.statusText }}</span>
-                </button>
-              </sc-for>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showRd6 }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">{{ rd6GridTitle }}</div>
-                <button type="button" class="btn btn-primary" onclick="{{ rd6PlayToggle }}" aria-pressed="{{ rd6Playing }}" aria-label="Play RD-6 pattern">{{ rd6PlayLabel }}</button>
-              </div>
-              <div style="overflow-x:auto;">
-                <div style="display:flex;flex-direction:column;gap:5px;min-width:600px;padding:2px;">
-                  <sc-for list="{{ rd6Rows }}" as="row" hint-placeholder-count="5">
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <div style="width:64px;font-size:11px;font-weight:700;flex:none;">{{ row.label }}</div>
-                      <div style="display:flex;gap:4px;">
-                        <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="16">
-                          <button type="button" onclick="{{ cell.toggle }}" style="{{ cell.style }}" aria-label="{{ cell.label }}" aria-pressed="{{ cell.pressed }}"></button>
-                        </sc-for>
-                      </div>
+                    <button type="button" class="btn btn-secondary" onclick="{{ openMorph }}">Try this in Live Morph</button>
+                  </sc-if>
+                  <sc-if value="{{ currentStep.showDrumBank }}" hint-placeholder-val="{{ false }}">
+                  <div style="overflow-x:auto;">
+                    <div style="{{ dbGridStyle }}">
+                      <sc-for list="{{ dbRowsView }}" as="row" hint-placeholder-count="5">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                          <div style="width:30px;flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;opacity:.6;">{{ row.label }}</div>
+                          <div style="display:flex;gap:3px;">
+                            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="16">
+                              <div style="{{ c.style }}"></div>
+                            </sc-for>
+                          </div>
+                        </div>
+                      </sc-for>
                     </div>
-                  </sc-for>
+                  </div>
+                  </sc-if>
+                </sc-if>
+              </details>
+              <sc-if value="{{ currentStep.showDrumBank }}" hint-placeholder-val="{{ false }}">
+                <div class="bank-actions">
+                  <label>Tempo <input type="number" min="40" max="240" step="1" value="{{ drumTempo }}" onchange="{{ editDrumTempo }}" onblur="{{ commitDrumTempo }}" onkeydown="{{ drumTempoKey }}" aria-label="Drum pattern tempo in BPM" inputmode="numeric" disabled="{{ dbNoCard }}" style="width:74px;padding:8px;" /> BPM</label>
+                  <label>Volume <input type="range" min="0" max="1" step="0.05" value="{{ drumVolume }}" onchange="{{ setDbMasterVolume }}" aria-label="Drum bank volume" style="width:110px;" /></label>
                 </div>
-              </div>
-              <div style="min-height:20px;font-size:12px;margin-top:6px;" aria-live="polite">{{ rd6PlayheadLabel }}</div>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showShuffle }}" hint-placeholder-val="{{ false }}">
-            <div>
-              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin-bottom:8px;">Shuffle amount</div>
-              <div class="seg" style="align-self:flex-start;" role="radiogroup" aria-label="Shuffle amount">
-                <sc-for list="{{ shuffleOptions }}" as="opt" hint-placeholder-count="4">
-                  <label class="seg-opt">
-                    <input type="radio" name="shuffle" checked="{{ opt.checked }}" onchange="{{ opt.select }}" />
-                    {{ opt.label }}
-                  </label>
+              </sc-if>
+              <div class="bank-actions" role="group" aria-label="Filter cards">
+                <sc-for list="{{ bankFilters }}" as="filter" hint-placeholder-count="3">
+                  <button type="button" class="btn btn-secondary" onclick="{{ filter.apply }}" aria-pressed="{{ filter.pressed }}">{{ filter.label }}</button>
                 </sc-for>
               </div>
-              <p style="font-size:13px;opacity:.75;margin:8px 0 0;">Hit Play Pattern above and compare — shuffle delays every other 16th note.</p>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showRd6Chain }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Chain playback — Pattern 1 → Pattern 2</div>
-                <button type="button" class="btn btn-primary" onclick="{{ rd6ChainPlayToggle }}" aria-pressed="{{ rd6Playing }}" aria-label="Play RD-6 chain">{{ rd6ChainPlayLabel }}</button>
-              </div>
-              <div style="display:flex;gap:10px;">
-                <sc-for list="{{ rd6ChainSlots }}" as="slot" hint-placeholder-count="2">
-                  <div style="{{ slot.style }}">{{ slot.label }}</div>
-                </sc-for>
-              </div>
-              <p style="font-size:12.5px;opacity:.7;margin:0;">Each pattern loops once (16 steps), then the chain advances — just like PATTERN CHAIN mode on the hardware.</p>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showTd3Pitch }}" hint-placeholder-val="{{ false }}">
-            <div style="overflow-x:auto;">
-              <div style="display:flex;gap:6px;min-width:680px;padding:2px;">
-                <sc-for list="{{ td3PitchCells }}" as="c" hint-placeholder-count="16">
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;">
-                    <div style="font-size:9px;opacity:.5;">{{ c.num }}</div>
-                    <div style="width:40px;height:36px;border-radius:8px;background:var(--color-neutral-200);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">{{ c.note }}</div>
-                  </div>
-                </sc-for>
-              </div>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showTd3Time }}" hint-placeholder-val="{{ false }}">
-            <div style="overflow-x:auto;">
-              <div style="display:flex;gap:6px;min-width:680px;padding:2px;">
-                <sc-for list="{{ td3TimeCells }}" as="c" hint-placeholder-count="16">
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:40px;">
-                    <div style="font-size:9px;opacity:.5;">{{ c.num }}</div>
-                    <div style="width:40px;height:28px;border-radius:8px;background:var(--color-neutral-200);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">{{ c.note }}</div>
-                    <button type="button" onclick="{{ c.toggleAccent }}" style="{{ c.accentBtnStyle }}" aria-label="{{ c.accentLabel }}" aria-pressed="{{ c.accentPressed }}">ACC</button>
-                    <button type="button" onclick="{{ c.toggleSlide }}" style="{{ c.slideBtnStyle }}" aria-label="{{ c.slideLabel }}" aria-pressed="{{ c.slidePressed }}">SLIDE</button>
-                  </div>
-                </sc-for>
-              </div>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showTd3Fx }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:14px;">
-              <div>
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin-bottom:8px;">Overdrive</div>
-                <div class="seg" style="align-self:flex-start;" role="radiogroup" aria-label="Overdrive">
-                  <sc-for list="{{ overdriveOptions }}" as="opt" hint-placeholder-count="4">
-                    <label class="seg-opt">
-                      <input type="radio" name="overdrive" checked="{{ opt.checked }}" onchange="{{ opt.select }}" />
-                      {{ opt.label }}
-                    </label>
-                  </sc-for>
-                </div>
-              </div>
-              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;width:fit-content;">
-                <input type="checkbox" checked="{{ softAttackOn }}" onchange="{{ toggleSoftAttack }}" style="width:18px;height:18px;accent-color:var(--color-accent);" />
-                <span style="font-size:14px;">Soft Attack (rounder pluck)</span>
-              </label>
-              <p style="font-size:12.5px;opacity:.7;margin:0;">Hit Play Bassline below and compare with these on and off.</p>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showSongBank }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:26px;">
-              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Song bank — every card as its own pattern chart</div>
-
-              <sc-for list="{{ songCards }}" as="card" hint-placeholder-count="3">
-                <div style="{{ card.wrapStyle }}">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-                    <div style="display:flex;align-items:center;gap:13px;">
-                      <span role="img" aria-label="Roland" style="{{ chartMarkStyle }}"></span>
-                      <span style="font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1;">Roland</span>
-                      <span style="font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1;">TB-303</span>
-                    </div>
-                    <button type="button" class="{{ card.loadClass }}" onclick="{{ card.load }}" aria-pressed="{{ card.pressed }}" aria-label="{{ card.loadName }}">{{ card.loadLabel }}</button>
+              <sc-if value="{{ bankEmpty }}" hint-placeholder-val="{{ false }}"><p>{{ bankHint }}</p></sc-if>
+              <sc-for list="{{ bankCards }}" as="card" hint-placeholder-count="3">
+                <article class="bank-card" style="{{ card.wrapStyle }}">
+                  <h3>{{ card.title }}</h3>
+                  <p><strong>{{ card.bpmLabel }}</strong> · {{ card.lengthLabel }}</p>
+                  <p>{{ card.credit }}</p>
+                  <sc-if value="{{ card.review }}" hint-placeholder-val="{{ false }}">
+                    <p><strong>Unverified accent and slide marks</strong></p>
+                  </sc-if>
+                  <div class="bank-actions">
+                    <button type="button" class="btn btn-primary" onclick="{{ card.audition }}" aria-label="{{ card.playName }}">{{ card.playLabel }}</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ card.pin }}" aria-pressed="{{ card.pinned }}" aria-label="{{ card.pinName }}">{{ card.pinLabel }}</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ card.expand }}" aria-expanded="{{ card.expanded }}" aria-label="{{ card.chartName }}">{{ card.chartLabel }}</button>
                     <a class="btn btn-secondary" href="{{ card.studioHref }}" aria-label="{{ card.studioName }}">Use in Groove Studio</a>
                   </div>
-
+                  <sc-if value="{{ card.isOpen }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
+                      <span role="img" aria-label="Roland" style="{{ chartMarkStyle }}"></span>
+                      <p>{{ card.chartGuide }}</p>
+                    </div>
+                    <sc-if value="{{ currentStep.showSongBank }}" hint-placeholder-val="{{ false }}">
                   <div role="region" aria-label="{{ card.title }} pattern chart" tabIndex="0" style="overflow-x:auto;">
                    <div style="{{ card.boxStyle }}">
                     <div style="display:flex;">
@@ -370,59 +309,8 @@
                     </div>
                    </div>
                   </div>
-                </div>
-              </sc-for>
-
-              <p style="font-size:11px;opacity:.55;margin:0;">A blank cell means this pattern's source did not provide that value — author, pattern group, bank and knob positions included. Down / Up is measured against the home octave printed in the notes block. The bottom row uses the template's note/tie/rest notation, so ● is a step that sounds and — is a rest; this engine has no ties, so the legend's ○ never appears. ENV MOD stays blank on every card because the engine models filter decay but not modulation depth.</p>
-
-              <sc-if value="{{ sbHasCard }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;flex-direction:column;gap:8px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">{{ sbTitle }}</div>
-                    <button type="button" class="btn btn-primary" onclick="{{ sbPlayToggle }}" aria-pressed="{{ sbPlaying }}" aria-label="Play song bank">{{ sbPlayLabel }}</button>
-                  </div>
-                  <div style="overflow-x:auto;">
-                    <div style="display:flex;gap:6px;min-width:680px;padding:2px;">
-                      <sc-for list="{{ sbCells }}" as="c" hint-placeholder-count="16">
-                        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:40px;">
-                          <div style="width:40px;height:40px;border-radius:8px;background:{{ c.bg }};border:{{ c.border }};display:flex;align-items:center;justify-content:center;">
-                            <span style="font-size:11px;font-weight:700;color:{{ c.textColor }};">{{ c.note }}</span>
-                          </div>
-                          <div style="display:flex;gap:2px;height:6px;align-items:center;">
-                            <sc-if value="{{ c.accent }}" hint-placeholder-val="{{ false }}">
-                              <span style="width:6px;height:6px;border-radius:50%;background:var(--color-accent-2-600);"></span>
-                            </sc-if>
-                            <sc-if value="{{ c.slide }}" hint-placeholder-val="{{ false }}">
-                              <span style="width:12px;height:3px;border-radius:2px;background:var(--color-accent-700);"></span>
-                            </sc-if>
-                          </div>
-                        </div>
-                      </sc-for>
-                    </div>
-                  </div>
-                  <div style="min-height:20px;font-size:12px;margin-top:6px;" aria-live="polite">{{ sbPlayheadLabel }}</div>
-                </div>
-              </sc-if>
-              <p style="font-size:12px;opacity:.6;margin:0;">The bank mixes original practice patterns, fan-chart transcriptions and supplied written step tables. Every source type uses the same sheet-inspired programming layout as a visualization; the layout does not imply that each pattern came from a printed Roland sheet. Add your own in the Song Bank file, banks/song-cards.js — it opens with a template to copy; see the README.</p>
-            </div>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showDrumBank }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:26px;">
-              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Drum bank — every card as its own rhythm pattern sheet</div>
-
-              <sc-for list="{{ drumCards }}" as="card" hint-placeholder-count="3">
-                <div style="{{ card.wrapStyle }}">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-                    <div style="display:flex;align-items:center;gap:13px;">
-                      <span role="img" aria-label="Roland" style="{{ chartMarkStyle }}"></span>
-                      <span style="font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1;">Roland</span>
-                      <span style="font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1;">TR-808</span>
-                    </div>
-                    <button type="button" class="{{ card.loadClass }}" onclick="{{ card.load }}" aria-pressed="{{ card.pressed }}" aria-label="{{ card.loadName }}">{{ card.loadLabel }}</button>
-                    <a class="btn btn-secondary" href="{{ card.studioHref }}" aria-label="{{ card.studioName }}">Use in Groove Studio</a>
-                  </div>
-
+                    </sc-if>
+                    <sc-if value="{{ currentStep.showDrumBank }}" hint-placeholder-val="{{ false }}">
                   <div role="region" aria-label="{{ card.title }} pattern sheet" tabIndex="0" style="overflow-x:auto;">
                     <div style="{{ card.boxStyle }}">
                       <div style="display:flex;">
@@ -454,39 +342,217 @@
                       </div>
                     </div>
                   </div>
-                </div>
+                    </sc-if>
+                  </sc-if>
+                </article>
               </sc-for>
-
-              <p style="font-size:11px;opacity:.55;margin:0;">A greyed row is a voice the pattern never plays; a dashed box is something its source never recorded. The sheet is a consistent way to read all three source types and does not imply that a pattern was printed on a Roland sheet.</p>
-
-              <sc-if value="{{ dbHasCard }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;flex-direction:column;gap:8px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3);">
-                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">{{ dbTitle }}</div>
-                    <div style="display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;">
-                      <label style="font-size:13px;">Tempo <input type="number" min="40" max="240" onchange="{{ setDbTempo }}" aria-label="Drum pattern tempo in BPM" style="width:76px;padding:8px;" /> BPM</label>
-                      <label style="font-size:13px;">Volume <input type="range" min="0" max="1" step="0.05" onchange="{{ setDbMasterVolume }}" aria-label="Master volume" style="width:100px;" /></label>
-                      <button type="button" class="btn btn-primary" onclick="{{ dbPlayToggle }}" aria-pressed="{{ dbPlaying }}" aria-label="Play drum bank">{{ dbPlayLabel }}</button>
-                    </div>
-                  </div>
-                  <div style="overflow-x:auto;">
-                    <div style="{{ dbGridStyle }}">
-                      <sc-for list="{{ dbRowsView }}" as="row" hint-placeholder-count="5">
-                        <div style="display:flex;align-items:center;gap:8px;">
-                          <div style="width:30px;flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;opacity:.6;">{{ row.label }}</div>
-                          <div style="display:flex;gap:3px;">
-                            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="16">
-                              <div style="{{ c.style }}"></div>
-                            </sc-for>
-                          </div>
-                        </div>
-                      </sc-for>
-                    </div>
-                  </div>
-                  <div style="min-height:20px;font-size:12px;margin-top:6px;" aria-live="polite">{{ dbPlayheadLabel }}</div>
-                </div>
+              <sc-if value="{{ currentStep.showSongBank }}" hint-placeholder-val="{{ false }}">
+                <p>This layout does not imply that each pattern came from a printed Roland sheet. Blank fields have no source setting. Down / Up refers to the home octave. ● marks a sounding step and — a rest. The engine does not model ties or envelope modulation depth.</p>
               </sc-if>
-              <p style="font-size:12px;opacity:.6;margin:0;">The bank mixes patterns transcribed from recordings, genre templates from production literature, and one pattern this course wrote itself. Every card names its source. Add your own in the Drum Bank file, banks/drum-cards.js — it opens with a template to copy; see the README.</p>
+              <sc-if value="{{ currentStep.showDrumBank }}" hint-placeholder-val="{{ false }}">
+                <p>A grey row is unused. A dashed field has no recorded value. The common template does not imply that a pattern was printed on a Roland sheet.</p>
+              </sc-if>
+            </section>
+          </sc-if>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <sc-for list="{{ currentStep.items }}" as="item" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;">
+                  <input type="checkbox" checked="{{ item.checked }}" onchange="{{ item.toggle }}" style="margin-top:4px;width:18px;height:18px;accent-color:var(--color-accent);flex:none;" />
+                  <span style="{{ item.textStyle }}font-size:14.5px;line-height:1.5;">{{ item.text }}</span>
+                </label>
+                <sc-if value="{{ item.hasSub }}" hint-placeholder-val="{{ false }}">
+                  <ul style="margin:0 0 0 30px;padding-left:18px;font-size:13.5px;opacity:.8;display:flex;flex-direction:column;gap:3px;">
+                    <sc-for list="{{ item.subitems }}" as="sub" hint-placeholder-count="4">
+                      <li>{{ sub }}</li>
+                    </sc-for>
+                  </ul>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+
+          <details style="font-size:13px;line-height:1.6;overflow-wrap:anywhere;">
+            <summary style="cursor:pointer;">Check the manufacturer’s instructions</summary>
+            <p><a href="https://cdn-media.empowertribe.com/c0380d2b03584de98e96f57f6c8b99b4/RD-6_QSG_WW.pdf" target="_blank" rel="noopener noreferrer">RD-6 Quick Start Guide v3 ↗</a> · Controls pp. 16–17, setup, clock and patterns pp. 34–35, connectors pp. 52–53.</p>
+            <p><a href="https://cdn-media.empowertribe.com/0bb5115060fa46eabc939cefcac50001/QSG_BE_0718-ABX_TD-3-MO_WW.pdf" target="_blank" rel="noopener noreferrer">TD-3-MO Quick Start Guide v3 ↗</a> · Controls pp. 20–21, setup and sync pp. 38–39, patterns and tracks pp. 56–59.</p>
+          </details>
+          <sc-if value="{{ currentStep.showKnobs }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin-bottom:10px;">Knob positions</div>
+              <div style="display:flex;gap:var(--space-4);flex-wrap:wrap;">
+                <sc-for list="{{ currentStep.knobs }}" as="knob" hint-placeholder-count="3">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:84px;">
+                    <div style="width:56px;height:56px;border-radius:50%;background:var(--color-neutral-300);box-shadow:var(--shadow-sm);position:relative;">
+                      <div style="position:absolute;bottom:50%;left:50%;width:3px;height:22px;margin-left:-1.5px;background:var(--color-accent-700);border-radius:2px;transform-origin:50% 100%;transform:rotate({{ knob.rot }}deg);"></div>
+                    </div>
+                    <div style="font-size:11.5px;font-weight:600;text-align:center;">{{ knob.label }}</div>
+                    <div style="font-size:10.5px;opacity:.6;">{{ knob.hourLabel }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showSwitches }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <sc-for list="{{ currentStep.switches }}" as="sw" hint-placeholder-count="2">
+                <span class="tag tag-outline">{{ sw.label }}: {{ sw.value }}</span>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showCablesAudio }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Signal path — tap to mark connected</div>
+              <sc-for list="{{ cablesAudio }}" as="c" hint-placeholder-count="2">
+                <button type="button" onclick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-md);border:1px dashed var(--color-divider);background:var(--color-surface);cursor:pointer;text-align:left;">
+                  <span class="tag tag-neutral" style="flex:none;">{{ c.from }}</span>
+                  <span style="flex:1 1 40px;min-width:40px;height:2px;background:{{ c.lineColor }};"></span>
+                  <span class="tag tag-neutral" style="flex:none;">{{ c.to }}</span>
+                  <span style="width:9px;height:9px;border-radius:50%;background:{{ c.dotColor }};flex:none;"></span>
+                  <span style="font-size:12px;opacity:.7;white-space:nowrap;">{{ c.statusText }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showSync }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Sync cable — tap to mark connected</div>
+              <sc-for list="{{ syncCable }}" as="c" hint-placeholder-count="1">
+                <button type="button" onclick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-md);border:1px dashed var(--color-divider);background:var(--color-surface);cursor:pointer;text-align:left;">
+                  <span class="tag tag-neutral" style="flex:none;">{{ c.from }}</span>
+                  <span style="flex:1 1 40px;min-width:40px;height:2px;background:{{ c.lineColor }};"></span>
+                  <span class="tag tag-neutral" style="flex:none;">{{ c.to }}</span>
+                  <span style="width:9px;height:9px;border-radius:50%;background:{{ c.dotColor }};flex:none;"></span>
+                  <span style="font-size:12px;opacity:.7;white-space:nowrap;">{{ c.statusText }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showRd6 }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">{{ rd6GridTitle }}</div>
+                <button type="button" class="btn btn-primary" onclick="{{ rd6PlayToggle }}" aria-pressed="{{ rd6Playing }}" aria-label="Play RD-6 pattern">{{ rd6PlayLabel }}</button>
+              </div>
+              <div style="overflow-x:auto;">
+                <div style="display:flex;flex-direction:column;gap:5px;min-width:736px;padding:2px;">
+                  <sc-for list="{{ rd6Rows }}" as="row" hint-placeholder-count="5">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div style="position:sticky;left:0;background:var(--color-bg);width:52px;font-size:11px;font-weight:700;flex:none;">{{ row.label }}</div>
+                      <div style="display:flex;gap:4px;">
+                        <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="16">
+                          <button type="button" onclick="{{ cell.toggle }}" style="{{ cell.style }}" aria-label="{{ cell.label }}" aria-pressed="{{ cell.pressed }}"></button>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="min-height:20px;font-size:12px;margin-top:6px;" aria-live="off">{{ rd6PlayheadLabel }}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showShuffle }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin-bottom:8px;">Shuffle amount</div>
+              <div class="seg" style="align-self:flex-start;" role="radiogroup" aria-label="Shuffle amount">
+                <sc-for list="{{ shuffleOptions }}" as="opt" hint-placeholder-count="4">
+                  <label class="seg-opt">
+                    <input type="radio" name="shuffle" checked="{{ opt.checked }}" onchange="{{ opt.select }}" />
+                    {{ opt.label }}
+                  </label>
+                </sc-for>
+              </div>
+              <p style="font-size:13px;opacity:.75;margin:8px 0 0;">Hit Play Pattern above and compare — shuffle delays every other 16th note.</p>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showRd6Chain }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Chain playback — Pattern 1 → Pattern 2</div>
+                <button type="button" class="btn btn-primary" onclick="{{ rd6ChainPlayToggle }}" aria-pressed="{{ rd6Playing }}" aria-label="Play RD-6 chain">{{ rd6ChainPlayLabel }}</button>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <sc-for list="{{ rd6ChainSlots }}" as="slot" hint-placeholder-count="2">
+                  <div style="{{ slot.style }}">{{ slot.label }}</div>
+                </sc-for>
+              </div>
+              <p style="font-size:12.5px;opacity:.7;margin:0;">The browser alternates the two 16-step patterns. Hold the first and tap the last pattern button on the RD-6 to chain them.</p>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showTd3Pitch }}" hint-placeholder-val="{{ false }}">
+            <div style="overflow-x:auto;">
+              <div class="note-strip">
+                <sc-for list="{{ td3PitchCells }}" as="c" hint-placeholder-count="16">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;">
+                    <div style="font-size:9px;opacity:.5;">{{ c.num }}</div>
+                    <div style="width:40px;height:36px;border-radius:8px;background:var(--color-neutral-200);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">{{ c.note }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showTd3Time }}" hint-placeholder-val="{{ false }}">
+            <div style="overflow-x:auto;">
+              <div class="note-strip">
+                <sc-for list="{{ td3TimeCells }}" as="c" hint-placeholder-count="16">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:40px;">
+                    <div style="font-size:9px;opacity:.5;">{{ c.num }}</div>
+                    <div style="width:40px;height:28px;border-radius:8px;background:var(--color-neutral-200);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">{{ c.note }}</div>
+                    <button type="button" onclick="{{ c.toggleAccent }}" style="{{ c.accentBtnStyle }}" aria-label="{{ c.accentLabel }}" aria-pressed="{{ c.accentPressed }}">ACC</button>
+                    <button type="button" onclick="{{ c.toggleSlide }}" style="{{ c.slideBtnStyle }}" aria-label="{{ c.slideLabel }}" aria-pressed="{{ c.slidePressed }}">SLIDE</button>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ currentStep.showMorph }}" hint-placeholder-val="{{ false }}">
+            <div class="morph-controls">
+              <label>Choose a bassline
+                <select value="{{ morphId }}" onchange="{{ chooseMorph }}">
+                  <option value="">Week 2 · 120 BPM</option>
+                  <sc-for list="{{ morphCards }}" as="choice" hint-placeholder-count="2">
+                    <option value="{{ choice.id }}">{{ choice.label }}</option>
+                  </sc-for>
+                </select>
+              </label>
+              <span>{{ morphDescription }}</span>
+              <label><span>Cutoff · {{ morphCutoff }} Hz</span>
+                <input type="range" min="200" max="2800" step="10" value="{{ morphCutoff }}" onchange="{{ setMorphCutoff }}" aria-label="Cutoff in hertz" />
+              </label>
+              <label><span>Resonance · Q {{ morphResonance }}</span>
+                <input type="range" min="1" max="24" step="1" value="{{ morphResonance }}" onchange="{{ setMorphResonance }}" aria-label="Resonance" />
+              </label>
+              <p style="margin:0;font-size:13px;">These are browser approximations. Try your own settings here. The original sheet stays intact.</p>
+            </div>
+          </sc-if>
+          <sc-if value="{{ currentStep.showTd3Fx }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin-bottom:8px;">Overdrive</div>
+                <div class="seg" style="align-self:flex-start;" role="radiogroup" aria-label="Overdrive">
+                  <sc-for list="{{ overdriveOptions }}" as="opt" hint-placeholder-count="4">
+                    <label class="seg-opt">
+                      <input type="radio" name="overdrive" checked="{{ opt.checked }}" onchange="{{ opt.select }}" />
+                      {{ opt.label }}
+                    </label>
+                  </sc-for>
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;width:fit-content;">
+                <input type="checkbox" checked="{{ softAttackOn }}" onchange="{{ toggleSoftAttack }}" style="width:18px;height:18px;accent-color:var(--color-accent);" />
+                <span style="font-size:14px;">Soft Attack · non-accented notes</span>
+              </label>
+              <p style="font-size:12.5px;opacity:.7;margin:0;">Hit Play Bassline below and compare with these on and off.</p>
             </div>
           </sc-if>
 
@@ -497,8 +563,8 @@
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3);">
                     <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">{{ dbTitle }}</div>
                     <div style="display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;">
-                      <label style="font-size:13px;">Tempo <input type="number" min="40" max="240" onchange="{{ setDbTempo }}" aria-label="Drum pattern tempo in BPM" style="width:76px;padding:8px;" /> BPM</label>
-                      <label style="font-size:13px;">Volume <input type="range" min="0" max="1" step="0.05" onchange="{{ setDbMasterVolume }}" aria-label="Master volume" style="width:100px;" /></label>
+                      <label style="font-size:13px;">Tempo <input type="number" min="40" max="240" value="{{ drumTempo }}" onchange="{{ editDrumTempo }}" onblur="{{ commitDrumTempo }}" onkeydown="{{ drumTempoKey }}" aria-label="Drum pattern tempo in BPM" inputmode="numeric" style="width:76px;padding:8px;" /> BPM</label>
+                      <label style="font-size:13px;">Volume <input type="range" min="0" max="1" step="0.05" value="{{ drumVolume }}" onchange="{{ setDbMasterVolume }}" aria-label="Drum bank volume" style="width:100px;" /></label>
                       <button type="button" class="btn btn-primary" onclick="{{ dbPlayToggle }}" aria-pressed="{{ dbPlaying }}" aria-label="Play drum bank">{{ dbPlayLabel }}</button>
                     </div>
                   </div>
@@ -516,11 +582,11 @@
                       </sc-for>
                     </div>
                   </div>
-                  <div style=”min-height:20px;font-size:12px;margin-top:6px;” aria-live=”polite”>{{ dbPlayheadLabel }}</div>
+                  <div style="min-height:20px;font-size:12px;margin-top:6px;">{{ dbPlayheadLabel }}</div>
                 </div>
               </sc-if>
-              <sc-if value=”{{ dbNoCard }}” hint-placeholder-val=”{{ false }}”>
-                <p style=”font-size:13px;opacity:.75;margin:0;padding:12px 14px;border-radius:var(--radius-md);border:1px dashed var(--color-divider);background:var(--color-surface);”>No pattern sheet is loaded yet — go back one step and tap “Load into engine” on any card, then return here.</p>
+              <sc-if value="{{ dbNoCard }}" hint-placeholder-val="{{ false }}">
+                <button type="button" class="btn btn-secondary" onclick="{{ openFirstDrum }}">Use Four on the Floor</button>
               </sc-if>
             </div>
           </sc-if>
@@ -529,10 +595,10 @@
             <div style="display:flex;flex-direction:column;gap:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Full bassline</div>
-                <button type="button" class="btn btn-primary" onclick="{{ td3PlayToggle }}" aria-pressed="{{ td3Playing }}" aria-label="Play TD-3 bassline">{{ td3PlayLabel }}</button>
+                <button type="button" class="btn btn-primary" onclick="{{ td3PlayToggle }}" aria-pressed="{{ td3Playing }}" aria-label="{{ td3PlayName }}">{{ td3PlayLabel }}</button>
               </div>
               <div style="overflow-x:auto;">
-                <div style="display:flex;gap:6px;min-width:680px;padding:2px;">
+                <div class="note-strip">
                   <sc-for list="{{ td3PlayCells }}" as="c" hint-placeholder-count="16">
                     <div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:40px;">
                       <div style="width:40px;height:40px;border-radius:8px;background:{{ c.bg }};border:{{ c.border }};display:flex;align-items:center;justify-content:center;">
@@ -550,7 +616,7 @@
                   </sc-for>
                 </div>
               </div>
-              <div style="min-height:20px;font-size:12px;margin-top:6px;" aria-live="polite">{{ td3PlayheadLabel }}</div>
+              <div style="min-height:20px;font-size:12px;margin-top:6px;" aria-live="off">{{ td3PlayheadLabel }}</div>
             </div>
           </sc-if>
 
@@ -572,7 +638,7 @@
           <sc-if value="{{ currentStep.showPerfmap }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:12px;">
               <span class="tag tag-accent-2" style="align-self:flex-start;">Suggested arrangement — adjust to taste</span>
-              <div style="display:flex;border-radius:var(--radius-md);overflow:hidden;height:44px;">
+              <div class="performance-sections" role="group" aria-label="Choose a performance section">
                 <sc-for list="{{ perfSections }}" as="sec" hint-placeholder-count="7">
                   <button type="button" onclick="{{ sec.select }}" style="{{ sec.barStyle }}" aria-pressed="{{ sec.pressed }}">{{ sec.title }}</button>
                 </sc-for>
@@ -589,9 +655,13 @@
 
       <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}">
         <div class="card elev-sm" style="padding:var(--space-8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-4);">
-          <h2 style="margin:0;">You're ready to play.</h2>
-          <p style="margin:0;max-width:48ch;opacity:.85;">You've wired both units, programmed drum patterns and an acid bassline, synced them together, chained patterns into a song, dialed in the MO tone mods, mapped a five-minute set, read found patterns off a rhythm sheet, and know how to keep both units running on stage. Run through the weeks again any time to tighten up a step.</p>
-          <button type="button" class="btn btn-primary" onclick="{{ restart }}">Start Over</button>
+          <h2 style="margin:0;">End of the TD-3-MO and RD-6 guide</h2>
+          <p style="margin:0;max-width:48ch;opacity:.85;">Try one live pass. Start the beat, bring in your bassline and drop the drums for one bar. Listen for the return on beat one. The checks below reflect what you marked yourself.</p>
+          <div class="bank-actions">
+            <button type="button" class="btn btn-secondary" onclick="{{ openSongs }}">Song Bank</button>
+            <button type="button" class="btn btn-secondary" onclick="{{ openDrums }}">Drum Bank</button>
+          </div>
+          <button type="button" class="btn btn-ghost" onclick="{{ restart }}">Start Over</button>
         </div>
       </sc-if>
 
@@ -639,6 +709,8 @@ class Component extends DCCourseLogic {
       td3Accent: [0,4,10], td3Slide: [2,4,7,13],
       td3Playing: false, td3Col: -1,
       td3Overdrive: 0, td3SoftAttack: false,
+      morphWeekTwo:false, morphCutoff:900, morphResonance:8,
+      sbPinned:[], dbPinned:[], sbRecent:[], dbRecent:[],
       cablesAudio: [false,false],
       cablesSync: [false],
       accentSweep: 'FAST',
@@ -697,7 +769,7 @@ class Component extends DCCourseLogic {
     { title:'Filter Drop', time:'2:00–2:30', dur:30, desc:"On step 13 of a bar, cut the Cutoff fully off. On step 1 of the next bar, snap it wide open and bring the full drum pattern back in." },
     { title:'Full Groove', time:'2:30–4:00', dur:90, desc:"Queue a second RD-6 pattern for variation, then queue back to Pattern 1 for the final push." },
     { title:'Wind Down', time:'4:00–4:30', dur:30, desc:"Mute the bassline. Drop the RD-6 back to Bass Drum and Closed Hi-Hat only." },
-    { title:'Outro', time:'4:30–5:00', dur:30, desc:"Close the Cutoff back down over the last bars and hit START/STOP on the RD-6 to end in sync." },
+    { title:'Outro', time:'4:30–5:00', dur:30, desc:"Close Cutoff over the last bars. Rehearse stopping both units on the final beat." },
   ];
 
   constructor(props) {
@@ -736,23 +808,23 @@ class Component extends DCCourseLogic {
         objective:"Wire up both units and establish signal paths. Then program a fundamental 4-on-the-floor drum loop." },
       { id:'w1-1', kind:'content', weekTag:W(1), title:'1. Physical Signal Setup', widget:'cablesAudio',
         items:[
-          { text:"Power: Plug in the DC power supplies for both units." },
-          { text:"Audio Out: Run 1/4\" instrument cables from the Line Out of the RD-6 and Output of the TD-3-MO into your mixer or audio interface inputs." },
-          { text:"Set main output levels to 12 o'clock." },
+          { text:"Turn both units off and turn all volumes down before patching. Use the supplied 9 V DC adapters." },
+          { text:"Use the RD-6 MIX OUT and TD-3-MO OUTPUT. Connect each ¼-inch output to its own line input on your mixer or interface." },
+          { text:"Power on the instruments before the monitors. Start with the volume down and raise it slowly. Stop if the signal clips." },
         ],
-        knobs:[ { label:'Main Output', hour:12 } ],
+        switches:[ { label:'Before patching', value:'Power off · levels down' } ],
       },
       { id:'w1-2', kind:'content', weekTag:W(1), title:'2. Programming Your First RD-6 Pattern', widget:'rd6',
         items:[
-          { text:"Clear Memory: Turn the Mode switch to PATTERN WRITE. Turn the Pattern Selector to 1. Hold PATTERN CLEAR and press Step 1." },
-          { text:"Enter Drum Steps: Set the Voice Selector knob to each instrument and activate the following step buttons:", subitems:[
+          { text:"Back up any patterns you want to keep. Choose an unused slot. Set PATTERN WRITE, pick group I or II and press its pattern key (1–16). Press START." },
+          { text:"As it runs, select one instrument at a time with TRACK/INSTRUMENT and tap the steps below. Work in 16ths, with four steps per beat.", subitems:[
             "Bass Drum (BD): Steps 1, 5, 9, 13",
-            "Snare / Clap (SD/CP): Steps 5, 13",
+            "Snare Drum (SD) on 5 and 13. Clap shares the cymbal selector, separate from SD.",
             "Closed Hi-Hat (CH): Steps 3, 7, 11, 15",
             "Open Hi-Hat (OH): Step 16",
             "Accent: Steps 1, 5, 9, 13",
           ] },
-          { text:"Play & Adjust: Press START/STOP. Set BD Level to 2 o'clock and CH/OH Level to 1 o'clock." },
+          { text:"Press STOP to finish. In PATTERN PLAY, start again and listen for four steady kicks. If silent, check the BD level and make sure nothing is plugged into the separate BD output." },
         ],
         knobs:[ { label:'BD Level', hour:2 }, { label:'CH/OH Level', hour:1 } ],
       },
@@ -767,24 +839,24 @@ class Component extends DCCourseLogic {
         knobs:[ { label:'Cutoff', hour:9 }, { label:'Resonance', hour:3 }, { label:'Env Mod', hour:2 }, { label:'Decay', hour:10 }, { label:'Accent', hour:3 } ],
         switches:[ { label:'Waveform', value:'SAW' }, { label:'Sub-Oscillator', value:'OFF' } ],
       },
-      { id:'w2-2a', kind:'content', weekTag:W(2), title:'2. Programming the Acid Bassline', note:'Clear Memory',
-        items:[ { text:"Clear Memory: Turn Mode switch to PATTERN WRITE. Select Pattern 1. Press CLEAR, then tap Pattern Button 1." } ],
+      { id:'w2-2a', kind:'content', weekTag:W(2), title:'2. Programming the Acid Bassline', note:'Protect existing patterns',
+        items:[ { text:"In PATTERN WRITE select a group (I–IV). Press FUNCTION, choose an unused number (1–8) and A or B. Verify the slot before erasing anything. Only to replace an expendable pattern, hold its numbered button and press CLEAR." } ],
       },
       { id:'w2-2b', kind:'content', weekTag:W(2), title:'Step A: Note Pitch Entry', widget:'td3pitch',
         items:[
-          { text:"Switch Mode switch to PITCH MODE." },
-          { text:"Tap WRITE/NEXT to cycle through 16 steps using the keyboard buttons and UP/DOWN octave keys:", subitems:[
+          { text:"Stay in PATTERN WRITE and press the PITCH MODE button. Check that its LED lights." },
+          { text:"Enter each pitch with a key. Hold TRANSPOSE UP with low C for the octave jump. The browser labels the home octave 2. Press PITCH MODE to rewind and use WRITE/NEXT to check the notes.", subitems:[
             "Steps 1–4: C2, C2, C3 (UP), C2",
-            "Steps 5–8: D#2, C2, C2, G2 (UP)",
-            "Steps 9–12: C2, C2, A#2 (UP), C2",
+            "Steps 5–8: D#2, C2, C2, G2",
+            "Steps 9–12: C2, C2, A#2, C2",
             "Steps 13–16: C2, D2, D#2, F2",
           ] },
         ],
       },
       { id:'w2-2c', kind:'content', weekTag:W(2), title:'Step B: Timing & Expressive Attributes', widget:'td3time',
         items:[
-          { text:"Switch Mode switch to TIME MODE." },
-          { text:"Tap WRITE/NEXT through steps 1–16 and add attributes:", subitems:[
+          { text:"Press TIME MODE. Enter NOTE, TIE or REST for each step. Here tap NOTE 16 times until the mode exits. Silence during timing entry is normal." },
+          { text:"Press PITCH MODE again. Step through with WRITE/NEXT, holding it down on the target note as you tap ACCENT or SLIDE to toggle it. A slide on the last note can connect to the next pattern or back to the first note.", subitems:[
             "Step 1: Accent","Step 3: Slide","Step 5: Accent + Slide","Step 8: Slide","Step 11: Accent","Step 14: Slide",
           ] },
         ],
@@ -797,19 +869,19 @@ class Component extends DCCourseLogic {
         objective:"Lock unit tempos together via 3.5mm sync and introduce the unique TD-3-MO tone parameters." },
       { id:'w3-1', kind:'content', weekTag:W(3), title:'1. Hardware Synchronization Procedure', widget:'sync',
         items:[
-          { text:"Connect a 3.5mm patch cable from Sync Out on the RD-6 to Sync In on the TD-3-MO." },
-          { text:"Hold FUNCTION on the TD-3-MO and press Step 3 or Step 4 to select Trigger/Sync mode." },
-          { text:"Hit START/STOP on the RD-6. Both devices will start simultaneously and play in tight temporal sync." },
+          { text:"Power down before patching. Connect RD-6 SYNC OUT to TD-3-MO SYNC IN with a compatible 3.5 mm cable. The RD-6 specs put clock on the tip and start on the ring. A mono connection only carries clock. Do not substitute a tom trigger output." },
+          { text:"Press FUNCTION on each unit and check both are stopped. On RD-6 press PATTERN GROUP + WRITE/NEXT, choose 1 (INT) and 7 (24 PPQ). On TD-3-MO press BACK + WRITE/NEXT, choose 4 (TRIG) and 7 (24 PPQ). Select promptly, then reopen the menus to check the flashing LEDs." },
+          { text:"Try starting the RD-6. Arm the TD-3-MO with START/STOP if needed. With two 16-step patterns check the first notes together, then check after eight bars and again after stop and restart. Record the cable and launch order that work on your units." },
         ],
       },
       { id:'w3-2', kind:'content', weekTag:W(3), title:'2. Modded Out (MO) Tone Tweaks', widget:'moTweaks',
         items:[
-          { text:"Sub-Oscillator: Flip the switch to LOW to drop a bass sub-octave beneath steps 1, 2, and 4." },
-          { text:"Filter FM Depth: Dial FM Depth to 12 o'clock to introduce metallic, raw distortion harmonics." },
-          { text:"Accent Sweep Speed: Toggle between FAST (sharp, popping attack) and SOFT (squelchy vocal sweep) on accented notes." },
+          { text:"Turn SUB OSC on and set SUB OSC LEVEL to LOW. Listen for the lower octave across the line. Turn it off again to compare." },
+          { text:"Try FILTER FM at noon. Listen for extra upper harmonics." },
+          { text:"Compare two illustrative accent envelopes here. On hardware SWEEP SPEED adjusts speed and ACCENT SWEEP changes resonance. The browser labels FAST and SOFT describe what to listen for." },
         ],
-        knobs:[ { label:'Filter FM Depth', hour:12 } ],
-        switches:[ { label:'Sub-Oscillator', value:'LOW' } ],
+        knobs:[ { label:'Filter FM', hour:12 } ],
+        switches:[ { label:'Sub Osc', value:'ON' }, { label:'Sub Osc Level', value:'LOW' } ],
       },
       { id:'w4-intro', kind:'weekintro', weekTag:W(4), navLabel:'Week Overview',
         title:'Week 4: 5-Minute Live Arrangement & Performance',
@@ -817,7 +889,7 @@ class Component extends DCCourseLogic {
       { id:'w4-1', kind:'content', weekTag:W(4), title:'1. Performance Map (120 BPM)', widget:'perfmap', items:[] },
       { id:'w4-2', kind:'content', weekTag:W(4), title:'2. Essential Live Performance Tips',
         items:[
-          { text:"Pattern Queuing: You can select a new pattern on either device while one is running; the hardware seamlessly transitions on step 1 of the next bar." },
+          { text:"When changing TD-3-MO patterns during playback, expect the next pattern when the current one ends. A short pattern may end before the next bar. Rehearse each change on your devices." },
           { text:"Filter Snap Drops: Cut the Cutoff fully off on step 13 of a bar, then snap it wide open on step 1 of the drop for instant dynamic impact." },
         ],
       },
@@ -826,55 +898,55 @@ class Component extends DCCourseLogic {
         objective:"Move beyond a single loop. Build a second pattern, chain patterns into a song, dial in shuffle, and route individual voices for mixing." },
       { id:'w5-1', kind:'content', weekTag:W(5), title:'1. Pattern Banks & Programming a Fill', widget:'rd6fill',
         items:[
-          { text:"Banks: RD-6 patterns are grouped into Bank A and Bank B (8 patterns each), selected with the Bank switch and Pattern Selector." },
-          { text:"Program a second pattern as a fill in Bank A, Pattern 2 — repeat Week 1's clear-and-write steps, then vary it:", subitems:[
-            "Snare/Clap: Steps 5, 7, 13, 15",
+          { text:"The RD-6 has two groups, I and II, with 16 patterns each. Use PATTERN GROUP and a step key to select a slot." },
+          { text:"Use a free pattern next to your first one. For example, use I-2 only if it is safe to edit. Repeat the Week 1 kick pattern, then add a fill.", subitems:[
+            "Snare on steps 5, 7, 13, 15",
             "Closed Hi-Hat: every step",
-            "Open Hi-Hat: Step 8",
+            "Open Hi-Hat on step 8. In the browser, the closed hat shortens it. Remove CH there to hear the difference.",
             "Accent: Steps 7, 15",
           ] },
           { text:"The grid below is pre-loaded to match — tap any cell to edit further." },
         ],
-        switches:[ { label:'Bank', value:'A' }, { label:'Pattern', value:'2 (Fill)' } ],
+        switches:[ { label:'Group', value:'I' }, { label:'Pattern', value:'2 (Fill)' } ],
       },
-      { id:'w5-2', kind:'content', weekTag:W(5), title:'2. Chain (Song) Mode', widget:'rd6chain',
+      { id:'w5-2', kind:'content', weekTag:W(5), title:'2. Chain two patterns', widget:'rd6chain',
         items:[
-          { text:"Set the Mode switch to PATTERN CHAIN." },
-          { text:"Tap Pattern buttons 1, then 2, in the order you want them to play — the display confirms each step of the queued chain." },
-          { text:"Press START/STOP: the RD-6 advances through the chain automatically and loops back to its start when it finishes." },
-          { text:"Return Mode to PATTERN PLAY to exit chain mode and play a single pattern again." },
+          { text:"Use PATTERN PLAY or PATTERN WRITE. Choose a group with two adjacent patterns you have saved." },
+          { text:"Hold the first pattern button and press the last. The RD-6 includes each pattern between them, up to 16 in the same group." },
+          { text:"Press START if stopped and count two different bars. The browser demonstrates the base bar followed by the fill." },
+          { text:"Select one pattern to return to a single loop. Use TRACK WRITE when you want to assemble patterns in a different order." },
         ],
-        switches:[ { label:'Mode', value:'PATTERN CHAIN' } ],
+        switches:[ { label:'Mode', value:'PATTERN PLAY' } ],
       },
       { id:'w5-3', kind:'content', weekTag:W(5), title:'3. Shuffle & Individual Outputs', widget:'rd6shuffle',
         items:[
           { text:"Shuffle: choose a swing amount below — Straight, Light, Medium or Heavy — then hit Play Pattern above to hear it delay every other 16th note." },
-          { text:"Individual outputs: BD, SD and HH each have their own 1/4\" output on the rear panel." },
-          { text:"Patch these into separate mixer or interface channels when you want per-drum EQ, compression, or recording instead of the single mixed Line Out." },
+          { text:"The six individual outputs are 3.5 mm. BD and SD have separate jacks. OH/CH share one and LT/HT share another. CY and CP have one each." },
+          { text:"Turn down and power off before patching. A plugged voice leaves the ¼-inch MIX OUT. Route that jack to its own mixer channel to hear it again." },
         ],
       },
       { id:'w6-intro', kind:'weekintro', weekTag:W(6), navLabel:'Week Overview',
         title:'Week 6: TD-3 Sound Design Extras & External Clock',
-        objective:"Push the TD-3-MO's mod-only tone controls further and learn its second pattern bank. Then run it from an external tempo source." },
+        objective:"Push the TD-3-MO's mod-only tone controls further and learn how pattern groups work. Then run it from an external tempo source." },
       { id:'w6-1', kind:'content', weekTag:W(6), title:'1. Overdrive & Soft Attack', widget:'td3fx',
         items:[
-          { text:"Overdrive: choose OFF/LOW/MED/HIGH below for extra grit and compression — good for a lead section of your set. The higher settings become distinctly distorted." },
-          { text:"Soft Attack: check the box below to round off the VCA's attack for a softer pluck; leave it unchecked for the classic snappy 303 pop." },
+          { text:"The browser has four drive presets and a Soft Attack switch. On the TD-3-MO both are knobs. OVERDRIVE increases the oscillator signal into the filter, starting at the normal level at zero. Lower the monitor level before adding drive." },
+          { text:"Compare Soft Attack on and off. Listen for a softer start on non-accented notes and a clearer attack on accents." },
         ],
       },
       { id:'w6-2', kind:'content', weekTag:W(6), title:'2. Pattern Groups & Track Write',
         items:[
-          { text:"Patterns are stored in Groups A–D, 8 patterns each." },
-          { text:"Select a Group, then a pattern number, before entering PATTERN WRITE to build a second bassline for your Week 4 arrangement." },
-          { text:"TRACK WRITE mode records pitch and time in real time instead of step-by-step: press TRACK WRITE, then play the keyboard buttons along with the beat." },
+          { text:"The TD-3-MO stores groups I–IV with eight A and eight B patterns in each group." },
+          { text:"In PATTERN WRITE select a group and an unused number and bank. Write a second pattern for your Week 4 arrangement." },
+          { text:"TRACK WRITE assembles existing patterns. Choose an expendable track, press CLEAR to reset its position and start playback. Select a pattern, press WRITE/NEXT and repeat. For the last pattern press CLEAR before WRITE/NEXT, then stop." },
         ],
-        switches:[ { label:'Group', value:'A' } ],
+        switches:[ { label:'Group', value:'I' } ],
       },
       { id:'w6-3', kind:'content', weekTag:W(6), title:'3. Syncing From an External Clock (MIDI/USB)',
         items:[
           { text:"Connect the TD-3-MO to a computer or MIDI interface via its USB port or 5-pin MIDI In." },
-          { text:"Hold FUNCTION and select MIDI Sync mode so the TD-3 follows incoming MIDI clock instead of its internal tempo or the RD-6's analog sync cable." },
-          { text:"Start playback from your DAW or MIDI source; the TD-3 locks to that tempo — useful for recording your set straight into a computer." },
+          { text:"Press FUNCTION. With playback stopped press BACK + WRITE/NEXT together. Choose 2 for MIDI IN or 3 for USB. Check the clock rate separately and turn on clock transmission in the source." },
+          { text:"Send clock and transport from the DAW. Verify the tempo and first beat after a restart. Record sound from the audio output. USB carries MIDI. Return to source 1 (INT) for standalone practice." },
         ],
       },
       { id:'w7-intro', kind:'weekintro', weekTag:W(7), navLabel:'Week Overview',
@@ -883,20 +955,20 @@ class Component extends DCCourseLogic {
       { id:'w7-1', kind:'content', weekTag:W(7), title:'1. Troubleshooting Checklist',
         items:[
           { text:"No sound: check the Main Output level isn't at zero and the right cable run is connected — revisit Week 1's signal path." },
-          { text:"Units won't sync: confirm the sync cable is a TS (mono) 3.5mm cable, not TRS/stereo — a stereo cable can short the clock signal." },
-          { text:"Pattern sounds wrong after power-on: only use the included center-negative 9V adapters; third-party supplies can cause memory glitches." },
+          { text:"No sync? Check source, matching pulse rate, cable and start order. The RD-6 guide describes TS patching and specifies TRS for sync. Test clock and start separately." },
+          { text:"Wrong pattern after power-up? Verify the group, number, A/B selection on TD-3-MO and clock source before rewriting. Use the supplied power adapters." },
         ],
       },
       { id:'w7-2', kind:'content', weekTag:W(7), title:'2. Backing Up & Restoring Patterns',
         items:[
           { text:"Both units keep patterns in non-volatile memory." },
-          { text:"Before big changes, write down your BD/SD/Hat steps and TD-3 pitch/time data (or photograph the panel) as a manual backup." },
-          { text:"For a durable backup, connect via USB and use a class-compliant MIDI/SysEx librarian to dump pattern data to your computer, if one supports RD-6/TD-3 dumps." },
+          { text:"Before big changes, write down each drum row, accents and pattern length. Record the bass pitches, timing, accents and slides separately. A panel photo can help recall the knob positions." },
+          { text:"Check which backup functions your model and firmware support in SynthTribe. Verify a restore in a spare slot before relying on it for a show." },
         ],
       },
       { id:'w7-3', kind:'content', weekTag:W(7), title:'3. Physical Care',
         items:[
-          { text:"Wipe knobs and the case with a dry or barely damp cloth only — avoid solvents on the printed panel graphics." },
+          { text:"Use only a dry cloth for knobs and cases — avoid solvents on the printed panel graphics." },
           { text:"Store both units in a padded case; the pots and jacks are the most failure-prone points if dropped or transported loose." },
         ],
       },
@@ -905,39 +977,39 @@ class Component extends DCCourseLogic {
         objective:"Browse a bank of TD-3 step patterns and load one straight into the synth engine to hear it instantly. A fast way to study new bassline shapes." },
       { id:'w8-1', kind:'content', weekTag:W(8), title:'1. Song Cards', widget:'songbank',
         items:[
-          { text:"Tap a card below to load its notes or rests, accents, slides, waveform, tempo and any known tone settings into the TD-3 engine, then hit Play Bassline to hear it." },
+          { text:"Press Play on any card to hear the line. Press the same button to stop or a different Play to switch. Open the chart for the steps, source and tone settings." },
           { text:"Cards come from three clearly labelled source types: original practice patterns, fan-made TD-3/303 chart transcriptions, and supplied written step tables." },
           { text:"Every type uses the same sheet-inspired layout; whatever its source left blank or illegible loads empty/default or as a visibly flagged estimate rather than an invented fact." },
-          { text:"Found a tutorial with its own pattern card? Add it as a new entry in the Song Bank file, banks/song-cards.js, and it shows up here automatically." },
+          { text:"Pin a favorite for your next practice. Try two cards and compare the first note, last slide and loop length." },
         ],
       },
       { id:'w9-intro', kind:'weekintro', weekTag:W(9), navLabel:'Week Overview',
         title:'Week 9: Drum Bank — Rhythm Pattern Sheets',
-        objective:"Read found drum patterns off the sheet every drum machine chart is drawn on, and hear them. Then program them onto the RD-6, or into an 808 or SP-404 emulator." },
+        objective:"Read drum patterns on a common grid and hear each part in context. Then program them onto the RD-6, or into an 808 or SP-404 emulator." },
       { id:'w9-1', kind:'content', weekTag:W(9), title:'1. Pattern Sheets', widget:'drumbank',
         items:[
           { text:"Each card is a TR-808 rhythm pattern sheet: AC on top, then BD, SD, LT, MT, HT, RS, CP, CB, CY, OH and CH across 16 or 32 steps." },
-          { text:"That is the row set every drum-machine chart is drawn on, whatever machine you then program it into." },
-          { text:"Tap Load into engine to hand a card to the drum engine below, then Play Pattern. Each card plays at its own tempo, so the breaks stay slow and the techno stays fast." },
+          { text:"Use this common template to compare sources. Each instrument has its own layout, so plan substitutions before copying." },
+          { text:"Press Play on a card to hear it at the indicated tempo. Open the full sheet to see its source and instrument settings. Pin it for another pass." },
           { text:"On the RD-6, BD, SD, LT, HT, OH and CH map directly." },
           { text:"Instrument position 6 plays either CY or CP, according to the CY RD-6 / CP BR110 selector." },
           { text:"Accent is the AC row." },
           { text:"Rimshot, cowbell and the mid tom need substituting or dropping." },
-          { text:"In an 808 emulator the rows map one-for-one." },
-          { text:"On an SP-404, assign one pad per row and enter the same steps in TR-REC." },
+          { text:"Check your 808 emulator for shared voice switches, including rimshot/claves and clap/maracas." },
+          { text:"On an SP-404MKII with TR-REC, choose a pad and sample for each sounding drum. Translate the accent row into stronger hits." },
           { text:"Where a source recorded nothing — no accents, no pattern number, no variation or pre-scale — the sheet prints that box blank instead of guessing." },
           { text:"A tempo the source never stated is labelled as an estimate." },
-          { text:"Add your own by appending a card to the Drum Bank file, banks/drum-cards.js — see the README." },
+          { text:"Listen for one repeating row, then compare a different pattern. The last pattern you play carries over to the worked example." },
         ],
       },
       { id:'w9-2', kind:'content', weekTag:W(9), title:'2. Worked Example — Onto the RD-6', widget:'drumbanklive',
         items:[
-          { text:"Start from the sheet you loaded on the previous step — it stays loaded here, with its rows and Play Pattern below." },
-          { text:"Nothing loaded yet? Go back one step and tap Load into engine; Four on the Floor is the best first pick." },
+          { text:"Start with the sheet you played on the previous step. For 32 steps, use two adjacent RD-6 patterns, one per bar, and chain them." },
+          { text:"Choose Four on the Floor here if you need a starting point." },
           { text:"Read the AC row first where the sheet has one — it marks the steps that hit harder, independent of which drum is sounding." },
           { text:"Only Four on the Floor records one: on every other card the blank AC row means the source never wrote accents down, not that there are none." },
           { text:"BD and SD map straight across to the RD-6's own BD and SD rows — copy the marked steps one-for-one." },
-          { text:"CH and OH map across as-is. Where a sheet marks both on the same step, keep both triggers to recreate the choke: OH starts the open hat and CH cuts its decay short." },
+          { text:"Map CH and OH to their own rows. If a source uses both at once, compare the result on the box. In the browser keep both triggers to recreate the choke. CH cuts its decay short." },
           { text:"Omit CH only when you want the open hat to ring for its full decay." },
           { text:"LT and HT map straight across (Lo Tom and Hi Tom)." },
           { text:"CY and CP share instrument position 6: set the CY RD-6 / CP BR110 selector for the sound you want across the pattern." },
@@ -956,24 +1028,23 @@ class Component extends DCCourseLogic {
         objective:"Move beyond static settings. Learn how Filter FM, Overdrive, Accent density, Soft Attack and real-time knob moves interact. Then practice morphing a bassline live." },
       { id:'w10-1', kind:'content', weekTag:W(10), title:'1. Interaction Recipes',
         items:[
-          { text:"Filter FM + Overdrive: Start with FM Depth at 12 o'clock and Overdrive at MED. The metallic edge of FM becomes aggressive when overdriven — use this for lead sections." },
-          { text:"Accent density vs Decay: High accent density + short Decay = tight, percussive acid. Low accent density + long Decay = evolving, liquid lines." },
-          { text:"Soft Attack + Slide: Soft Attack rounds the initial pluck; combined with slides it creates a more vocal, less aggressive character." },
+          { text:"Try FILTER FM at noon and slowly turn up OVERDRIVE. Listen for a metallic edge in the lead." },
+          { text:"Play several accents with short decay, then try fewer accents with longer decay. How does the groove change?" },
+          { text:"Turn up SOFT ATTACK a little. Listen to the start of each non-accented note and compare it to a slide." },
         ],
-        knobs:[ { label:'Filter FM Depth', hour:12 }, { label:'Overdrive', hour:2 } ],
-        switches:[ { label:'Soft Attack', value:'ON' } ] },
+        knobs:[ { label:'Filter FM', hour:12 }, { label:'Overdrive', hour:2 }, { label:'Soft Attack', hour:9 } ] },
       { id:'w10-2', kind:'content', weekTag:W(10), title:'2. Live Morph Practice', widget:'td3fx',
         items:[
-          { text:"Load any Song Bank card (or the Week 2 bassline) and hit Play Bassline." },
-          { text:"While it plays, slowly open Cutoff from 9 o'clock toward 1 o'clock over 8 bars, then snap it closed on a downbeat." },
-          { text:"Raise Resonance only on accented steps (use the Accent knob or your ears)." },
-          { text:"Toggle Soft Attack mid-phrase and notice how the attack changes the perceived tempo feel." },
+          { text:"Select the Week 2 line or a Song Bank card below. Press Play Bassline and listen once before changing anything." },
+          { text:"While it plays, slowly raise Cutoff over eight bars, then bring it back on beat one. Listen for the upper harmonics." },
+          { text:"Try a small increase in Resonance. Compare accented and plain notes. Keep listening levels low." },
+          { text:"Toggle Soft Attack and compare the non-accented notes. A slide connects pitches without a fresh attack." },
         ] },
       { id:'w10-3', kind:'content', weekTag:W(10), title:'3. Recipe Cards — A/B Comparison',
         items:[
-          { text:"Classic Squelch: Cutoff 10 o'clock, Resonance 2–3, Env Mod 2, Decay 11, Accent 2–3, Overdrive OFF, Soft Attack OFF." },
-          { text:"Distorted Lead: Cutoff 12–1, Resonance 1–2, Env Mod 1, Decay 10, Accent 3, Overdrive MED–HIGH, Soft Attack OFF." },
-          { text:"Liquid Sub: Cutoff 8–9, Resonance 3+, Env Mod 1–2, Decay 1–2 o'clock, Accent 1–2, Overdrive LOW, Soft Attack ON, Sub-Osc LOW." },
+          { text:"For classic squelch, try these clock positions. Cutoff 10, Resonance 2, Env Mod 2, Decay 11, Accent 2. Start with Overdrive and Soft Attack at minimum." },
+          { text:"For a distorted lead, try Cutoff noon, Resonance 1, Env Mod 1, Decay 10, Accent 3. Keep Soft Attack low and increase Overdrive gradually." },
+          { text:"For a round sub, lower the monitor level, turn on SUB OSC and choose LOW. Try Cutoff 9, Resonance 2, Env Mod 1, Decay 2, Accent 1. Keep Overdrive low and increase Soft Attack." },
         ] },
       { id:'w10-4', kind:'content', weekTag:W(10), title:'4. Build Your Own Recipe',
         items:[
@@ -981,11 +1052,11 @@ class Component extends DCCourseLogic {
           { text:"Set Cutoff and Resonance first — they decide whether the line reads as bright, dark, or squelchy before anything else is dialed in." },
           { text:"Set Decay next: short for a tight, percussive line; long for one that bleeds into the next step." },
           { text:"Choose Accent density last, once the base tone is set — accents interact with Decay, so changing one after the other usually means revisiting both." },
-          { text:"Add Overdrive and Soft Attack only if the line still needs more edge or a rounder pluck — they are seasoning, not the base recipe." },
+          { text:"Try Overdrive for more edge or Soft Attack for a rounder pluck." },
           { text:"Write your four settings down (Cutoff, Resonance, Decay, Accent density) next to a one-line description of the sound, the way the three recipe cards above are written. That's a recipe card of your own." },
         ] },
 
-      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:"You're ready to play." },
+      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'End of the TD-3-MO and RD-6 guide' },
     ];
   }
 
@@ -995,13 +1066,16 @@ class Component extends DCCourseLogic {
   // only names the engines a step change or Start Over must silence.
   stopEngines() {
     this.stopRd6(); this.stopTd3(); this.stopSongBank(); this.stopDrumBank();
+    this.bankFilter = 'all';
+    this.openChart = null;
+    this.drumTempoDraft = null;
   }
 
   // ── cables ──
   toggleCable(idx) { this.setState(s => { const arr = s.cablesAudio.slice(); arr[idx] = !arr[idx]; return { cablesAudio: arr }; }); }
   toggleSyncCable() { this.setState(s => ({ cablesSync: [!s.cablesSync[0]] })); }
   buildCablesAudio() {
-    const defs = [ { from:'RD-6 Line Out', to:'Mixer Input 1' }, { from:'TD-3 Output', to:'Mixer Input 2' } ];
+    const defs = [ { from:'RD-6 MIX OUT', to:'Mixer Input 1' }, { from:'TD-3 Output', to:'Mixer Input 2' } ];
     return defs.map((d, i) => {
       const connected = !!this.state.cablesAudio[i];
       return { ...d, toggle: () => this.toggleCable(i), pressed: connected ? 'true' : 'false',
@@ -1035,7 +1109,7 @@ class Component extends DCCourseLogic {
   }
   buildRd6Rows(patternKey) {
     const pattern = this.state[patternKey];
-    const defs = [ { key:'bd', label:'BD' }, { key:'sd', label:'SD/CP' }, { key:'ch', label:'CH' }, { key:'oh', label:'OH' }, { key:'ac', label:'ACCENT' } ];
+    const defs = [ { key:'bd', label:'BD' }, { key:'sd', label:'SD' }, { key:'ch', label:'CH' }, { key:'oh', label:'OH' }, { key:'ac', label:'ACCENT' } ];
     const color = { bd:'var(--color-accent)', sd:'var(--color-accent)', ch:'var(--color-accent)', oh:'var(--color-accent)', ac:'var(--color-accent-2-600)' };
     const playingKey = this.currentRd6PlayingKey();
     return defs.map(d => ({
@@ -1047,7 +1121,7 @@ class Component extends DCCourseLogic {
         const border = isCurrent ? '2px solid var(--color-accent-2-700)' : '2px solid transparent';
         return { idx: i, toggle: () => this.toggleRd6Cell(patternKey, d.key, i),
           label: `${d.label} step ${i + 1}`, pressed: active ? 'true' : 'false',
-          style: `width:28px;height:28px;border-radius:8px;background:${bg};border:${border};cursor:pointer;padding:0;flex:none;` };
+          style: `width:38px;height:38px;border-radius:8px;background:${bg};border:${border};cursor:pointer;padding:0;flex:none;` };
       }),
     }));
   }
@@ -1063,8 +1137,8 @@ class Component extends DCCourseLogic {
   }
   chipStyle(active, color) {
     return active
-      ? `font-size:8px;padding:2px 6px;border-radius:999px;border:1px solid ${color};background:${color};color:var(--color-bg);cursor:pointer;`
-      : `font-size:8px;padding:2px 6px;border-radius:999px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text);opacity:.6;cursor:pointer;`;
+      ? `font-size:10px;padding:4px 2px;width:42px;min-height:35px;border-radius:var(--radius-sm);border:1px solid ${color};background:${color};color:var(--color-bg);cursor:pointer;`
+      : `font-size:10px;padding:4px 2px;width:42px;min-height:35px;border-radius:var(--radius-sm);border:1px solid var(--color-divider);background:transparent;color:var(--color-text);opacity:.6;cursor:pointer;`;
   }
   buildTd3PitchCells() { return this.NOTE_NAMES.map((note, i) => ({ num: i + 1, note })); }
   buildTd3TimeCells() {
@@ -1080,10 +1154,22 @@ class Component extends DCCourseLogic {
         slideBtnStyle: this.chipStyle(slide, 'var(--color-accent-2-600)') };
     });
   }
+  morphCard() {
+    if (this.STEPS[this.state.step].id !== 'w10-2' || this.state.morphWeekTwo) return null;
+    return this.SONG_CARDS.find(c => c.id === this.state.sbSelected);
+  }
+  chooseMorph(id) {
+    this.stopTd3();
+    const card = this.SONG_CARDS.find(c => c.id === id);
+    if (card) this.loadSongCard(card);
+    else this.setState({ morphWeekTwo:true, morphCutoff:900, morphResonance:8 });
+  }
   buildTd3PlayCells() {
-    return this.NOTE_NAMES.map((note, i) => {
-      const accent = this.state.td3Accent.includes(i);
-      const slide = this.state.td3Slide.includes(i);
+    const card = this.morphCard();
+    return (card?.notes || this.NOTE_NAMES).map((pitch, i) => {
+      const note = pitch ?? '—';
+      const accent = (card?.accent || this.state.td3Accent).includes(i);
+      const slide = (card?.slide || this.state.td3Slide).includes(i);
       const isCurrent = this.state.td3Playing && this.state.td3Col === i;
       return { note, accent, slide,
         bg: isCurrent ? 'var(--color-accent-700)' : (accent ? 'var(--color-accent-200)' : 'var(--color-neutral-200)'),
@@ -1115,9 +1201,10 @@ class Component extends DCCourseLogic {
       for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
       this.noiseBuffer = buf;
       this.masterGain = this.audioCtx.createGain();
-      this.masterGain.gain.value = this.state.dbMasterVolume || 0.8;
+      this.masterGain.gain.value = 0.8;
       this.masterGain.connect(this.audioCtx.destination);
     }
+    if (this.masterGain) this.masterGain.gain.value = 0.8;
     this.resumeAudio(this.audioCtx);
     return this.audioCtx;
   }
@@ -1173,8 +1260,16 @@ class Component extends DCCourseLogic {
     const nodes = [];
     if (pattern.bd.includes(col)) nodes.push(this.playKick(t, vol));
     if (pattern.sd.includes(col)) nodes.push(this.playNoise(t, { filterType: 'bandpass', freq: 1800, Q: 1.2, duration: 0.15, gain: 0.5 * vol }));
-    if (pattern.ch.includes(col)) nodes.push(this.playNoise(t, { filterType: 'highpass', freq: 7000, duration: 0.05, gain: 0.35 * vol }));
-    if (pattern.oh.includes(col)) nodes.push(this.playNoise(t, { filterType: 'highpass', freq: 6000, duration: 0.22, gain: 0.3 * vol }));
+    if (pattern.oh.includes(col)) {
+      this.rd6OpenHat = this.playNoise(t, { filterType: 'highpass', freq: 6000, duration: 0.22, gain: 0.3 * vol });
+      this.rd6OpenHatEnd = t + 0.22;
+      nodes.push(this.rd6OpenHat);
+    }
+    if (pattern.ch.includes(col)) {
+      if (this.rd6OpenHat && t < this.rd6OpenHatEnd) this.rd6OpenHat.stop(t + 0.005);
+      this.rd6OpenHat = null;
+      nodes.push(this.playNoise(t, { filterType: 'highpass', freq: 7000, duration: 0.05, gain: 0.35 * vol }));
+    }
     return nodes;
   }
   playRd6(kind) {
@@ -1206,6 +1301,7 @@ class Component extends DCCourseLogic {
   }
   stopRd6() {
     this.stopSequence('rd6');
+    this.rd6OpenHat = null;
     if (this.state.rd6Playing) this.setState({ rd6Playing: false, rd6Col: -1, rd6PlayKind: null });
   }
   makeDistortionCurve(amount) {
@@ -1236,10 +1332,16 @@ class Component extends DCCourseLogic {
   // The Week 2 lesson player and the Week 8 Song Bank engine drive one oscillator
   // through one filter with the same accent/slide vocabulary, so the pitch and VCA
   // moves both triggers share live here rather than twice.
-  set303Pitch(osc, t, freq, slide) {
+  set303Pitch(osc, t, freq, slide, stepSec) {
     osc.frequency.cancelScheduledValues(t);
-    if (slide) osc.frequency.linearRampToValueAtTime(freq, t + 0.11);
+    // Anchor a glide on the receiving step. Keep its endpoint before the
+    // next cancellation, even at fast tempos or after a run of slides.
+    if (slide) {
+      osc.frequency.setValueAtTime(osc.lastPitch ?? freq, t);
+      osc.frequency.linearRampToValueAtTime(freq, t + Math.min(0.11, stepSec - 0.001));
+    }
     else osc.frequency.setValueAtTime(freq, t);
+    osc.lastPitch = freq;
   }
   // A slide legates over the previous note instead of re-attacking, so it joins the
   // VCA at its peak; everything else attacks from silence and falls to a sustain.
@@ -1259,7 +1361,10 @@ class Component extends DCCourseLogic {
   playTd3() {
     if (!this.ensureAudio()) return; this.stopTd3();
     const ctx = this.audioCtx;
-    const osc = ctx.createOscillator(); osc.type = 'sawtooth';
+    const morph = this.STEPS[this.state.step].id === 'w10-2';
+    const card = this.morphCard();
+    const pitches = card ? card.notes.map(n => n === null ? null : this.noteToFreq(n)) : this.NOTES;
+    const osc = ctx.createOscillator(); osc.type = card?.waveform || 'sawtooth';
     const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 400; filter.Q.value = 8;
     const shaper = ctx.createWaveShaper();
     let bookedDrive = this.state.td3Overdrive || 0;
@@ -1269,31 +1374,37 @@ class Component extends DCCourseLogic {
     osc.connect(filter).connect(shaper).connect(gain).connect(this.masterGain);
     osc.start();
     this.td3Osc = osc; this.td3Gain = gain; this.td3Filter = filter; this.td3Shaper = shaper;
-    const stepSec = 0.125;
+    const stepSec = 15 / (card?.bpm || 120);
     const trigger = (c, t) => {
       // Overdrive is read at trigger time, so the Week 6 radio sweeps distortion in
       // while the loop plays — the panel knob does not wait for a restart either.
       const drive = this.state.td3Overdrive || 0;
       if (drive !== bookedDrive) { shaper.curve = this.makeDistortionCurve(drive); bookedDrive = drive; }
-      const freq = this.NOTES[c];
-      const accent = this.state.td3Accent.includes(c);
-      const prev = (c - 1 + 16) % 16;
-      const slide = this.state.td3Slide.includes(prev);
-      this.set303Pitch(osc, t, freq, slide);
-      // The Week 3 MO switch: FAST is the stock sharp accent pop; SOFT trades cutoff
-      // peak for a longer, squelchier sweep — on accented notes only.
+      const freq = pitches[c];
+      if (freq === null) {
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setTargetAtTime?.(0.0001, t, 0.004);
+        gain.gain.setValueAtTime(0.0001, t + 0.02);
+        return;
+      }
+      const accent = (card?.accent || this.state.td3Accent).includes(c);
+      const prev = (c - 1 + pitches.length) % pitches.length;
+      const slide = pitches[prev] !== null && (card?.slide || this.state.td3Slide).includes(prev);
+      this.set303Pitch(osc, t, freq, slide, stepSec);
+      // FAST and SOFT are illustrative accent envelopes for the browser exercise.
       const soft = accent && this.state.accentSweep === 'SOFT';
       const peak = accent ? 0.5 : 0.32;
-      const cutoff = accent ? (soft ? 1250 : 1800) : 900;
+      const cutoff = (morph ? this.state.morphCutoff : 900) * (accent ? (soft ? 1250 / 900 : 2) : 1);
+      if (morph) filter.Q.value = this.state.morphResonance;
       const decay = soft ? 0.3 : 0.18;
       this.scheduleFilterEnvelope(filter.frequency, cutoff, t, decay, stepSec);
-      this.set303Vca(gain, t, { slide, peak, attack: this.state.td3SoftAttack ? 0.045 : 0.005, tail: 0.085 });
+      this.set303Vca(gain, t, { slide, peak, attack: this.state.td3SoftAttack && !accent ? 0.045 : 0.005, tail: 0.085 });
     };
     this.setState({ td3Playing: true, td3Col: 0 });
     this.startSequence('td3', {
       onStep: (col, t) => { trigger(col, t); },
       stepDur: () => stepSec,
-      nextCol: col => (col + 1) % 16,
+      nextCol: col => (col + 1) % pitches.length,
       onVisual: col => this.setState({ td3Col: col }),
     });
   }
@@ -1311,7 +1422,10 @@ class Component extends DCCourseLogic {
     this.stopSongBank();
     this.setState({
       sbNotes: card.notes.slice(), sbAccent: card.accent.slice(), sbSlide: card.slide.slice(),
-      sbTempo: Math.round(60000 / card.bpm / 4), sbWaveform: card.waveform || 'sawtooth',
+      morphWeekTwo:false,
+      morphCutoff:card.filter?.cutoff == null ? 900 : 200 + Math.round(card.filter.cutoff * 260) * 10,
+      morphResonance:card.filter?.resonance == null ? 8 : 1 + Math.round(card.filter.resonance * 23),
+      sbTempo: 15000 / card.bpm, sbWaveform: card.waveform || 'sawtooth',
       sbFilterCfg: card.filter || null, sbOverdrive: card.overdrive || 0, sbSelected: card.id,
     });
   }
@@ -1498,7 +1612,7 @@ class Component extends DCCourseLogic {
 
   getSongChart(card) {
     // Card definitions are immutable during a session. Reuse their full sheet models
-    // so Song Bank playhead updates do not rebuild all 19 grids and knob sets.
+    // so Song Bank playhead updates do not rebuild every grid and knob set.
     if (!this.songChartCache.has(card.id)) this.songChartCache.set(card.id, this.buildSongChart(card));
     return this.songChartCache.get(card.id);
   }
@@ -1553,7 +1667,9 @@ class Component extends DCCourseLogic {
     this.sbOsc = osc; this.sbGain = gain; this.sbFilter = filter;
     const notes = this.state.sbNotes, accentArr = this.state.sbAccent, slideArr = this.state.sbSlide;
     const fc = this.state.sbFilterCfg;
-    const stepSec = this.state.sbTempo / 1000;
+    // Older saves used integer milliseconds. Recompute the exact grid from the card.
+    const card = this.SONG_CARDS.find(c => c.id === this.state.sbSelected);
+    const stepSec = card ? 15 / card.bpm : this.state.sbTempo / 1000;
     const trigger = (c, t) => {
       // A rest keeps its slot in the bar but closes the VCA, so the gap is audible
       // rather than the previous note simply ringing on through it.
@@ -1568,7 +1684,7 @@ class Component extends DCCourseLogic {
       const prev = (c - 1 + notes.length) % notes.length;
       // Sliding out of a rest would glide from silence, so a rest never carries one.
       const slide = slideArr.includes(prev) && notes[prev] !== null && notes[prev] !== undefined;
-      this.set303Pitch(osc, t, freq, slide);
+      this.set303Pitch(osc, t, freq, slide, stepSec);
       const set = k => (fc && fc[k] !== undefined && fc[k] !== null ? fc[k] : null);
       const base = set('cutoff') === null ? 900 : 200 + set('cutoff') * 2600;
       const accentLift = set('accent') === null ? 2 : 1 + set('accent') * 1.5;
@@ -1600,6 +1716,7 @@ class Component extends DCCourseLogic {
   // ── drum bank ──
   loadDrumCard(card) {
     this.stopDrumBank();
+    this.drumTempoDraft = null;
     // Copy the rows out of the definition, the way the Song Bank does: the engine's
     // state is the loaded pattern, never the card the bank keeps handing out.
     const rows = {};
@@ -1666,7 +1783,16 @@ class Component extends DCCourseLogic {
     for (const v of this.DRUM_VOICES) {
       if (v.key === 'ac') continue;
       if ((rows[v.key] || []).includes(col)) {
-        nodes.push(...this.playDrumVoice(this.drumVoiceKey(v.key, pair), t, vol));
+        const voices = this.playDrumVoice(this.drumVoiceKey(v.key, pair), t, vol);
+        if (v.key === 'oh') {
+          this.openHat = voices[0];
+          this.openHatEnd = t + 0.28;
+        }
+        if (v.key === 'ch' && this.openHat) {
+          if (this.openHatEnd > t) this.openHat.stop(t + 0.005);
+          this.openHat = null;
+        }
+        nodes.push(...voices);
       }
     }
     return nodes;
@@ -1675,6 +1801,7 @@ class Component extends DCCourseLogic {
   playDrumBank() {
     if (!this.state.dbRows) return;
     if (!this.ensureAudio()) return; this.stopDrumBank();
+    if (this.masterGain) this.masterGain.gain.value = this.state.dbMasterVolume;
     const stepSec = this.drumStepSec(this.state.dbBpm);
     const len = this.state.dbSteps;
     this.setState({ dbPlaying: true, dbCol: 0 });
@@ -1687,16 +1814,27 @@ class Component extends DCCourseLogic {
   }
   stopDrumBank() {
     this.stopSequence('db');
+    this.openHat = null;
     if (this.state.dbPlaying) this.setState({ dbPlaying: false, dbCol: -1 });
   }
+  // Let the player type a three-digit tempo before clamping or restarting playback.
+  drumTempoDraft = null;
+  commitDrumTempo() {
+    const draft = this.drumTempoDraft;
+    this.drumTempoDraft = null;
+    if (draft === null) return;
+    if (!draft || Number(draft) === this.state.dbBpm) this.setState({});
+    else this.setDbTempo(draft);
+  }
   setDbTempo(value) {
-    var next = Math.max(40, Math.min(240, Number(value && value.target ? value.target.value : value) || 120));
-    var wasPlaying = this.state.dbPlaying;
+    const next = Math.max(40, Math.min(240, Math.round(Number(value?.target ? value.target.value : value) || 120)));
+    const wasPlaying = this.state.dbPlaying;
     if (wasPlaying) this.stopDrumBank();
     this.setState({ dbBpm: next }, wasPlaying ? this.playDrumBank.bind(this) : undefined);
   }
   setDbMasterVolume(value) {
-    var next = Math.max(0, Math.min(1, parseFloat(value && value.target ? value.target.value : value) || 0.8));
+    const v = Number(value?.target ? value.target.value : value);
+    const next = Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.8;
     this.setState({ dbMasterVolume: next });
     if (this.masterGain) this.masterGain.gain.value = next;
   }
@@ -1807,12 +1945,114 @@ class Component extends DCCourseLogic {
     return this.drumChartCache.get(card.id);
   }
 
+  // Only pins, the two most recent auditions and musical selections persist.
+  // Chart expansion and filters are per-visit browsing choices.
+  bankFilter = 'all';
+  openChart = null;
+  openBank(id) {
+    this.goToStep(this.STEPS.findIndex(step => step.id === id));
+  }
+  audition(card, song) {
+    const key = song ? 'sb' : 'db';
+    if (this.state[key + 'Selected'] === card.id && this.state[key + 'Playing']) {
+      return song ? this.stopSongBank() : this.stopDrumBank();
+    }
+    if (song) {
+      if (this.state.sbSelected !== card.id || !this.state.sbNotes) this.loadSongCard(card);
+      this.playSongBank();
+    } else {
+      if (this.state.dbSelected !== card.id || !this.state.dbRows) this.loadDrumCard(card);
+      this.playDrumBank();
+    }
+    if (this.state[key + 'Playing']) {
+      const recent = this.state[key + 'Recent'];
+      const previous = Array.isArray(recent) ? recent.filter(id => id !== card.id) : [];
+      this.setState({ [key + 'Recent']:[card.id, ...previous].slice(0, 2) });
+    }
+  }
+  bankView(song) {
+    const key = song ? 'sb' : 'db';
+    const pins = this.state[key + 'Pinned'];
+    const recent = this.state[key + 'Recent'];
+    const selected = this.state[key + 'Selected'];
+    const playing = this.state[key + 'Playing'];
+    const available = song ? this.SONG_CARDS : this.DRUM_CARDS;
+    const current = available.find(c => c.id === selected);
+    const cards = available.map(c => {
+      const active = c.id === selected;
+      const pinned = Array.isArray(pins) && pins.includes(c.id);
+      const isOpen = this.openChart === key + c.id;
+      const playLabel = active && playing ? 'Stop' : 'Play';
+      const chart = song ? this.getSongChart(c) : this.getDrumChart(c);
+      const bpm = !song && active ? this.state.dbBpm : c.bpm;
+      const query = (song ? 'bass=' : 'drums=') + encodeURIComponent(c.id) + '&bpm=' + bpm;
+      return {
+        ...chart, lengthLabel:(song ? c.notes.length : c.steps) + ' steps',
+        credit:[c.artist, chart.sourceLabel].filter(Boolean).join(' · '),
+        review:!!c.needsAccentSlideReview, isOpen, expanded:String(isOpen),
+        expand:() => { this.openChart = isOpen ? null : key + c.id; this.setState({}); },
+        chartName:(isOpen ? 'Hide chart for ' : 'Show chart for ') + c.title,
+        chartLabel:isOpen ? 'Hide chart' : 'Chart',
+        chartGuide:(song ? 'TB-303 style chart' : 'TR-808 style chart') + ' · Scroll sideways for more steps.',
+        pinName:'Pin ' + c.title + ' for practice', pinLabel:pinned ? 'Pinned' : 'Pin for practice',
+        pinned:String(pinned),
+        pin:() => this.setState({ [key + 'Pinned']:pinned ? pins.filter(id => id !== c.id) : [...(Array.isArray(pins) ? pins : []), c.id] }),
+        load:() => song ? this.loadSongCard(c) : this.loadDrumCard(c),
+        audition:() => this.audition(c, song), playLabel, playName:playLabel + ' ' + c.title,
+        studioHref:'./groove-studio.html?' + query,
+        studioName:'Use ' + c.title + ' in Groove Studio at ' + bpm + ' BPM',
+        wrapStyle:active ? 'border-color:var(--color-accent);box-shadow:inset 3px 0 var(--color-accent);' : '',
+      };
+    });
+    const pinned = cards.filter(c => c.pinned === 'true');
+    const last = cards.filter(c => Array.isArray(recent) && recent.includes(c.id));
+    const bankCards = this.bankFilter === 'pins' ? pinned : this.bankFilter === 'recent' ? last : cards;
+    const bpm = current && (song ? current.bpm : this.state.dbBpm);
+    const length = current && (song ? current.notes.length : current.steps);
+    const label = playing ? 'Stop' : 'Play';
+    return {
+      songCards:song ? cards : [], drumCards:song ? [] : cards,
+      bankCards, bankTitle:song ? 'Song Bank' : 'Drum Bank',
+      bankFilters:[['all','All',cards], ['pins','Pinned',pinned], ['recent','Last two',last]].map(([id, name, list]) => ({
+        label:name + ' · ' + list.length, pressed:String(this.bankFilter === id),
+        apply:() => { this.bankFilter = id; this.setState({}); },
+      })),
+      bankEmpty:bankCards.length === 0,
+      bankHint:this.bankFilter === 'pins' ? 'Choose All and pin a card to keep it here.' : 'Play two cards in All to compare them here.',
+      bankSelected:!!current, bankNow:current?.title || 'Pick a pattern',
+      bankHelp:!current ? 'Press Play on a card to see its steps here.' : song ? 'Dots mark accents. Lines mark slides into the next note.' : 'Scroll sideways to follow later steps.',
+      bankPosition:current ? bpm + ' BPM' + (!current.bpmConfirmed && bpm === current.bpm ? ' (est.)' : '') + ' · ' +
+        (playing ? 'Step ' + (this.state[key + 'Col'] + 1) + ' of ' + length : length + ' steps') : 'Press Play to hear a browser preview.',
+      bankPlayLabel:label, bankPlayName:label + ' current pattern',
+      bankPlayToggle:() => { if (current) this.audition(current, song); },
+    };
+  }
+
   renderVals() {
     const step = this.STEPS[this.state.step];
     const items = this.buildItems(step);
     const knobs = this.buildKnobs(step);
     const switches = step.switches || [];
+    const bank = step.widget === 'songbank' || step.widget === 'drumbank';
+    const morph = this.morphCard();
+    const showTd3Play = ['td3play', 'td3fx', 'moTweaks'].includes(step.widget);
     return {
+      ...(bank ? this.bankView(step.widget === 'songbank') : {songCards:[], drumCards:[], bankCards:[], bankFilters:[]}),
+      chartMarkStyle: this.CHART_MARK_STYLE,
+      openSongs:() => this.openBank('w8-1'), openDrums:() => this.openBank('w9-1'),
+      openFirstDrum:() => this.loadDrumCard(this.DRUM_CARDS[0]),
+      openMorph:() => { this.setState({morphWeekTwo:false}); this.openBank('w10-2'); },
+      drumTempo:this.drumTempoDraft ?? this.state.dbBpm, drumVolume:this.state.dbMasterVolume,
+      editDrumTempo:e => { this.drumTempoDraft = e.target.value; this.setState({}); },
+      commitDrumTempo:() => this.commitDrumTempo(),
+      drumTempoKey:e => { if (e.key === 'Enter') e.target.blur(); },
+      morphCards:step.id === 'w10-2' ? this.SONG_CARDS.map(c => ({id:c.id, label:c.title + ' · ' + this.getSongChart(c).bpmLabel})) : [],
+      morphId:morph?.id || '', chooseMorph:e => this.chooseMorph(e.target.value),
+      morphDescription:morph ? morph.title + ' · ' + this.getSongChart(morph).sourceLabel +
+        (morph.needsAccentSlideReview ? ' · Unverified accent and slide marks' : '') : 'Original Week 2 exercise',
+      morphCutoff:this.state.morphCutoff, morphResonance:this.state.morphResonance,
+      setMorphCutoff:e => this.setState({morphCutoff:Number(e.target.value)}),
+      setMorphResonance:e => this.setState({morphResonance:Number(e.target.value)}),
       hasAudioError: !!this.state.audioError, audioError: this.state.audioError || '',
       weekLabel: step.weekTag,
       stepNumber: this.state.step + 1,
@@ -1830,16 +2070,16 @@ class Component extends DCCourseLogic {
         showRd6: step.widget === 'rd6' || step.widget === 'rd6fill' || step.widget === 'rd6shuffle',
         showShuffle: step.widget === 'rd6shuffle', showRd6Chain: step.widget === 'rd6chain',
         showTd3Pitch: step.widget === 'td3pitch', showTd3Time: step.widget === 'td3time',
-        showTd3Play: step.widget === 'td3play' || step.widget === 'td3fx', showTd3Fx: step.widget === 'td3fx',
+        showTd3Play, showTd3Fx: step.widget === 'td3fx',
         showSync: step.widget === 'sync',
         showAccentSweep: step.widget === 'moTweaks', showPerfmap: step.widget === 'perfmap',
-        showSongBank: step.widget === 'songbank',
+        showSongBank: step.widget === 'songbank', showBank:bank, showMorph:step.id === 'w10-2',
         showDrumBank: step.widget === 'drumbank',
         // The worked example operates on whatever card is loaded, so it shows the
         // live pattern and Play button without rebuilding the full stack of sheets.
         showDrumBankLive: step.widget === 'drumbanklive',
       },
-      rd6GridTitle: step.widget === 'rd6fill' ? 'RD-6 pattern — Bank A, Pattern 2 (Fill)' : 'RD-6 pattern — 4-on-the-floor',
+      rd6GridTitle: step.widget === 'rd6fill' ? 'RD-6 pattern — Group I, Pattern 2 (Fill)' : 'RD-6 pattern — 4-on-the-floor',
       rd6Rows: step.widget === 'rd6fill' ? this.buildRd6Rows('rd6Fill')
         : (step.widget === 'rd6' || step.widget === 'rd6shuffle') ? this.buildRd6Rows('rd6') : [],
       rd6PlayLabel: this.state.rd6Playing && this.state.rd6PlayKind === (step.widget === 'rd6fill' ? 'rd6fill' : 'rd6') ? 'Stop' : 'Play Pattern',
@@ -1860,55 +2100,18 @@ class Component extends DCCourseLogic {
       }) : [],
       td3PitchCells: step.widget === 'td3pitch' ? this.buildTd3PitchCells() : [],
       td3TimeCells: step.widget === 'td3time' ? this.buildTd3TimeCells() : [],
-      td3PlayCells: (step.widget === 'td3play' || step.widget === 'td3fx') ? this.buildTd3PlayCells() : [],
+      td3PlayCells: showTd3Play ? this.buildTd3PlayCells() : [],
       td3PlayLabel: this.state.td3Playing ? 'Stop' : 'Play Bassline',
+      td3PlayName: this.state.td3Playing ? 'Stop TD-3 bassline' : 'Play TD-3 bassline',
       td3PlayToggle: this.state.td3Playing ? () => this.stopTd3() : () => this.playTd3(),
-      td3PlayheadLabel: this.state.td3Playing ? `Step ${this.state.td3Col + 1} of 16` : '',
+      td3PlayheadLabel: this.state.td3Playing ? `Step ${this.state.td3Col + 1} of ${morph?.notes.length || 16}` : '',
       overdriveOptions: step.widget === 'td3fx' ? [
         { label: 'OFF', value: 0 }, { label: 'LOW', value: 0.3 }, { label: 'MED', value: 0.6 }, { label: 'HIGH', value: 1 },
       ].map(o => ({ label: o.label, checked: this.state.td3Overdrive === o.value, select: () => this.setState({ td3Overdrive: o.value }) })) : [],
       softAttackOn: this.state.td3SoftAttack,
       toggleSoftAttack: () => this.setState(s => ({ td3SoftAttack: !s.td3SoftAttack })),
-      chartMarkStyle: this.CHART_MARK_STYLE,
-      // Every source type renders in the same sheet-inspired programming view rather
-      // than a compact summary. Tapping Load hands one to the engine below.
-      songCards: step.widget === 'songbank' ? this.SONG_CARDS.map(c => {
-        const selected = this.state.sbSelected === c.id;
-        return {
-          ...this.getSongChart(c),
-          load: () => this.loadSongCard(c),
-          studioHref: './groove-studio.html?bass=' + encodeURIComponent(c.id),
-          studioName: `Create a Groove Studio project with ${c.title}`,
-          pressed: selected ? 'true' : 'false',
-          loadLabel: selected ? 'Loaded \u2713' : 'Load into engine',
-          loadClass: selected ? 'btn btn-primary' : 'btn btn-secondary',
-          loadName: selected ? `${c.title} is loaded` : `Load ${c.title} into the engine`,
-          // The loaded sheet is ringed so it stays findable in a stack this long.
-          wrapStyle: `border-radius:6px;${selected ? 'outline:3px solid var(--color-accent);outline-offset:6px;' : ''}`,
-        };
-      }) : [],
-      sbHasCard: !!this.state.sbNotes,
-      sbTitle: this.state.sbSelected ? `${(this.SONG_CARDS.find(c => c.id === this.state.sbSelected) || {}).title || ''} — full pattern` : '',
       sbCells: step.widget === 'songbank' ? this.buildSongBankCells() : [],
-      sbPlayLabel: this.state.sbPlaying ? 'Stop' : 'Play Bassline',
-      sbPlayToggle: this.state.sbPlaying ? () => this.stopSongBank() : () => this.playSongBank(),
-      sbPlayheadLabel: this.state.sbPlaying ? `Step ${this.state.sbCol + 1} of 16` : '',
-      // Each drum card renders as its own pattern sheet; Load hands it to the drum
-      // engine below, which is independent of the RD-6 grids in the earlier weeks.
-      drumCards: step.widget === 'drumbank' ? this.DRUM_CARDS.map(c => {
-        const selected = this.state.dbSelected === c.id;
-        return {
-          ...this.getDrumChart(c),
-          load: () => this.loadDrumCard(c),
-          studioHref: './groove-studio.html?drums=' + encodeURIComponent(c.id),
-          studioName: `Create a Groove Studio project with ${c.title}`,
-          pressed: selected ? 'true' : 'false',
-          loadLabel: selected ? 'Loaded \u2713' : 'Load into engine',
-          loadClass: selected ? 'btn btn-primary' : 'btn btn-secondary',
-          loadName: selected ? `${c.title} is loaded` : `Load ${c.title} into the engine`,
-          wrapStyle: `border-radius:6px;${selected ? 'outline:3px solid var(--color-accent);outline-offset:6px;' : ''}`,
-        };
-      }) : [],
+      sbPlayheadLabel: this.state.sbPlaying ? `Step ${this.state.sbCol + 1} of ${this.state.sbNotes?.length || 0}` : '',
       dbHasCard: !!this.state.dbRows,
       dbNoCard: !this.state.dbRows,
       dbTitle: this.state.dbSelected ? `${(this.DRUM_CARDS.find(c => c.id === this.state.dbSelected) || {}).title || ''} — loaded pattern` : '',
@@ -1918,7 +2121,6 @@ class Component extends DCCourseLogic {
       dbGridStyle: `display:flex;flex-direction:column;gap:4px;padding:2px;min-width:${38 + this.state.dbSteps * 25}px;`,
       dbPlayLabel: this.state.dbPlaying ? 'Stop' : 'Play Pattern',
       dbPlayToggle: this.state.dbPlaying ? () => this.stopDrumBank() : () => this.playDrumBank(),
-      setDbTempo: (e) => this.setDbTempo(e),
       setDbMasterVolume: (e) => this.setDbMasterVolume(e),
       dbPlayheadLabel: this.state.dbPlaying ? `Step ${this.state.dbCol + 1} of ${this.state.dbSteps}` : '',
       cablesAudio: step.widget === 'cablesAudio' ? this.buildCablesAudio() : [],

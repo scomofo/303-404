@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Perform your grooves with four scene pads, live mutes and filter moves. Record and replay a short set in Drop Lab.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; media-src 'self' blob:; connect-src 'self';">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>Drop Lab · 303–404</title>
   <link rel="stylesheet" href="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/styles.css">
   <link rel="stylesheet" href="practice-home.css">
   <link rel="stylesheet" href="arcade/arcade.css">
   <link rel="stylesheet" href="drop/drop.css">
+  <script defer src="practice-activity.js"></script>
   <script defer src="studio/banks.js"></script>
   <script defer src="studio/project.js"></script>
   <script defer src="studio/audio.js"></script>
@@ -43,7 +44,9 @@
       <p class="grid-help">Keyboard: 1–4 launch scenes. Try holding a groove for four bars before making a change.</p>
       <div class="drop-record"><div><h3>Keep the performance</h3><p>Record up to 60 seconds of scene changes, mutes and filter moves.</p></div><button id="record" type="button" aria-pressed="false">Record a take</button><span id="record-time" aria-live="off">0:00 / 1:00</span></div>
       <p id="record-status" class="console-status" role="status">Recording captures the app’s sound. No microphone is needed.</p>
-      <div id="take-result" class="take-result" hidden><label for="take-preview">Listen to your take</label><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="home-action">Download take</a><p class="grid-help">Download to keep the recording. Audio takes do not survive a reload.</p></div>
+      <div id="take-result" class="take-result" hidden><label id="take-label" for="take-preview">Latest take</label><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="home-action">Download take</a></div>
+      <div id="take-result-previous" class="take-result" hidden><label id="take-label-previous" for="take-preview-previous">Latest take</label><audio id="take-preview-previous" controls preload="metadata"></audio><a id="download-take-previous" class="home-action">Download take</a></div>
+      <p class="grid-help">Compare your last two takes here. Download each one before leaving or recording over it.</p>
       <p id="error" class="arcade-error" role="alert" hidden></p>
     </section>
     <section class="drop-bottom" aria-label="Performance ideas and projects">

@@ -1,156 +1,49 @@
-# Handoff: Sample & Circuit Guide
+# Sample & Circuit Guide handoff
 
-Verified: August 26, 2026
+The course spans eight weeks, with an overview, eight week introductions, 40 daily exercises and a final review. The browser assignment is a four-bar stereo pattern. The optional longer performance needs an external recorder, a DAW or suitable hardware. The guide does not listen to the learner’s instrument. Checks are self-reported.
 
-Module file: SampleCircuit Guide.dc.html
+## Routes and sources
 
-Focused tests: test/slicebank.test.mjs and the Sample & Circuit cases in test/timing.test.mjs
+Use the practice route selector in a lesson to see device notes. Check the manual again when changing a procedure or switching firmware.
 
-## Shipped scope
-
-The guide is an eight-week, 50-step beginner curriculum for Novation Circuit Tracks / Rhythm, Elektron Model:Samples, Roland SP-404MKII, or the browser lab. It contains eight week introductions, 40 daily lessons, an overview and a completion screen.
-
-Interactive features:
-
-- 15-card Slice Bank;
-- deterministic browser-generated audio;
-- local WAV, AIFF and MP3 decoding;
-- canvas waveform with draggable internal markers;
-- sensitivity-based transient slicing;
-- eight playable pads;
-- eight-track, 16-step pattern grid;
-- audio-clock tempo scheduling;
-- OfflineAudioContext resampling with buffer-copy fallback;
-- stereo PCM WAV export at 16 or 24 bit.
-
-## Runtime ownership
-
-SamplerEngine is authored inside the guide's text/x-dc block. This follows the existing one-file architecture. Do not move it into support.js casually: support.js is generated shared runtime infrastructure and does not own the other guides' audio engines.
-
-The sampler uses raw Web Audio. There is no Tone.js, WaveSurfer, dependency installation or build step.
-
-## Provenance
-
-All 15 default cards use:
-
-    sourceType: original_synthesis
-    license: Repository original
-
-The page generates every default sound locally. It embeds, downloads and redistributes no third-party recording. User-imported files remain local to that browser session and are not persisted.
-
-A symbolic rhythm chart and an audio sample are different assets. A properly sourced chart can describe a rhythm such as the Amen pattern without bundling the original recording. An audio card still requires a redistribution-compatible recording licence.
-
-Schema-compatible sourceType values are cc0, mit_licensed, musicradar_free, giantsteps, original_synthesis, field_recording and public_domain. A label is not evidence. Before adding external audio, record the exact asset, creator, source URL, licence and retrieval date.
-
-Never reuse:
-
-- a software repository licence as an unrelated audio-sample licence;
-- a pattern-dataset licence as permission for a recording;
-- a free-download label as permission to redistribute;
-- an unsupported public-domain claim for a named commercial break.
-
-## Card rules
-
-Each card includes id, title, sourceType, originalBpm, bpmConfirmed, bitDepth, sampleRate, duration, slices, autoSliced, algorithm, sensitivity, waveform, generator, seed, provenance and license.
-
-- Slice data is zero-based; visible pad labels are one-based.
-- Adjacent slices share one exact boundary.
-- Every slice is at least 5 ms.
-- One-shots use originalBpm null and bpmConfirmed false.
-- Confirmed loop BPM is numeric and between 20 and 300.
-- Auto-sliced cards record algorithm transient_detection and sensitivity from 0 to 100.
-- Export rates are 44.1 or 48 kHz; bit depth is 16 or 24.
-
-## SamplerEngine responsibilities
-
-| Method | Responsibility |
+| Route | Procedure and source |
 | --- | --- |
-| loadSample | Decode and store a local file |
-| createGenerated | Lazily synthesize and cache an original card |
-| slice | Detect transient windows and return bounded regions |
-| playSlice | Map a pad index to its exact buffer offset |
-| resample | Render offline, or clone when offline rendering is unavailable |
-| encodeWav | Write a PCM RIFF/WAVE ArrayBuffer |
-| exportWav | Return bytes plus explicit format metadata |
-| transitionMetrics | Report a scheduled gap and boundary click level |
+| Browser | Choose a sound, tap a pad to select its row, program a bar and export the pattern. Every exercise can be attempted with the generated sounds. |
+| Circuit Tracks | Export individual pad WAVs, load hits through Components, sequence on the four drum tracks and record the stereo output externally. See [Circuit Tracks manual, p. 6](https://fael-downloads-prod.focusrite.com/customer/prod/downloads/circuit_tracks_user_guide_v3_en.pdf). |
+| Circuit Rhythm | Use equal divisions or record live slice points. Pad 31 in Sample Rec selects internal resampling. On firmware 2.0, choose an empty slot and use pad 17 for fixed length. Select 64 steps for four bars at sixteenths. See [manual, pp. 33–35 and 78](https://fael-downloads-prod.focusrite.com/customer/prod/s3fs-public/downloads/Circuit%20Rhythm%20User%20Guide%20v1.0%20English%20-%20EN.pdf) and [firmware addendum, pp. 4–5](https://fael-downloads-prod.focusrite.com/customer/prod/downloads/circuit_rhythm_2.0_firmware_update_addendum_v1_english_en.pdf). |
+| Model:Samples | Use Elektron Transfer for 48 kHz, 16-bit mono samples. Record the output externally. Keep a written cue sheet because chains disappear after a bank or pattern change or power-off. See [OS 1.13 manual, §§8.13, 9.2 and 12.6.1](https://www.elektron.se/media/2024/10/Model-Samples-User-Manual_ENG_OS1.13_241030.pdf). |
+| SP-404MKII | Try chopping live or automatically and converting a pattern or chain to a sample. Internal audio is 16-bit linear at 48 kHz. See [Roland’s sampling overview and specifications](https://www.roland.com/global/products/sp-404mk2/). |
 
-Default generators fade both buffer edges toward zero. Preserve that property to keep adjacent patterns click-free.
+## Source, transport and WAVs
 
-## Tempo and transport
+The inline SamplerEngine in `SampleCircuit Guide.dc.html` uses Web Audio. It generates all 15 default sounds locally from repository-original synthesis. Never treat a chart, software license or free download as permission to redistribute an audio recording. Imported audio is user-provided and its rights are unverified.
 
-A sixteenth note is calculated as:
+Source events stay independent of editable markers. The cached waveform uses the same generated left-channel PCM as the player. After auto-slicing, a manual adjustment or a reload, the source WAV should have identical bytes. Original sections are authored equal regions. Auto-slice uses window peaks and a rise threshold, with equal slices as a labelled fallback. Every slice must be contiguous, inside its buffer and at least 5 ms long. Two pages of eight pads map to sixteen grid rows. Unavailable rows stay silent while their edits remain intact for other sounds.
 
-    stepSeconds = 60 / bpm / 4
+The grid follows the selected sound. It schedules sixteenths at 60 / BPM / 4 and restarts on tempo change. Both live play and four-bar rendering use `forEachHit`. The one-bar grid repeats four times in the pattern export. Rendering reduces peaks if necessary and fades the final millisecond, trimming tails at the end. It excludes live pad taps and control moves.
 
-Pattern-chain entries share the same end/start timestamp. Changing tempo stops an active transport before it restarts, so old and new grids cannot overlap. Navigation, Start Over and unmount also stop transport.
+| Action | Result |
+| --- | --- |
+| Export selected sample | Full source PCM WAV, mono or stereo at the browser buffer rate. Original cards specify 16- or 24-bit output. Imported sources use 16-bit output. |
+| Export pad WAV | Only the selected slice, 16-bit PCM at the source buffer rate. |
+| Export pattern WAV | Current programmed groove, stereo 16-bit PCM at the source buffer rate. Four bars at 100 BPM last 9.6 seconds. |
+| Bounce pattern to new pad | Independent four-bar render for playback and download. |
+| Print tone to pad | A copy of the full source, processed with soft saturation and a 12 kHz low-pass filter in an OfflineAudioContext. A dry copy is labelled when offline rendering is unavailable. |
 
-## State and persistence
+Each of the four temporary bounce pads holds its own audio. Download a pad to keep it before leaving or removing it. Import its WAV to slice it again.
 
-initialState owns step, dialogOpen, checks, selectedCardId, sensitivity, selectedTrack, pattern, tempo, playing, playCol, status and sliceEdits.
+## Storage
 
-The component extends the shared `DCCourseLogic` base in `support.js` and
-uses its versioned localStorage adapter under `303-404/sample-circuit/v1`.
-Persisted: step, checks, selectedCardId, sensitivity, selectedTrack, pattern,
-tempo and `sliceEdits` — slice boundaries, `autoSliced`, `algorithm` and
-`sensitivity` for bundled (`original_synthesis`) cards, re-applied to the card
-objects on load so a saved pattern never indexes slices that no longer exist.
-Never persisted: dialogOpen, playing, playCol, status, imported file bytes,
-sampler nodes, sequences or timers.
+The shared localStorage adapter keeps the lesson, checks, device selection, grid, tempo, source slot and generated sound markers under `303-404/sample-circuit/v1`. Legacy eight-row grids get eight additional empty rows. Marker locations on older rounded loops are adjusted proportionally. Undo clear, bounces, audio nodes, playback indicators and the retention checkbox are temporary.
 
-Imported audio is memory-only: the card reverts to its generated sound and
-default slices after a refresh. Start Over rebuilds original card data and
-writes the fresh state back. If blob persistence is added later:
+File import uses the browser’s audio decoder. Try PCM WAV when a browser rejects an MP3 or AIFF. By default, imports are temporary. Checking **Keep new imports in this browser** stores the bytes, name and markers in IndexedDB under `303-404/sample-circuit-imports`. Previously saved files are restored if they can be decoded. Imports skip occupied slots. With storage unavailable, successfully decoded files remain playable temporarily. Removing one import restores its generated card and removes its temporary bounces. Start Over clears the entire import store and resets the course.
 
-- namespace it under 303-404/sample-circuit/;
-- store audio blobs in IndexedDB, not localStorage;
-- version metadata and buffer schemas;
-- never serialize AudioNodes, timers, contexts or object URLs;
-- document quota, deletion and migration behavior.
+## Verification
 
-## Automated coverage
+Run `node --test test/slicebank.test.mjs` and the complete `npm test` command. The Node harness exercises scheduling, generated PCM, WAV headers and event positions, marker persistence, storage choices and reset. It uses doubles for audio and storage. Repeat these checks in a browser before release.
 
-test/slicebank.test.mjs guards:
-
-1. eight weeks and both labs;
-2. 15-card original provenance;
-3. the 5 ms minimum;
-4. tempo provenance;
-5. resample shape and RMS loss;
-6. WAV rate, depth, channels and PCM header;
-7. chain gap and click thresholds;
-8. pad-to-offset mapping;
-9. transient algorithm metadata.
-
-test/timing.test.mjs guards exact sixteenth grids, card-tempo changes and pattern boundaries. Shared structure tests guard rendering, Course Map, reset completeness, accessible controls and design-system colours.
-
-The Node harness does not render React DOM or a real canvas. It cannot validate browser decoding, downloads, OfflineAudioContext output, touch dragging, speaker output or responsive layout.
-
-## Browser QA
-
-- [ ] Serve the repository with python3 -m http.server 8000.
-- [ ] Complete all 50 steps.
-- [ ] Open all 15 cards and play every available pad.
-- [ ] Auto-slice Pocket Funk Break at several sensitivities.
-- [ ] Drag markers with mouse and touch; keep adjacent slices at least 5 ms.
-- [ ] Import supported WAV, AIFF and MP3 files.
-- [ ] Build a pattern, play it, change BPM and confirm a clean restart.
-- [ ] Resample and compare duration, pitch and level.
-- [ ] Export 16-bit and 24-bit WAV files and play them outside the guide.
-- [ ] Check narrow-screen bank, pads and grid containment.
-- [ ] Navigate, reset and close while playing; confirm timers and audio stop.
-
-## Safe changes
-
-- Keep resettable fields in initialState.
-- Keep default audio original or attach authoritative redistribution evidence.
-- Keep card metadata, slices, labels and buffer aligned.
-- Preserve the 5 ms minimum in auto and manual slicing.
-- Stop and restart transport on BPM changes.
-- Keep exports within the documented rates and depths.
-- Use design-system tokens rather than hardcoded colours and spacing.
-- Add every new test file to the explicit npm test command.
-- Run the complete suite.
-
----
-
-End of handoff.
+1. Program pad 1 on step 1 and pad 2 on step 6 at 100 BPM. Download the four-bar pattern and its bounce. Compare duration, bytes and onsets. Check a changed grid produces different audio.
+2. Export Pocket Funk Break, auto-slice, reload and export the selected sample again. Compare the two original WAVs. Move a marker by touch and keyboard, then verify it survives reload.
+3. Create sixteen equal slices, select pad 16 and edit its row. Switch to a one-shot. Verify absent rows are silent and Enter followed by an arrow on its waveform does nothing.
+4. Import a temporary file and reload. Opt in to retention, import a file, edit markers and reload. Remove it, reload again, and verify its original card returns. Test quota failure and Start Over separately.
+5. Check narrow screens, headphones at a safe listening level, transport stop and navigation. Validate hardware instructions on the named firmware before claiming physical acceptance.

@@ -62,19 +62,31 @@ test('FX Tail Length: echo feedback decays to -60 dB within four beats', () => {
   assert.ok(inst.echoTailDb(0.15, 4) <= -60);
 });
 
-test('Recording Export: WAV is 44.1 kHz/16-bit, exact length and no hotter than -0.5 dB', () => {
-  const { inst } = loadComponent(FILE);
-  const recording = inst.buildPracticeWav(2);
-  const view = new DataView(recording.buffer);
-  const text = (offset, length) => Array.from({ length }, (_, i) =>
-    String.fromCharCode(view.getUint8(offset + i))).join('');
-  assert.equal(text(0, 4), 'RIFF');
-  assert.equal(text(8, 4), 'WAVE');
-  assert.equal(view.getUint32(24, true), 44100);
-  assert.equal(view.getUint16(34, true), 16);
-  assert.equal(view.getUint16(22, true), 2);
-  assert.ok(Math.abs(recording.duration - 2) < 1 / 44100);
-  assert.ok(recording.peakDb <= -0.5 + 1e-9, recording.peakDb + ' dB');
+test('DJ lessons expose the actual mix controls and separate short repeats from hardware bars', t => {
+  const { inst, dispose, html } = loadComponent(FILE);
+  t.after(dispose);
+  const day = id => renderStep(inst, inst.STEPS.findIndex(s => s.id === id));
+  assert.equal(day('w1-d1').cablesList.length, 3);
+  assert.ok(day('w1-d1').currentStep.showCables);
+  assert.ok(day('w2-d1').currentStep.showSync);
+  for (const id of ['w3-d1', 'w3-d5', 'w4-d5', 'w5-d1']) {
+    const view = day(id);
+    assert.ok(view.currentStep.showRecording && view.currentStep.showEngine && view.currentStep.showMixerFader);
+    assert.equal(view.recordDisabled, true);
+  }
+  assert.doesNotMatch(html, /buildPracticeWav|Record drill/);
+  assert.match(day('w4-d2').currentStep.items[0].text, /four beats/);
+  day('w5-d1').engineToggle();
+  assert.equal(inst.fxDelay.delayTime.value, 60 / inst.DECK_A_BPM);
+  const filter = day('w5-d1').mixerEQDecks[0].controls.find(c => c.name === 'Filter');
+  filter.options.at(-1).select();
+  assert.equal(inst.chainA.filter.type, 'highpass');
+  assert.equal(inst.chainB.filter.type, 'allpass');
+  const active = day('w5-d1');
+  assert.equal(active.recordDisabled, false);
+  active.recordToggle();
+  assert.match(day('w5-d1').recordStatus, /unavailable/);
+  assert.equal(inst.lastRecording, null);
 });
 
 test('Hot Cue Jump: cue search snaps to a sample-accurate zero crossing', () => {
@@ -96,8 +108,18 @@ test('Camelot Wheel: mismatches warn but do not block playback', t => {
   const index = inst.STEPS.findIndex(step => step.widget === 'camelot');
   const view = renderStep(inst, index);
   assert.equal(view.camelotStatus.icon, '⚠');
-  inst.startEngine();
+  assert.ok(view.currentStep.showEngine);
+  view.engineToggle();
   assert.equal(inst.state.enginePlaying, true, 'harmonic warning blocked playback');
+  assert.equal(inst.melodyMidi('8A', 0, false), 57, '8A is A minor');
+  assert.equal(inst.melodyMidi('8B', 2, true), 60, '8B is C major');
+  const pitches = inst.deckStepAudio(inst.chainB, 8, 1);
+  assert.equal(pitches.length, 2, 'kick and a pitched phrase');
+  assert.ok(pitches[1].frequency.value > 0);
+  view.newPair();
+  assert.equal(renderStep(inst, index).keysVisible, false);
+  renderStep(inst, index).revealPair();
+  assert.equal(renderStep(inst, index).keysVisible, true);
 });
 
 test('beatgrid track schema keeps phase offsets in milliseconds', () => {

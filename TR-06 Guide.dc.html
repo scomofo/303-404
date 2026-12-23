@@ -3,18 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for unpkg React/Babel is enforced in support.js cdnScriptFor(). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
+<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for local React and optional Babel is enforced in support.js cdnScriptFor(). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>TR-06 Guide — Roland Boutique Drumatix</title>
+<script src="./practice-activity.js"></script>
 <script src="./support.js"></script>
+<script src="./arcade/game.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="stylesheet" href="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/styles.css">
 <script src="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/_ds_bundle.js"></script>
-<style>a{color:var(--color-accent);} a:hover{color:var(--color-accent-700);}</style>
+<style>a{color:var(--color-accent);} a:hover{color:var(--color-accent-700);}
+.copy-steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:6px 0 12px}
+.copy-steps span{border-radius:4px;border:1px solid var(--color-divider);text-align:center;padding:8px 0;font-size:12px}
+.copy-steps span:nth-child(4n+1){box-shadow:inset 0 -3px var(--color-accent-2-600)}
+.copy-steps .hit{background:var(--color-accent);color:var(--color-bg);font-weight:bold}
+@media(max-width:650px){.copy-steps{grid-template-columns:repeat(8,minmax(0,1fr))}main .card{padding:var(--space-4)!important}}
+</style>
 </helmet>
 
 <div style="min-height:100vh;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);display:flex;flex-direction:column;">
@@ -35,9 +43,9 @@
       <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
         <div class="card elev-sm" style="padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-4);">
           <div><h1 style="margin:0;">TR-06 Guide</h1><h3 style="margin:6px 0 0;font-weight:400;color:var(--color-accent-700);">Roland Boutique Drumatix — drum companion to the TD-3</h3></div>
-          <p style="margin:0;line-height:1.6;">Five weeks on the Roland TR-06, the Boutique recreation of the TR-606. It is the drum path next to the TD-3-MO — not the analog RD-6 clone. Write a 16, use the sequencer the 606 never had, open the Inst locker, clock a 303 from the trigger row, then sit both machines in the same headphones.</p>
-          <div><h4 style="margin:0 0 8px;">Course Overview</h4><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;"><li>Target Audience: Owners of a Roland TR-06 (Boutique), ideally with a TD-3 / TB-03 / TB-303</li><li>Duration: 5 Weeks (2–3 Hours / Week)</li><li>Equipment Needed:<ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;"><li>Roland TR-06 + DK-01 dock (optional tilt)</li><li>Four AA batteries or a data-capable micro-USB cable</li><li>Headphones (3.5 mm)</li><li>Mono 3.5 mm TS cables for trigger I/O</li><li>Behringer TD-3-MO or Roland TB-03 for Weeks 4–5</li></ul></li></ul></div>
-          <div class="card" style="padding:var(--space-4);background:var(--color-accent-100);font-size:13.5px;line-height:1.5;"><strong>Videos are searches, not IDs.</strong> Each week names a public tutorial (Roland, BoBeats, Roland Canada). Links run a YouTube search for that title so a dead or swapped upload cannot silently teach the wrong box.</div>
+          <p style="margin:0;line-height:1.6;">Write a 16-step beat, vary the feel and play the TR-06 alongside a bass synth. This course uses a visual grid. You do the listening and recording on your gear.</p>
+          <div><h4 style="margin:0 0 8px;">Course Overview</h4><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;"><li>Target Audience: Owners of a Roland TR-06 (Boutique), ideally with a TD-3-MO or TB-03</li><li>Duration: 5 Weeks (2–3 Hours / Week)</li><li>Equipment Needed:<ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;"><li>Roland TR-06 + DK-01 dock (optional tilt)</li><li>Four AA batteries or a data-capable micro-USB cable</li><li>Headphones (3.5 mm)</li><li>Mono 3.5 mm TS cables for trigger I/O</li><li>Behringer TD-3-MO or Roland TB-03 for Weeks 4–5</li></ul></li></ul></div>
+          <div class="card" style="padding:var(--space-4);background:var(--color-accent-100);font-size:13.5px;line-height:1.5;"><strong>Start with the manual.</strong> YouTube links are searches. Check the channel, title and model before following a demonstration.</div>
           <button type="button" class="btn btn-primary" onclick="{{ goNext }}" style="align-self:flex-start;">Start Week 1 →</button>
         </div>
       </sc-if>
@@ -49,7 +57,32 @@
       <sc-if value="{{ isContent }}" hint-placeholder-val="{{ false }}">
         <div class="card elev-sm" style="padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-6);">
           <div><span class="tag tag-neutral">{{ currentStep.weekTag }}</span><h2 style="margin:10px 0 0;">{{ currentStep.title }}</h2></div>
+          <a href="https://static.roland.com/assets/media/pdf/TR-06_eng02_W.pdf" target="_blank" rel="noopener noreferrer" style="font-size:13px;">Roland TR-06 owner’s manual · {{ manualPages }} ↗</a>
           <sc-if value="{{ currentStep.hasBody }}" hint-placeholder-val="{{ false }}"><p style="margin:0;line-height:1.6;">{{ currentStep.body }}</p></sc-if>
+          <sc-if value="{{ currentStep.showGrid }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ hasBeat }}" hint-placeholder-val="{{ false }}">
+              <section class="card" style="padding:var(--space-4);background:var(--color-surface);overflow-wrap:anywhere;" aria-label="Arcade reference for TR-06">
+                <span class="tag tag-accent">Beat Arcade · Original exercise</span>
+                <h3 style="margin:10px 0;">{{ beatTitle }}</h3>
+                <p style="font-size:14px;">Your editable Week 1 grid stays separate. On the TR-06, back up your work. In PATTERN WRITE choose a group and a blank pattern with a step key. Select BD and set the SCALE switch to 1 (16ths). Press RUN/STOP, then FUNCTION to apply it. Tap the marked steps. Repeat with SD and CH.</p>
+                <p style="font-size:14px;">{{ beatTip }} If silent, check RUN, mute, instrument level and output volume.</p>
+                <p style="font-size:14px;">Try hiding the hats. Count “1 e and a” for each beat, play from memory and reveal the row to compare.</p>
+                <sc-for list="{{ referenceRows }}" as="row" hint-placeholder-count="3">
+                  <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                    <strong>{{ row.voice }}</strong>
+                    <button type="button" class="btn btn-secondary" onclick="{{ row.toggle }}" aria-label="{{ row.name }}" aria-expanded="{{ row.expanded }}">{{ row.action }}</button>
+                  </div>
+                  <sc-if value="{{ row.shown }}" hint-placeholder-val="{{ true }}">
+                    <div class="copy-steps" aria-hidden="true"><sc-for list="{{ row.steps }}" as="cell" hint-placeholder-count="16"><span class="{{ cell.cls }}">{{ cell.number }}</span></sc-for></div>
+                    <p style="margin:0 0 12px;font-size:13px;">{{ row.hits }}</p>
+                  </sc-if>
+                </sc-for>
+                <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:10px 0;"><input type="checkbox" checked="{{ playedBeat }}" onchange="{{ togglePlayed }}" /> I played this on my TR-06</label>
+                <p style="font-size:13px;">Your own listening check. This page does not read hardware. Press RUN/STOP on the TR-06 to finish.</p>
+                <a href="./beat-arcade.html" class="btn btn-secondary">Back to Beat Arcade</a>
+              </section>
+            </sc-if>
+          </sc-if>
           <div style="display:flex;flex-direction:column;gap:12px;"><sc-for list="{{ currentStep.items }}" as="item" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:4px;"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;"><input type="checkbox" checked="{{ item.checked }}" onchange="{{ item.toggle }}" style="margin-top:4px;width:18px;height:18px;accent-color:var(--color-accent);flex:none;" /><span style="{{ item.textStyle }}font-size:14.5px;line-height:1.5;">{{ item.text }}</span></label><sc-if value="{{ item.hasSub }}" hint-placeholder-val="{{ false }}"><ul style="margin:0 0 0 30px;padding-left:18px;font-size:13.5px;opacity:.8;display:flex;flex-direction:column;gap:3px;"><sc-for list="{{ item.subitems }}" as="sub" hint-placeholder-count="3"><li>{{ sub }}</li></sc-for></ul></sc-if></div></sc-for></div>
 
           <sc-if value="{{ currentStep.showWatch }}" hint-placeholder-val="{{ false }}">
@@ -79,13 +112,13 @@
                   <button type="button" class="btn btn-secondary" onclick="{{ clearGrid }}">Clear</button>
                 </div>
               </div>
-              <p style="margin:0;font-size:13px;opacity:.8;">This is paper for your hands, not a speaker. Tap cells here, then copy the same 16 onto the TR-06 in Pattern Write while Run is on. Voices match the 606 kit: accent, kick, snare, toms, cymbal, hats. Clap lives in Inst, not on this grid.</p>
+              <p style="margin:0;font-size:13px;opacity:.8;">This silent grid is your paper copy. Choose a voice to highlight it. Tap cells here, then copy them in Pattern Write while Run is on. Scroll sideways for later steps. Use Inst on the TR-06 for clap.</p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ gridVoices }}" as="voice" hint-placeholder-count="8"><button type="button" onclick="{{ voice.select }}" aria-pressed="{{ voice.pressed }}" style="{{ voice.style }}">{{ voice.name }}</button></sc-for></div>
-              <div style="overflow-x:auto;">
-                <div style="display:flex;flex-direction:column;gap:6px;min-width:520px;">
+              <div role="region" aria-label="Scroll through 16 steps" tabIndex="0" style="overflow-x:auto;">
+                <div style="display:flex;flex-direction:column;gap:6px;min-width:742px;">
                   <sc-for list="{{ gridRows }}" as="row" hint-placeholder-count="8">
-                    <div style="display:grid;grid-template-columns:72px repeat(16,minmax(24px,1fr));gap:4px;align-items:center;">
-                      <div style="font-size:11px;font-weight:700;letter-spacing:.04em;">{{ row.name }}</div>
+                    <div style="display:grid;grid-template-columns:38px repeat(16,minmax(40px,1fr));gap:4px;align-items:center;">
+                      <div style="position:sticky;left:0;background:var(--color-bg);padding:10px 0;font-size:11px;font-weight:700;letter-spacing:.04em;">{{ row.name }}</div>
                       <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="16">
                         <button type="button" onclick="{{ cell.toggle }}" aria-label="{{ cell.label }}" aria-pressed="{{ cell.pressed }}" style="{{ cell.style }}">{{ cell.number }}</button>
                       </sc-for>
@@ -108,7 +141,7 @@
         </div>
       </sc-if>
 
-      <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}"><div class="card elev-sm" style="padding:var(--space-8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-4);"><h2 style="margin:0;">The 606 is back in the 303’s room.</h2><p style="margin:0;max-width:52ch;opacity:.85;">You can write a 16 without a menu, ride probability and Step Loop, swap Inst, and clock a TD-3 from accent. Pair this guide with the TD-3 weeks in the Behringer course when you want the bassline written as carefully as the drums.</p><button type="button" class="btn btn-primary" onclick="{{ restart }}">Start Over</button></div></sc-if>
+      <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}"><div class="card elev-sm" style="padding:var(--space-8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-4);"><h2 style="margin:0;">End of the TR-06 guide</h2><p style="margin:0;max-width:52ch;opacity:.85;">Try one last take. Play the two-bar fill, bring the hats back and listen for the snare you left out. Revisit the pattern grid or try copying a Beat Arcade reference onto the box.</p><a class="btn btn-primary" href="./TR-06%20Guide.dc.html?beat=first-floor">Copy Four on the floor</a><p style="font-size:13px;margin:0;">This course records your checks. It cannot verify a performance.</p><button type="button" class="btn btn-primary" onclick="{{ restart }}">Start Over</button></div></sc-if>
     </div>
   </main>
 
@@ -152,10 +185,54 @@ class Component extends DCCourseLogic {
   }
 
   initialState() {
-    return { step:0, dialogOpen:false, checks:{}, gridVoice:'BD', grid:this.makeDefaultGrid() };
+    return { step:0, dialogOpen:false, checks:{}, gridVoice:'BD', grid:this.makeDefaultGrid(), referenceId:'', playedReferences:[], hiddenRows:[] };
   }
   state = this.initialState();
-  constructor(props) { super(props); this.STEPS = this.buildSteps(); this.enablePersistence(); }
+  constructor(props) {
+    super(props);
+    this.STEPS = this.buildSteps();
+    this.enablePersistence();
+    this.references = globalThis.DCBeatArcade?.CHALLENGES || [];
+    const id = new URLSearchParams(globalThis.location?.search || '').get('beat');
+    if (this.references.some(beat => beat.id === id)) {
+      this.state = { ...this.state, step:this.STEPS.findIndex(step => step.showGrid), referenceId:id, hiddenRows:[] };
+      // Consume the deep link once so refresh after navigating still resumes the learner’s lesson.
+      const url = new URL(globalThis.location.href);
+      url.searchParams.delete('beat');
+      try { globalThis.history?.replaceState(null, '', url.href); } catch { /* Keep the reference in the URL if history is restricted. */ }
+    }
+  }
+
+  toggleList(key, id) {
+    this.setState(s => {
+      const values = Array.isArray(s[key]) ? s[key] : [];
+      return { [key]:values.includes(id) ? values.filter(v => v !== id) : [...values, id] };
+    });
+  }
+
+  referenceView() {
+    const beat = this.references.find(b => b.id === this.state.referenceId);
+    if (!beat) return { hasBeat:false, referenceRows:[] };
+    const hidden = Array.isArray(this.state.hiddenRows) ? this.state.hiddenRows : [];
+    return {
+      hasBeat:true,
+      beatTitle:beat.title + ' · ' + beat.bpm + ' BPM', beatTip:beat.tip,
+      playedBeat:Array.isArray(this.state.playedReferences) && this.state.playedReferences.includes(beat.id),
+      togglePlayed:() => this.toggleList('playedReferences', beat.id),
+      referenceRows:['bd','sd','ch'].map(key => {
+        const hits = beat.rows[key];
+        const v = this.VOICES.find(v => v.id === key.toUpperCase());
+        const shown = !hidden.includes(key);
+        const action = shown ? 'Hide' : 'Reveal';
+        return {
+          voice:v.id + ' · ' + v.name, shown, expanded:String(shown), action,
+          name:action + ' ' + v.name, toggle:() => this.toggleList('hiddenRows', key),
+          steps:Array.from({length:16}, (_, i) => ({number:i + 1, cls:hits.includes(i) ? 'hit' : ''})),
+          hits:'Play steps ' + hits.map(i => i + 1).join(', '),
+        };
+      }),
+    };
+  }
 
   ytSearch(query) {
     return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
@@ -213,90 +290,90 @@ class Component extends DCCourseLogic {
 
       { id:'w1-intro', kind:'weekintro', weekTag:W(1), navLabel:'Week Overview', title:'Week 1: Write the first 16', objective:'Learn Pattern Write before any menu. Kick, snare, hats and accent on a 16 you can tap from memory.' },
       { id:'w1-1', kind:'content', weekTag:W(1), title:'1. Hardware and Pattern Write', watch:watchBoBeatsBeat, items:[
-        { text:'Power the TR-06 from four AA cells or a data-capable micro-USB cable. Charge-only cables fail here.' },
-        { text:'Plug headphones into the phones jack, not Mix In.' },
-        { text:'Mode knob to Pattern Write. Instrument knob to BD. Press Run/Stop so the sequencer is actually running.' },
-        { text:'Tap step buttons 1, 5, 9 and 13. Switch the instrument knob to SD, then CH, then Accent. A pitch list with no Run is silence — same lesson as the 303, different box.' },
+        { text:'Use four AA cells or USB bus power. Use a data-capable micro-USB cable for a computer connection.' },
+        { text:'With volume down and power off, connect headphones to PHONES. Switch on the TR-06 before the monitors and raise levels slowly.' },
+        { text:'Back up any work you want to keep. Set the mode to PATTERN WRITE, choose a group and an unused pattern with a step button. Select BD and set the SCALE switch to 1 for 16ths. Press RUN/STOP, then FUNCTION to apply the scale.' },
+        { text:'Tap steps 1, 5, 9 and 13. Listen for four evenly spaced kicks. If silent, check RUN, BD level, mute and output level.' },
       ] },
       { id:'w1-2', kind:'content', weekTag:W(1), title:'2. Copy the Week 1 pattern onto the box', showGrid:true, items:[
         { text:'Load the Week 1 pattern on the paper grid below (kick on 1/5/9/13, snare on 5/13, closed hats on eighths, accent on 1 and 5).' },
         { text:'Copy it onto the TR-06. Play it for one minute with every FX send at zero.' },
-        { text:'Mute the hats with their level knob, then bring them back. Know the difference between a mute and a level of zero.' },
+        { text:'Turn the hats down with their shared level knob, then bring them back. Compare this with the per-instrument Mute menu in Week 2.' },
       ] },
       { id:'w1-3', kind:'content', weekTag:W(1), title:'3. Grow to 32 and write a fill', milestone:'Play the 32-step A–A′ pattern for one minute without opening a menu.', items:[
-        { text:'Hold Function and turn Value to set pattern length to 32 (the 16 is a choice, not a ceiling).' },
-        { text:'Copy the first 16, then drop the snare from bars 3–4. That is a fill, not a new song.' },
-        { text:'Do not open the sound menu yet. If the grid is not musical, extra parameters will only decorate it.' },
+        { text:'While playing in PATTERN WRITE, hold FUNCTION and press PATTERN GROUP. Press PATTERN GROUP again to switch between steps 1–16 and 17–32.' },
+        { text:'At 16ths in 4/4, 32 steps make two bars. Match the second half to the first, then remove the last snare in bar two (button 13 on the second page, step 29 overall).' },
+        { text:'Listen for a backbeat gap every other bar. If it repeats every bar, check the pattern length and selected page.' },
       ] },
 
       { id:'w2-intro', kind:'weekintro', weekTag:W(2), navLabel:'Week Overview', title:'Week 2: The sequencer the 606 never had', objective:'Add velocity, sub-steps, probability and Step Loop so a 16 can change while it runs.' },
       { id:'w2-1', kind:'content', weekTag:W(2), title:'1. Accent is a lane, velocity is a value', watch:watchRolandSeq, items:[
         { text:'Accent is its own sequencer track, like the original 606. Velocity is a per-step value on top of that.' },
-        { text:'On the Week 1 grid, drop three hat steps to a low velocity and leave the downbeat hats high. Listen for ghost notes, not a new sample.' },
-        { text:'Mute a voice from the menu while the pattern runs. Do not confuse that with turning a level knob to zero and forgetting.' },
+        { text:'Select CH on the box. During playback hold a lit step and turn ACCENT to lower its velocity. Try 3, 7 and 11, then compare with the original loud hats.' },
+        { text:'Select Mute in MENU and tap a voice on buttons 2–8. Blinking means muted. Tap again to restore it without moving the level knob.' },
       ] },
       { id:'w2-2', kind:'content', weekTag:W(2), title:'2. Sub-step and flam', items:[
         { text:'Sub-step places extra hits inside one step — ratchets / 32nds — without doubling the pattern length.' },
-        { text:'Put a sub-step (double or triple) on one closed-hat step. Then a flam on the snare. One of each, not both on every step.' },
+        { text:'Hold MENU (SUB STEP) and tap a closed-hat step to check it. Tap again while holding MENU to cycle through OFF, 1/2, 1/3, 1/4 and FLAM. Try 1/2 there and FLAM on one snare.' },
       ] },
-      { id:'w2-3', kind:'content', weekTag:W(2), title:'3. Probability and Step Loop', milestone:'Ride master probability from 0 to 100 while a 303 or a click holds the downbeat. Then fire one Step Loop fill that starts and ends on a 1.', items:[
-        { text:'Set four hat steps to 50% probability. Per-step chance moves in 10% increments.' },
-        { text:'Master probability shifts every probabilistic step at once — including 0% sleeper steps you parked as reserves.' },
-        { text:'Step Loop is a fill machine. Hold a slice of the running pattern and release on a downbeat.' },
+      { id:'w2-3', kind:'content', weekTag:W(2), title:'3. Probability and Step Loop', milestone:'Change master probability against a steady kick. Play a Step Loop fill and release on beat one.', items:[
+        { text:'During playback hold a lit hat step and turn VALUE to set its probability to 50%. Repeat for three other hats.' },
+        { text:'Hold MENU and turn VALUE to add a master offset to steps with an individual probability. Compare several repeats and return the offset to zero.' },
+        { text:'Press STEP LOOP. Hold a step button during playback to repeat it. Release on a downbeat and leave Step Loop mode.' },
       ] },
 
       { id:'w3-intro', kind:'weekintro', weekTag:W(3), navLabel:'Week Overview', title:'Week 3: ACB parameters and the Inst locker', objective:'Edit the model: tune, decay, pan, gain, then open Inst for clap and kit variants the 606 never shipped.' },
       { id:'w3-1', kind:'content', weekTag:W(3), title:'1. Sound edit', watch:watchDustin, items:[
         { text:'Open the menu. Per voice: gain (it saturates if you push it), tune, decay, pan.' },
         { text:'Kick has attack. Snare has snappy. Toms have color / noise. Write one change, listen, then the next.' },
-        { text:'Open and closed hats share a level knob — you choke them with the sequencer, not a second fader.' },
+        { text:'The hats share a level knob. Check HiHat Link in MENU. When linked, OH settings control both tune and level for OH and CH.' },
       ] },
       { id:'w3-2', kind:'content', weekTag:W(3), title:'2. Inst variations', items:[
-        { text:'Hold Menu + Step Loop until the display reads InSt. That is the hidden kit locker.' },
-        { text:'Set BD to a punchier variant and CY to clap. Write the stock 606 setting down so you can get back.' },
-        { text:'A clap on the TR-06 is an Inst variation. The original 606 had seven voices and no clap; Boutique added it. That is a reason this path is not an RD-6.' },
+        { text:'Press Menu + Step Loop together for instrument selection (InSt). Choose an instrument with buttons 2–6 and turn VALUE.' },
+        { text:'Select BD on button 2 and try RICH. Choose CY on button 6 and turn VALUE to CP for clap. Position 1 restores each stock sound.' },
+        { text:'A clap replaces CY in this slot. LT or HT can also take a clap if you need to keep the cymbal.' },
       ] },
       { id:'w3-3', kind:'content', weekTag:W(3), title:'3. Drive and delay sends', milestone:'A delayed closed-hat against a dry kick and snare, with hat decay one click longer than dry.', items:[
         { text:'Drive types include saturator, bit crusher, distortion and a filter. Delay types include delay, pan delay, tape echo, reverb and flanger.' },
-        { text:'Sends are per instrument. Send only CH to delay with tempo sync on. Keep BD and SD dry. If the kick is in the repeat, the send is wrong.' },
+        { text:'Select CH. Hold STEP LOOP and turn TIME for delay sync, then hold STEP LOOP and turn DEPTH to raise the delay send. Start low and keep the other voices dry.' },
         { text:'Lengthen hat decay until it eats the next step, then shorten it until the 16 is dry again. Leave it one click longer than dry.' },
       ] },
 
       { id:'w4-intro', kind:'weekintro', weekTag:W(4), navLabel:'Week Overview', title:'Week 4: Five outs, one in, a 303 on the other end', objective:'Use analog triggers so the TR-06 can clock and event-drive a TD-3 or TB-03 without a computer.' },
       { id:'w4-1', kind:'content', weekTag:W(4), title:'1. The trigger row', watch:watchTriggers, items:[
-        { text:'Five outs: AC, BD, SD, LT, HT. One in. Mono 3.5 mm only — stereo cables will fail you.' },
-        { text:'Each out fires when that voice (or accent) plays. The sample still sounds unless you turn its level down.' },
-        { text:'Turn BD level to 0 and patch BD out to something that clicks. You should hear the click, not the kick. That is trigger without sample.' },
+        { text:'Use 3.5 mm mono mini-plugs for the five trigger outputs (AC, BD, SD, LT, HT) and the trigger input. Check input compatibility and power down before patching.' },
+        { text:'BD, SD, LT and HT send a pulse when their instrument plays, even without an accent. AC follows the source chosen in the tr.AC menu.' },
+        { text:'Connect BD trigger out to a compatible trigger input. Keep it away from audio and headphone jacks. Program kicks on 1 and 9 and check for two events per bar on the receiving device.' },
       ] },
       { id:'w4-2', kind:'content', weekTag:W(4), title:'2. Accent as a clock', items:[
-        { text:'Fill the accent lane with 16ths and take AC out as a pulse. AC source can also be pattern start, end, cymbal or hats (Value to tr.AC).' },
-        { text:'Patch AC out to a TD-3 or TB-03 clock / trigger in. Confirm the bassline runs only when the TR-06 runs.' },
-        { text:'A TD-3 wants this more than it wants USB. Analog sync is how the 606 was born next to a 303.' },
+        { text:'Set tr.AC to AC and fill the accent lane with 16ths for one pulse per step. Changing that lane will now change the clock. Other tr.AC sources include pattern start, end and cymbal.' },
+        { text:'Route AC OUT to a compatible TD-3-MO SYNC IN or TB-03 TRIGGER IN. For the TD-3-MO press FUNCTION, stop playback, then press BACK + WRITE/NEXT. Choose 4 (TRIG) and 5 (one pulse per step).' },
+        { text:'Arm the receiving sequencer as needed. Count 16 bass steps against one drum bar, then stop and restart. Check the first note again. A pulse does not guarantee a transport reset.' },
       ] },
-      { id:'w4-3', kind:'content', weekTag:W(4), title:'3. Events and inherited chance', milestone:'LT out advances a second sequencer on steps 1 and 9 only, at 50% probability. The other box skips with the drums.', items:[
-        { text:'LT or HT out into another sequencer: one tom hit = one step on the other box. Write toms you may not even hear.' },
-        { text:'Trigger in can clock, reset, randomize, or shift a part (the official demo shifts the snare).' },
-        { text:'A probabilistic tom still fires its trigger. The other sequencer inherits the chance. That is the trick.' },
+      { id:'w4-3', kind:'content', weekTag:W(4), title:'3. Events and inherited chance', milestone:'Confirm LT advances the receiver on steps 1 and 9. Try 50% probability and note which pulses reach it.', items:[
+        { text:'Use a compatible receiver set to advance one step per trigger. Start with LT on 1 and 9 at full probability.' },
+        { text:'The TR-06 TRIGGER IN menu can select clock, reset, randomize or shift. Check that setting before connecting a trigger source.' },
+        { text:'Lower the tom probability to 50%. Compare the audible tom hits and receiver events over eight bars. Restore the original probability when finished.' },
       ] },
 
-      { id:'w5-intro', kind:'weekintro', weekTag:W(5), navLabel:'Week Overview', title:'Week 5: USB, Mix In, and a session with the 303', objective:'Record the TR-06, sit a TD-3 in the same phones, and chain a song. The ride is the lesson, not another sample.' },
+      { id:'w5-intro', kind:'weekintro', weekTag:W(5), navLabel:'Week Overview', title:'Week 5: USB, Mix In, and a session with the 303', objective:'Record the TR-06, sit a TD-3 in the same phones, and chain a song. Capture a four-bar take.' },
       { id:'w5-1', kind:'content', weekTag:W(5), title:'1. USB and Mix In', watch:watchIo, items:[
-        { text:'USB on the TR-06 carries audio and MIDI, and can bus-power the unit. Install the Roland driver if the computer does not see audio.' },
+        { text:'Install the Roland driver for your supported OS before connecting for USB audio and MIDI. Select the TR-06 in your recording software.' },
         { text:'Mix In is how a TD-3 shares the TR-06 phones and stereo out without a mixer.' },
         { text:'The built-in speaker is a sketch. Mix on phones or the stereo out.' },
       ] },
       { id:'w5-2', kind:'content', weekTag:W(5), title:'2. Track mode with the 303', items:[
-        { text:'128 patterns (16 × 8 banks) and 8 tracks. Save a bank as “with the 303” so you do not overwrite tonight’s ride.' },
-        { text:'Chain A–B–A–C so bars 5–8 drop the snare. That is the 32-bar capstone under a 16-step acid line.' },
+        { text:'There are eight groups of 16 patterns and eight tracks. Back up first and write down the group and numbers of three one-bar patterns at 16ths. Call them A, B and C. Leave the snare out of B.' },
+        { text:'In TRACK WRITE choose an unused track with INSTRUMENT. While stopped, press PATTERN CLEAR (BAR RESET), then RUN/STOP. Choose each pattern and press TAP to enter it. Play A, B, A and C for four bars each. Repeat that block. For bar 32 select C, press PATTERN CLEAR (D.C.) before TAP, then stop with RUN/STOP.' },
         { text:'Ride the TR-06 delay send on hats only while the TD-3 filter does the talking. Week 10 of the Behringer guide is the same idea on the bass.' },
       ] },
-      { id:'w5-3', kind:'content', weekTag:W(5), title:'3. Why this path, not the analog clone', milestone:'Record four bars of TR-06 + TD-3 through Mix In or USB. Then play them back once without changing anything.', items:[
-        { text:'RD-6: analog circuit, individual outs, DS-1-style distortion, 32 patterns, cheaper plastic. TR-06: ACB, Inst, probability, USB audio, 128 patterns, battery.' },
-        { text:'You already picked Boutique. Do not spend Week 5 wishing for analog outs — spend it on a pattern you can perform.' },
-        { text:'When the 16 is boring, the next move is probability or a 303 ride, not another Inst swap.' },
+      { id:'w5-3', kind:'content', weekTag:W(5), title:'3. Record a four-bar take', milestone:'Route the stereo OUTPUT into a recorder or interface. Verify both instruments on a short test, then record four bars and play them back.', items:[
+        { text:'The RD-6 has analog voices, individual outputs and 32 patterns. The TR-06 has circuit modelling, probability, USB audio, 128 patterns and battery operation.' },
+        { text:'Listen back on the same headphones. Can you follow both the drum pattern and the bassline without either disappearing?' },
+        { text:'Try a second take with a different hat probability or a slow bass filter sweep. Compare both recordings.' },
       ] },
 
-      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'The 606 is back in the 303’s room.' },
+      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'End of the TR-06 guide' },
     ];
   }
 
@@ -336,7 +413,7 @@ class Component extends DCCourseLogic {
           label: `${v.name} step ${i + 1}`,
           pressed: on ? 'true' : 'false',
           toggle: () => this.toggleGridCell(v.id, i),
-          style: `min-height:32px;border-radius:var(--radius-sm);border:1px solid var(--color-divider);cursor:pointer;font:inherit;font-size:10px;background:${on ? 'var(--color-accent)' : (active ? 'var(--color-accent-100)' : 'var(--color-bg)')};color:${on ? 'var(--color-bg)' : 'var(--color-text)'};`,
+          style: `min-height:40px;border-radius:var(--radius-sm);border:1px solid var(--color-divider);cursor:pointer;font:inherit;font-size:10px;background:${on ? 'var(--color-accent)' : (active ? 'var(--color-accent-100)' : 'var(--color-bg)')};color:${on ? 'var(--color-bg)' : 'var(--color-text)'};`,
         };
       }),
     }));
@@ -349,6 +426,8 @@ class Component extends DCCourseLogic {
     const milestoneKey = this.milestoneKey(step);
     const milestoneOn = !!(this.state.checks[milestoneKey] || [])[0];
     return {
+      ...(step.showGrid ? this.referenceView() : {hasBeat:false, referenceRows:[]}),
+      manualPages:step.weekTag === 'Week 1' ? 'p. 1 · Pattern Write' : 'pp. 1–2 · Controls and menu',
       weekLabel:step.weekTag, stepNumber:this.state.step+1, totalSteps:this.STEPS.length,
       progressPct:Math.round((this.state.step)/(this.STEPS.length-1)*100),
       isOverview:step.kind==='overview', isWeekIntro:step.kind==='weekintro', isContent:step.kind==='content', isComplete:step.kind==='complete',

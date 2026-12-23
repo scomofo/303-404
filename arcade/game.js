@@ -79,5 +79,26 @@
     storage.setItem(key, EARNED);
     return readBest(storage, id);
   }
-  globalThis.DCBeatArcade = { VOICES, CHALLENGES, PREFIX, emptyRows, copyRows, check, createProject, readBest, saveBest };
+  // The latest attempt guides practice. It never replaces the best score.
+  const COACH = PREFIX + 'listening';
+  function saveAttempt(storage, challenge, result, helped) {
+    const misses = result.lanes.filter(lane => !lane.matched);
+    const errors = lane => lane.missing.length + lane.extra.length;
+    misses.sort((a, b) => errors(b) - errors(a));
+    const key = misses[0]?.key || (helped ? 'ch' : null);
+    storage.setItem(COACH, JSON.stringify({ id: challenge.id, key, helped, matched: result.stars }));
+  }
+  function nextPractice(storage) {
+    let last;
+    try { last = JSON.parse(storage.getItem(COACH)); } catch { return null; }
+    const prior = CHALLENGES.find(c => c.id === last?.id);
+    if (!prior || !Number.isInteger(last.matched) || last.matched < 0 || last.matched > 3) return null;
+    const voice = VOICES.find(v => v.key === last.key);
+    const next = CHALLENGES.find(c => c.level === prior.level && c.id !== prior.id);
+    if (voice && next) return { id: next.id, solo: voice.key, title: next.title,
+      prompt: last.matched === 3 ? `You matched ${prior.title} with help. Try the ${voice.name.toLowerCase()} by ear.`
+        : `Try the ${voice.name.toLowerCase()} again on a different beat at the same level.` };
+    return null;
+  }
+  globalThis.DCBeatArcade = { VOICES, saveAttempt, nextPractice, CHALLENGES, PREFIX, emptyRows, copyRows, check, createProject, readBest, saveBest };
 })();

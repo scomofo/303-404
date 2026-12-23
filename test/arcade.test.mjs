@@ -649,3 +649,35 @@ test('remix mode works with the mission module missing: free-form, mission UI hi
   await a.$('back-to-challenge').fire('click');
   assert.equal(a.$('remix-tools').hidden, true);
 });
+
+test('empty handoffs stay blocked, first-check coaching uses a related beat and clears on a fresh success', async () => {
+  const a = app();
+  assert.equal(a.$('open-studio').disabled, true);
+  await a.$('open-studio').fire('click');
+  assert.equal(a.navigated, null);
+  const first = a.G.CHALLENGES[0];
+  for (const [lane, key] of ['bd', 'sd'].entries()) for (const step of first.rows[key]) await a.pad(lane, step).fire('click');
+  await a.$('check-beat').fire('click');
+  const suggestion = a.G.nextPractice(a.storage);
+  assert.equal(suggestion.solo, 'ch');
+  assert.notEqual(suggestion.id, first.id);
+  assert.equal(a.G.CHALLENGES.find(c => c.id === suggestion.id).level, first.level);
+  for (const step of first.rows.ch) await a.pad(2, step).fire('click');
+  await a.$('check-beat').fire('click');
+  assert.equal(a.G.nextPractice(a.storage).solo, 'ch', 'correction after feedback is not a blind check');
+  const retry = app({ storage: a.storage, search: '?beat=' + suggestion.id + '&solo=ch' });
+  assert.equal(retry.$('solo').value, 'ch');
+  assert.equal(retry.$('hardware-sheet').href, './TR-06%20Guide.dc.html?beat=' + suggestion.id);
+  await solve(retry, retry.G.CHALLENGES.find(c => c.id === suggestion.id));
+  assert.equal(a.G.nextPractice(a.storage), null);
+});
+
+test('guided starter gives the kick but does not create an unassisted score', async () => {
+  const a = app({ search: '?start=snare' });
+  const first = a.G.CHALLENGES[0];
+  for (const step of first.rows.bd) assert.equal(a.pad(0, step).dataset.on, true);
+  for (const [i, key] of ['sd', 'ch'].entries()) for (const step of first.rows[key]) await a.pad(i + 1, step).fire('click');
+  await a.$('check-beat').fire('click');
+  assert.equal(a.$('total-stars').textContent, '3 / 18');
+  assert.match(a.G.nextPractice(a.storage).prompt, /with help/);
+});

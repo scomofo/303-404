@@ -7,8 +7,9 @@
   let store = null, projects = new Map(), project, selectedScene = 'B', voice = 'bd', selectedNote = 0;
   let dirty = false, saveTimer = null, history = [], future = [], undoGroup = null, lastBackup = '';
   let ctx = null, transport = null, starting = false, audioRequest = 0, lastEvent = null;
-  let recorder = null, recordLimit = null, takeUrl = null, exporting = false, preparingTake = false;
+  let recorder = null, recordLimit = null, exporting = false, preparingTake = false;
 
+  const takes = new A.TakeHistory(() => stopPlayback('Listening to your recorded take.'));
   function status(message) { $('status').textContent = message; }
   function error(message) { $('error').textContent = message; $('error').hidden = !message; }
   function scene() { return project.scenes.find(scene => scene.id === selectedScene); }
@@ -17,14 +18,48 @@
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  const session = globalThis.DCStudioSession = {
+    mission: null,
+    saved: () => !dirty && projects.has(project.id) && store?.isCurrent(project.id) ? { projectId: project.id, scene: selectedScene } : null,
+    save() {
+      if (!projects.has(project.id) || P.defaultScene(project) !== selectedScene || !store?.isCurrent(project.id)) dirty = true;
+      return save();
+    },
+    prepareSwitch: canLeaveProject,
+    enter(mission, record) {
+      this.mission = mission;
+      if (record.projectId) {
+        const target = projects.get(record.projectId);
+        if (target) {
+          if (project.id !== target.id || selectedScene !== record.scene) useProject(target, record.scene);
+        } else {
+          useProject(P.createProject(banks));
+          error('Your linked project is missing or unreadable. A fresh starter is open. Choose a project in Projects & backups, then Save for later to reconnect it.');
+          $('library').open = true;
+        }
+      }
+      renderBassHelp();
+    },
+  };
+  function renderBassHelp() {
+    const s = scene();
+    const required = session.mission === 'bass-space' ? 3 : session.mission === 'breakdown' && s.id === 'C' ? 1 : 0;
+    $('bass-help-text').textContent = required === 3 ? 'Choose at least three sounding bass notes to compare the rests and an accent.' : 'Add a sounding bass line before muting drums in the breakdown.';
+    $('bass-help').hidden = !required ||
+      (project.master > 0 && !s.mix.muteBass && s.mix.bass > 0 && s.bass.notes.filter(Boolean).length >= required);
+  }
   function save() {
     clearTimeout(saveTimer); saveTimer = null;
     if (!dirty) return true;
     try {
       if (!store) throw new Error('Storage unavailable');
+      project.lastScene = selectedScene;
       store.save(project); projects.set(project.id, P.copy(project)); dirty = false;
       $('save-state').textContent = 'Saved in this browser';
-      renderLibrary(); return true;
+      renderLibrary();
+      if (project.master && project.scenes.some(P.canHear)) globalThis.DCActivity?.mark();
+      session.onSaved?.(false);
+      return true;
     } catch (err) {
       $('save-state').textContent = 'Not saved in this browser';
       error(err.message.includes('another tab') ? err.message : 'Could not save in this browser. Download a project backup to keep your changes.');
@@ -44,7 +79,17 @@
       if (group === null || undoGroup !== group) { history.push(before); if (history.length > 40) history.shift(); }
       undoGroup = group; future = []; changed();
       if (view === 'mix') renderMix();
-      else { renderEditor(); renderArrangement(); }
+      // Renaming fires on blur. Preserve the button receiving the next click.
+      else if (view === 'name') {
+        $('project-name').value = project.name;
+        $('scene-name').value = scene().name;
+        const tab = $('scene-tabs').querySelector(`[data-scene="${selectedScene}"]`);
+        tab.children[1].textContent = scene().name;
+        tab.setAttribute('aria-label', `Edit scene ${selectedScene}: ${scene().name}`);
+        for (const list of $('arrangement').querySelectorAll('select')) {
+          list.children[P.SCENES.indexOf(selectedScene)].textContent = `${selectedScene} · ${scene().name}`;
+        }
+      } else { renderEditor(); renderArrangement(); }
     } catch (err) { project = before; error(err.message); renderEditor(); renderArrangement(); }
   }
   function canLeaveProject() {
@@ -52,17 +97,18 @@
     error('Keep this project first: download a project backup, or save a copy if another tab changed it.');
     return false;
   }
-  function useProject(next) {
+  function useProject(next, id = P.defaultScene(next)) {
     stopPlayback(); clearTimeout(saveTimer); saveTimer = null;
     project = P.validateProject(next); dirty = false; history = []; future = []; undoGroup = null; lastBackup = '';
-    selectedScene = 'B'; selectedNote = 0; lastEvent = null;
+    selectedScene = id; selectedNote = 0; lastEvent = null;
+    originalRequested = false;
     $('save-state').textContent = project.updatedAt ? 'Loaded from this browser' : 'Ready to save';
     error(''); renderAll();
   }
   function renderLibrary() {
     const select = $('project-list'), previous = select.value;
     const items = [...projects.values()].sort((a, b) => b.updatedAt - a.updatedAt);
-    select.replaceChildren(...items.map(item => option(item.id, item.name)));
+    select.replaceChildren(...items.map(item => option(item.id, `${item.name} · ${item.bpm} BPM · ${new Date(item.updatedAt).toLocaleDateString()}`)));
     if (items.some(item => item.id === previous)) select.value = previous;
     else if (items.some(item => item.id === project.id)) select.value = project.id;
     $('open-project').disabled = !items.length; $('delete-project').disabled = !items.length;
@@ -73,6 +119,7 @@
   function selectScene(id) {
     if (!project.scenes.some(s => s.id === id)) return;
     selectedScene = id; selectedNote = 0; undoGroup = null;
+    originalRequested = false;
     if (transport?.running && transport.mode === 'scene') { transport.queueScene(id); status(`Scene ${id} queued. It will launch on a bar boundary.`); }
     renderEditor();
     $('scene-tabs').querySelector(`[data-scene="${id}"]`)?.focus();
@@ -88,7 +135,40 @@
     });
     $('scene-tabs').replaceChildren(...tabs);
   }
+  // The reference scene lives in the project, independent of undo history.
+  // Auditioning it never swaps data into the editor or the arrangement.
+  let originalRequested = false, auditionOriginal = false;
+  function renderComparison() {
+    const comparing = project.original?.id === selectedScene;
+    $('capture-original').hidden = !!project.original;
+    $('mini-compare').textContent = comparing ? (originalRequested ? 'Hear edit' : 'Hear original')
+      : project.original ? 'Scene ' + project.original.id : 'Capture original';
+    $('compare-choices').hidden = !comparing;
+    $('hear-original').setAttribute('aria-pressed', String(comparing && originalRequested));
+    $('hear-edit').setAttribute('aria-pressed', String(comparing && !originalRequested));
+    $('compare-tip').textContent = comparing
+      ? 'The grid and arrangement use the edit. Switch versions on the next bar.'
+      : project.original ? `Select scene ${project.original.id} to finish comparing.` : 'Hear this scene before and after an edit.';
+  }
+  function compare(original) {
+    if (project.original?.id !== selectedScene) return;
+    originalRequested = original;
+    renderComparison();
+    if (transport?.running && transport.mode === 'scene') {
+      transport.queueScene(selectedScene);
+      status(`${original ? 'Original' : 'Edit'} queued for the next bar.`);
+    } else play('scene');
+  }
+  function finishComparison(restore) {
+    originalRequested = false;
+    mutate(p => {
+      if (restore) p.scenes[P.SCENES.indexOf(selectedScene)] = p.original;
+      delete p.original;
+    }, { stop: true });
+    status(restore ? 'Original restored. Undo brings back your edit.' : 'Edit kept. Undo reopens the comparison.');
+  }
   function renderMix() {
+    renderBassHelp();
     const s = scene();
     $('drums-level').value = s.mix.drums; $('drums-value').textContent = `${Math.round(s.mix.drums * 100)}%`;
     $('bass-level').value = s.mix.bass; $('bass-value').textContent = `${Math.round(s.mix.bass * 100)}%`;
@@ -139,7 +219,7 @@
     $('note-octave').disabled = note === null;
     $('note-accent').checked = s.bass.accent.includes(selectedNote); $('note-slide').checked = s.bass.slide.includes(selectedNote);
     $('note-accent').disabled = note === null; $('note-slide').disabled = note === null;
-    renderMix(); renderSceneTabs(); renderPlayhead(lastEvent);
+    renderMix(); renderComparison(); renderSceneTabs(); renderPlayhead(lastEvent);
     $('undo').disabled = !history.length; $('redo').disabled = !future.length;
     if (['drum-grid', 'bass-grid'].includes(focusGrid) && focusIndex !== undefined) $(focusGrid).children[Number(focusIndex)]?.focus();
   }
@@ -180,6 +260,7 @@
   }
   function renderAll() { renderEditor(); renderArrangement(); renderLibrary(); }
   function stopped(message = '') {
+    $('mini-play').textContent = 'Play';
     $('stop').disabled = true; $('position').textContent = 'Stopped'; lastEvent = null; renderPlayhead(null);
     $('play-scene').setAttribute('aria-pressed', 'false'); $('play-arrangement').setAttribute('aria-pressed', 'false');
     if (recorder) stopRecording();
@@ -191,6 +272,7 @@
   }
   async function play(mode = 'scene') {
     if (starting) return false;
+    takes.pause();
     stopPlayback();
     const request = ++audioRequest; starting = true; error('');
     $('play-scene').disabled = true; $('play-arrangement').disabled = true;
@@ -203,11 +285,21 @@
       });
       if (request !== audioRequest) return false;
       transport = new A.Transport(ctx, () => project, {
-        onVisual: event => { lastEvent = event; renderPlayhead(event); },
+        sceneForStep: (edited, event) => {
+          if (event.first) auditionOriginal = originalRequested && project.original?.id === edited.id;
+          event.original = !!auditionOriginal;
+          return auditionOriginal ? project.original : edited;
+        },
+        onVisual: event => {
+          if (event.first && project.original?.id === event.sceneId && mode === 'scene')
+            status(`Playing ${event.original ? 'the original' : 'your edit'} · Scene ${event.sceneId}`);
+          lastEvent = event; renderPlayhead(event);
+        },
         onStop: stopped, onError: err => error(err.message),
       });
       transport.start(mode, selectedScene);
       if (!transport.running) return false;
+      $('mini-play').textContent = 'Stop';
       $('stop').disabled = false; $(`play-${mode}`).setAttribute('aria-pressed', 'true');
       status(mode === 'arrangement' ? 'Playing the arrangement. Mix edits affect the scene you are editing.' : `Looping scene ${selectedScene}. Select another scene to queue it.`);
       return true;
@@ -222,19 +314,18 @@
   async function recordTake() {
     if (preparingTake) return;
     if (recorder) { stopRecording(); return; }
+    if (!takes.allowRecording()) return;
     preparingTake = true;
     try {
       if (!transport?.running && !(await play('scene'))) return;
-      $('take-preview').pause();
+      takes.pause();
       const take = new A.TakeRecorder(ctx, transport.engine.output), name = project.name;
       recorder = take; error(''); $('record').textContent = 'Stop recording'; $('record').setAttribute('aria-pressed', 'true');
       status('Recording the live studio output. Scene changes, mutes and sound edits are captured.');
       take.start().then(({ blob, extension }) => {
-        if (takeUrl) URL.revokeObjectURL(takeUrl);
-        takeUrl = URL.createObjectURL(blob); $('take-preview').src = takeUrl;
-        $('download-take').href = takeUrl; $('download-take').download = `${filename(name)}-take.${extension}`;
-        $('download-take').textContent = `Download ${extension.toUpperCase()} take`;
-        $('take-result').hidden = false; status('Take ready. Listen back and download it to keep it.');
+        takes.add(blob, extension, filename(name));
+        globalThis.DCActivity?.mark();
+        status('Take ready. Listen back and download it to keep it.');
       }).catch(err => error(err.message)).finally(() => {
         clearTimeout(recordLimit); recordLimit = null;
         if (recorder === take) recorder = null;
@@ -248,11 +339,11 @@
   try {
     store = new P.ProjectStore(window.localStorage);
     const saved = store.list(); projects = new Map(saved.projects.map(p => [p.id, p]));
-    project = saved.projects[0];
+    if (saved.projects[0]) project = P.copy(saved.projects[0]);
     if (saved.damaged.length) error('Some saved projects could not be read. Valid projects are still available; unreadable entries were left untouched.');
   } catch { store = null; error('Browser storage is unavailable. Download project backups to keep your work.'); }
   const params = new URLSearchParams(window.location.search);
-  const selections = { bass: params.get('bass'), drums: params.get('drums') };
+  const selections = { bass: params.get('bass'), drums: params.get('drums'), bpm: Number(params.get('bpm')) };
   const fromBank = banks.bass.some(c => c.id === selections.bass) || banks.drums.some(c => c.id === selections.drums);
   const requestedProject = params.get('project');
   if (requestedProject && !fromBank) {
@@ -260,13 +351,16 @@
     if (requested) {
       project = P.copy(requested);
       status('Your saved beat is ready. Press Play scene, then add bass or make a variation.');
-      try { const url = new URL(window.location.href); url.searchParams.delete('project'); window.history.replaceState(null, '', url); } catch {}
+      try { const url = new URL(window.location.href); url.searchParams.delete('project'); url.searchParams.delete('scene'); url.searchParams.delete('bpm'); window.history.replaceState(null, '', url); } catch {}
     } else error('That project could not be found in this browser. Your latest available project or the starter is open.');
   }
   if (!project || fromBank) project = P.createProject(banks, selections);
+  selectedScene = projects.has(requestedProject) && !fromBank && P.SCENES.includes(params.get('scene'))
+    ? params.get('scene') : P.defaultScene(project);
   if (fromBank) {
-    status('A new project is ready with your bank pattern. Your previous projects are preserved.');
-    try { const url = new URL(window.location.href); url.searchParams.delete('bass'); url.searchParams.delete('drums'); url.searchParams.delete('project'); window.history.replaceState(null, '', url); } catch {}
+    const card = banks.bass.find(c => c.id === selections.bass) || banks.drums.find(c => c.id === selections.drums);
+    status(`New project · ${card.title} · ${project.bpm} BPM${card.bpmConfirmed ? '' : ' (suggested tempo)'}. Change Tempo to try another speed.`);
+    try { const url = new URL(window.location.href); url.searchParams.delete('bass'); url.searchParams.delete('drums'); url.searchParams.delete('project'); url.searchParams.delete('scene'); url.searchParams.delete('bpm'); window.history.replaceState(null, '', url); } catch {}
   }
   $('drum-bank').append(...banks.drums.map(card => option(card.id, card.title)));
   $('bass-bank').append(...banks.bass.map(card => option(card.id, card.title)));
@@ -274,8 +368,30 @@
   if (project.updatedAt) $('save-state').textContent = 'Loaded from this browser';
   if (fromBank) { dirty = true; save(); }
 
-  $('project-name').addEventListener('change', event => mutate(p => { p.name = event.target.value; }));
-  $('scene-name').addEventListener('change', event => mutate(() => { scene().name = event.target.value; }));
+  $('capture-original').addEventListener('click', () => {
+    originalRequested = false;
+    mutate(p => { p.original = P.copy(scene()); });
+    status('Original captured. Edit this scene, then switch between Original and Edit.');
+  });
+  $('hear-original').addEventListener('click', () => compare(true));
+  $('hear-edit').addEventListener('click', () => compare(false));
+  $('restore-original').addEventListener('click', () => finishComparison(true));
+  $('keep-edit').addEventListener('click', () => finishComparison(false));
+  $('add-bass-copy').addEventListener('click', () => {
+    if (!canLeaveProject()) return;
+    const next = P.copy(project), s = next.scenes[P.SCENES.indexOf(selectedScene)];
+    next.id = P.newId(); next.name = next.name.slice(0, 70) + ' · Bass'; next.updatedAt = 0;
+    if (s.bass.notes.filter(Boolean).length < 3) {
+      const groove = next.scenes[1].bass;
+      s.bass = groove.notes.filter(Boolean).length >= 3 ? P.copy(groove) : P.bassFromCard(banks.bass.find(c => c.id === 'practice-1'));
+    }
+    s.mix.muteBass = false; s.mix.bass ||= 0.65; next.master ||= 0.7;
+    delete next.original;
+    useProject(next, selectedScene); dirty = true;
+    if (save()) { session.onSaved?.(true); status('Bass copy saved. Your original project is unchanged.'); }
+  });
+  $('project-name').addEventListener('change', event => mutate(p => { p.name = event.target.value; }, { view: 'name' }));
+  $('scene-name').addEventListener('change', event => mutate(() => { scene().name = event.target.value; }, { view: 'name' }));
   $('tempo').addEventListener('change', event => mutate(p => { p.bpm = Number(event.target.value); }, { stop: true }));
   $('master').addEventListener('input', event => mutate(p => { p.master = Number(event.target.value); transport?.engine?.setMaster(p.master); }, { group: 'master', view: 'mix' }));
   for (const [id, key] of [['drums-level', 'drums'], ['bass-level', 'bass'], ['cutoff', 'cutoff'], ['resonance', 'resonance']]) {
@@ -329,7 +445,7 @@
   $('redo').addEventListener('click', () => {
     if (!future.length) return; stopPlayback(); history.push(P.copy(project)); project = future.pop(); undoGroup = null; changed(); renderAll();
   });
-  $('save-project').addEventListener('click', () => { if (!project.updatedAt) dirty = true; if (save()) { error(''); status('Project saved in this browser.'); } });
+  $('save-project').addEventListener('click', () => { if (session.save()) { error(''); session.onSaved?.(true); status('Project saved in this browser.'); } });
   $('perform-project').addEventListener('click', () => {
     if (!canLeaveProject()) return;
     try {
@@ -341,7 +457,7 @@
   });
   $('copy-project').addEventListener('click', () => {
     const next = P.copy(project); next.id = P.newId(); next.name = `${next.name.slice(0, 73)} (copy)`; next.updatedAt = 0;
-    useProject(next); dirty = true; save();
+    useProject(next, selectedScene); dirty = true; if (save()) session.onSaved?.(true);
   });
   $('new-project').addEventListener('click', () => { if (canLeaveProject()) useProject(P.createProject(banks)); });
   $('open-project').addEventListener('click', () => { const next = projects.get($('project-list').value); if (next && canLeaveProject()) useProject(P.copy(next)); });
@@ -364,6 +480,15 @@
       next.id = P.newId(); next.updatedAt = 0; useProject(next); dirty = true; save(); status('Project imported as a new copy.');
     } catch (err) { error(`Could not import project: ${err.message}`); }
   });
+  $('mini-play').addEventListener('click', () => {
+    if (transport?.running || starting) stopPlayback('Stopped.');
+    else play('scene');
+  });
+  $('mini-compare').addEventListener('click', () => {
+    if (!project.original) $('capture-original').click();
+    else if (project.original.id === selectedScene) compare(!originalRequested);
+    else selectScene(project.original.id);
+  });
   $('play-scene').addEventListener('click', () => play('scene'));
   $('play-arrangement').addEventListener('click', () => play('arrangement'));
   $('stop').addEventListener('click', () => stopPlayback('Stopped.'));
@@ -372,7 +497,9 @@
     if (exporting) return;
     exporting = true; $('export-wav').disabled = true; stopPlayback();
     const snapshot = P.copy(project); error(''); status('Rendering your arrangement…');
-    try { const result = await A.renderArrangement(snapshot); download(new Blob([result.buffer], { type: 'audio/wav' }), `${filename(snapshot.name)}-arrangement.wav`); status(`Exported ${result.musicDuration.toFixed(1)} seconds of music plus release tails as a stereo WAV.`); }
+    try { const result = await A.renderArrangement(snapshot);
+      if (result.peak === 0) throw new Error('This arrangement is silent. Check the master, scene mutes and note patterns before exporting.');
+      download(new Blob([result.buffer], { type: 'audio/wav' }), `${filename(snapshot.name)}-arrangement.wav`); status(`Exported ${result.musicDuration.toFixed(1)} seconds of music plus release tails as a stereo WAV.`); }
     catch (err) { error(err.message); }
     finally { exporting = false; $('export-wav').disabled = false; }
   });
@@ -394,9 +521,9 @@
       if (next) { event.preventDefault(); selectScene(next.id); }
     }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlayback('Playback stopped while this tab was hidden.'); if (dirty) save(); } });
-  window.addEventListener('pagehide', event => { stopPlayback(); if (dirty) save(); if (!event.persisted && takeUrl) URL.revokeObjectURL(takeUrl); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { takes.pause(); stopPlayback('Playback stopped while this tab was hidden.'); if (dirty) save(); } });
+  window.addEventListener('pagehide', event => { stopPlayback(); if (dirty) save(); takes.pause(); if (!event.persisted) takes.close(); });
   window.addEventListener('beforeunload', event => {
-    if (dirty && !save() && lastBackup !== JSON.stringify(project)) { event.preventDefault(); event.returnValue = ''; }
+    if ((dirty && !save() && lastBackup !== JSON.stringify(project)) || takes.unsaved || recorder) { event.preventDefault(); event.returnValue = ''; }
   });
 })();

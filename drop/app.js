@@ -6,7 +6,8 @@
   const savedCopies = new Map(), pads = new Map();
   let selected = 'A', audible = null, requested = null, ctx = null, transport = null, audioEpoch = 0;
   let recordEpoch = 0, phase = 'idle', recorder = null, limitTimer = null, elapsedTimer = null, recordStarted = 0;
-  let takeUrl = null, takeDownloaded = true, opening = false, disposed = false;
+  let opening = false, disposed = false;
+  const takes = new A.TakeHistory(() => stopAll('Listening to your recorded take.'));
   // The guided set is optional: if drop/mission.js failed to load, the page still
   // works and the guide section stays hidden instead of throwing at startup.
   const challenge = M ? new M.Session() : {
@@ -82,6 +83,7 @@
     }
     $('position').textContent = `Bar ${event.bar + 1} · Beat ${Math.floor(event.tick % 16 / 4) + 1}`;
     challenge.observe(event);
+    if (challenge.completed === 4 && previousCompleted < 4) globalThis.DCActivity?.mark();
     // A dropped visual tick (throttled tab, hiccup) clears the partial bar just
     // like a wrong scene does; say so instead of silently restarting the bar.
     const missedTick = challenge.active && hadPartial && !challenge.partial
@@ -110,7 +112,7 @@
   }
   async function launch(id) {
     if (!P.SCENES.includes(id)) return false;
-    $('take-preview').pause(); error('');
+    takes.pause(); error('');
     if (transport?.running) { requested = id; transport.queueScene(id); renderPads(); renderChallenge(); status(`${project.scenes.find(s => s.id === id).name} queued for the next bar.`); return true; }
     const request = ++audioEpoch; selected = id; requested = id; renderPads(); renderMix(); renderChallenge();
     $('stop').disabled = false; status('Opening audio…');
@@ -137,24 +139,20 @@
   async function record() {
     if (phase === 'recording') { finishTake(); return; }
     if (phase !== 'idle') return;
+    if (!takes.allowRecording()) return;
     phase = 'preparing'; const request = ++recordEpoch; renderRecord(); error('');
     try {
       if (!transport?.running && !(await launch(selected))) return;
       if (request !== recordEpoch || document.hidden || !transport?.running) return;
-      $('take-preview').pause();
+      takes.pause();
       const take = new A.TakeRecorder(ctx, transport.engine.output), name = project.name;
       recorder = take; phase = 'recording'; recordStarted = ctx.currentTime; renderRecord();
       $('record-status').textContent = 'Recording your performance. Finish whenever you like; the take stops at 60 seconds.';
       take.start().then(({ blob, extension }) => {
         if (disposed) return;
-        const nextUrl = URL.createObjectURL(blob); $('take-preview').pause();
-        if (takeUrl) URL.revokeObjectURL(takeUrl);
-        takeUrl = nextUrl; takeDownloaded = false; $('take-preview').src = takeUrl;
-        $('download-take').href = takeUrl;
-        $('download-take').download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'drop-lab'}-take.${extension}`;
-        $('download-take').textContent = `Download ${extension.toUpperCase()} take`;
-        $('take-result').hidden = false;
-        $('record-status').textContent = 'Take ready. Play it back, then download it to keep it. A successful new recording replaces this take.';
+        takes.add(blob, extension, name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'drop-lab');
+        globalThis.DCActivity?.mark();
+        $('record-status').textContent = 'Take ready. Play it back, then download it to keep it.';
       }).catch(err => { error(`Could not record this take: ${err.message}`); $('record-status').textContent = 'Recording failed. Any previous take is still available. Try again or use Studio’s WAV export.'; }).finally(() => {
         clearRecordTimers(); if (recorder === take) recorder = null;
         phase = 'idle'; renderRecord();
@@ -190,7 +188,7 @@
       try { const saved = P.validateProject(JSON.parse(raw)); if (saved.id === savedId && D.fingerprint(saved) === fingerprint) return savedId; } catch {}
     }
     const saved = new P.ProjectStore(storage).save(D.copyProject(project)); savedCopies.set(fingerprint, saved.id);
-    refreshProjects(); return saved.id;
+    refreshProjects(); globalThis.DCActivity?.mark(); return saved.id;
   }
   for (const [i, id] of P.SCENES.entries()) {
     const button = make('button', '', { type: 'button', className: 'scene-pad' }); button.dataset.scene = id;
@@ -218,8 +216,6 @@
     if (!Number.isInteger(value) || value < 40 || value > 240) { $('tempo').value = project.bpm; error('Use a whole-number tempo from 40 to 240 BPM.'); return; }
     project.bpm = value; $('save-status').textContent = 'Tempo changed. Keep scene settings to save a new Studio project.';
   });
-  $('take-preview').addEventListener('play', () => stopAll('Listening to your recorded take.'));
-  $('download-take').addEventListener('click', () => { takeDownloaded = true; });
   $('load-project').addEventListener('click', () => { if (phase !== 'idle') return; refreshProjects(); const source = projects.get($('project-list').value); if (source) useProject(source); });
   $('starter').addEventListener('click', () => { if (phase === 'idle') useProject(D.starter(banks)); });
   $('save-set').addEventListener('click', () => {
@@ -251,9 +247,9 @@
       else launch(selected);
     }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopAll('Playback paused while this tab was hidden.'); $('take-preview').pause(); } });
-  window.addEventListener('beforeunload', event => { if ((takeUrl && !takeDownloaded) || phase !== 'idle') { event.preventDefault(); event.returnValue = ''; } });
-  window.addEventListener('pagehide', event => { stopAll(); $('take-preview').pause(); if (!event.persisted) { disposed = true; if (takeUrl) URL.revokeObjectURL(takeUrl); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopAll('Playback paused while this tab was hidden.'); takes.pause(); } });
+  window.addEventListener('beforeunload', event => { if (takes.unsaved || phase !== 'idle') { event.preventDefault(); event.returnValue = ''; } });
+  window.addEventListener('pagehide', event => { stopAll(); takes.pause(); if (!event.persisted) { disposed = true; takes.close(); } });
   window.addEventListener('pageshow', () => { opening = false; refreshProjects(); });
   window.addEventListener('storage', event => { if (event.key === null || event.key?.startsWith(P.PREFIX)) refreshProjects(); });
   try { storage = window.localStorage; } catch {}

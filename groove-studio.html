@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Build, arrange and record drum and acid-bass grooves using the 303–404 pattern banks.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; media-src 'self' blob:; connect-src 'self';">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>Groove Studio · 303–404</title>
   <link rel="stylesheet" href="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/styles.css">
   <link rel="stylesheet" href="studio/studio.css">
   <link rel="stylesheet" href="practice-path.css">
+  <script defer src="practice-activity.js"></script>
   <script defer src="studio/banks.js"></script>
   <script defer src="studio/project.js"></script>
   <script defer src="studio/audio.js"></script>
-  <script defer src="studio/app.js"></script>
   <script defer src="practice-sessions.js"></script>
+  <script defer src="studio/app.js"></script>
   <script defer src="practice-path.js"></script>
 </head>
 <body class="studio-page">
@@ -43,19 +44,38 @@
       <p id="status" class="status" role="status">Press Play arrangement to hear the starter's intro, groove, breakdown and return.</p>
       <p id="error" class="notice" role="alert" hidden></p>
 
+      <div id="bass-help" class="notice" hidden>
+        <span id="bass-help-text">This scene needs audible bass for the exercise.</span> Check the mix, open another project or try a copy with a starter bass line.
+        <button type="button" id="add-bass-copy">Make a playable copy</button>
+      </div>
       <details class="guided-session" data-practice-studio hidden>
         <summary id="guided-session-heading">Your guided session</summary>
         <p class="session-jump"><a href="#studio-transport">Playback controls</a> · <a href="#workspace">Go to instruments</a> · Collapse this brief whenever you need more room.</p>
         <div id="guided-session-body" class="guided-session-body"></div>
       </details>
 
-      <section class="scene-panel" aria-label="Scenes">
+      <section id="scenes" tabindex="-1" class="scene-panel" aria-label="Scenes">
         <div id="scene-tabs" class="scene-tabs" role="group" aria-label="Edit or queue a scene"></div>
+        <div class="compare-tools" role="group" aria-label="Compare this scene">
+          <button id="capture-original" type="button">Capture original</button>
+          <div id="compare-choices" hidden>
+            <button id="hear-original" type="button" aria-pressed="false">Original</button>
+            <button id="hear-edit" type="button" aria-pressed="false">Edit</button>
+            <button id="restore-original" type="button">Restore original</button>
+            <button id="keep-edit" type="button">Keep edit</button>
+          </div>
+          <span id="compare-tip" class="subtle">Hear this scene before and after an edit.</span>
+        </div>
         <div class="scene-tools"><label>Scene name<input id="scene-name" maxlength="40"></label><label>Copy this scene to<select id="copy-target"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><button id="copy-scene" type="button">Copy scene</button><span class="subtle">While looping, scene changes land on a bar boundary.</span></div>
       </section>
 
       <a id="return-to-session" class="session-return" href="#guided-session-heading" hidden>Back to your session</a>
       <div id="workspace" class="workspace" tabindex="-1">
+        <div class="mini-transport" role="group" aria-label="Quick playback">
+          <button id="mini-play" class="primary" type="button">Play</button>
+          <button id="mini-compare" type="button">Capture original</button>
+          <a id="mini-brief" hidden href="#guided-session-heading">Goals ↑</a>
+        </div>
         <div class="instruments">
           <section class="instrument" aria-labelledby="drum-heading">
             <div class="instrument-heading"><div><p class="eyebrow">01 · Rhythm</p><h2 id="drum-heading">Drum machine</h2></div><button id="mute-drums" type="button" aria-pressed="false">Mute drums</button></div>
@@ -96,10 +116,12 @@
       <section class="takes-panel" aria-labelledby="takes-heading">
         <div class="section-heading"><div><p class="eyebrow">Capture the performance</p><h2 id="takes-heading">Live take</h2></div><button id="record" type="button" aria-pressed="false">Record take</button></div>
         <p class="subtle">Records the studio's actual output, including your scene launches, mutes and sound changes. Takes stop after three minutes. Download a take to keep it after leaving.</p>
-        <div id="take-result" class="take-result" hidden><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="button">Download take</a></div>
+        <div id="take-result" class="take-result" hidden><label id="take-label" for="take-preview">Latest take</label><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="button">Download take</a></div>
+        <div id="take-result-previous" class="take-result" hidden><label id="take-label-previous" for="take-preview-previous">Latest take</label><audio id="take-preview-previous" controls preload="metadata"></audio><a id="download-take-previous" class="button">Download take</a></div>
+      <p class="subtle">Compare your last two takes here. Download each one before leaving or recording over it.</p>
       </section>
 
-      <details class="project-library"><summary>Projects &amp; backups</summary><div class="library-content"><label>Projects saved in this browser<select id="project-list"></select></label><div class="section-actions"><button id="open-project" type="button">Open project</button><button id="delete-project" type="button">Delete selected project</button><button id="export-project" type="button">Download project backup</button><label class="button import-label">Import project<input id="import-project" type="file" accept=".json,application/json"></label></div><p class="subtle">Pattern projects save in this browser. Download a JSON backup to move them to another device or keep a separate copy. Live takes are downloaded separately.</p></div></details>
+      <details class="project-library" id="library"><summary>Projects &amp; backups</summary><div class="library-content"><label>Projects saved in this browser<select id="project-list"></select></label><div class="section-actions"><button id="open-project" type="button">Open project</button><button id="delete-project" type="button">Delete selected project</button><button id="export-project" type="button">Download project backup</button><label class="button import-label">Import project<input id="import-project" type="file" accept=".json,application/json"></label></div><p class="subtle">Pattern projects save in this browser. Download a JSON backup to move them to another device or keep a separate copy. Live takes are downloaded separately.</p></div></details>
     </main>
     <footer class="studio-footer"><a href="./index.html">Back to Home</a><span>Original browser synthesis · Pattern attributions stay with your project</span></footer>
   </div>

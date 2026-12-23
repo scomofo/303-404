@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for unpkg React/Babel is enforced in support.js cdnScriptFor(). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
+<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for local React and optional Babel is enforced in support.js cdnScriptFor(). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>Hybrid Live Set — TD-3/RD-6 + DDJ-FLX4</title>
+<script src="./practice-activity.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -35,7 +36,9 @@
       <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
         <div class="card elev-sm" style="padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-4);">
           <div><h1 style="margin:0;">Hybrid Live Set</h1><h3 style="margin:6px 0 0;font-weight:400;color:var(--color-accent-700);">TD-3-MO + RD-6-BK + DDJ-FLX4</h3></div>
-          <div><h4 style="margin:0 0 8px;">Course Overview</h4><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;"><li>Target Audience: Graduates of the TD-3/RD-6 and DDJ-FLX4 guides</li><li>Duration: 6 Weeks (2–3 Hours / Week)</li><li>Equipment Needed:<ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;"><li>Behringer TD-3-MO + RD-6-BK (synced)</li><li>Pioneer DJ DDJ-FLX4 + Serato Lite or rekordbox</li><li>Mixer or interface with at least 4 channels</li><li>Headphones + monitors</li><li>3.5 mm TS sync cable + audio cables</li></ul></li></ul></div>
+          <div><h4 style="margin:0 0 8px;">Course Overview</h4><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;"><li>Target Audience: Graduates of the TD-3/RD-6 and DDJ-FLX4 guides</li><li>Duration: 6 Weeks (2–3 Hours / Week)</li><li>Equipment Needed:<ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;"><li>Behringer TD-3-MO + RD-6-BK (synced)</li><li>Pioneer DJ DDJ-FLX4 + Serato Lite or rekordbox</li><li>Mixer or interface with at least 4 channels</li><li>Headphones + monitors</li><li>Compatible 3.5 mm sync cable or USB MIDI connections, plus line audio cables</li></ul></li></ul></div>
+          <p>Set up with an external mixer. The timeline and recovery timer are rehearsal aids. This page cannot hear your rig or send clock.</p>
+          <p style="font-size:13px;"><a href="https://downloads.support.alphatheta.com/manuals/dj-controllers/DDJ-FLX4/DDJ-FLX4_DRI1804A_manual.pdf" target="_blank" rel="noopener noreferrer">FLX4 ports, pp. 34–36</a> · <a href="https://cdn-media.empowertribe.com/c0380d2b03584de98e96f57f6c8b99b4/RD-6_QSG_WW.pdf" target="_blank" rel="noopener noreferrer">RD-6 clock, pp. 34–35</a> · <a href="https://cdn-media.empowertribe.com/0bb5115060fa46eabc939cefcac50001/QSG_BE_0718-ABX_TD-3-MO_WW.pdf" target="_blank" rel="noopener noreferrer">TD-3-MO clock, pp. 38–39</a></p>
           <button type="button" class="btn btn-primary" onclick="{{ goNext }}" style="align-self:flex-start;">Start Week 1 →</button>
         </div>
       </sc-if>
@@ -49,6 +52,25 @@
           <div><span class="tag tag-neutral">{{ currentStep.weekTag }}</span><h2 style="margin:10px 0 0;">{{ currentStep.title }}</h2></div>
           <div style="display:flex;flex-direction:column;gap:12px;"><sc-for list="{{ currentStep.items }}" as="item" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:4px;"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;"><input type="checkbox" checked="{{ item.checked }}" onchange="{{ item.toggle }}" style="margin-top:4px;width:18px;height:18px;accent-color:var(--color-accent);flex:none;" /><span style="{{ item.textStyle }}font-size:14.5px;line-height:1.5;">{{ item.text }}</span></label><sc-if value="{{ item.hasSub }}" hint-placeholder-val="{{ false }}"><ul style="margin:0 0 0 30px;padding-left:18px;font-size:13.5px;opacity:.8;display:flex;flex-direction:column;gap:3px;"><sc-for list="{{ item.subitems }}" as="sub" hint-placeholder-count="3"><li>{{ sub }}</li></sc-for></ul></sc-if></div></sc-for></div>
 
+          <sc-if value="{{ currentStep.showRig }}" hint-placeholder-val="{{ false }}">
+            <div class="card" style="display:grid;gap:8px;padding:var(--space-4);font-size:14px;overflow-wrap:anywhere;background:var(--color-accent-100);">
+              <strong>External mixer · line inputs</strong>
+              <span>RD-6 MIX OUT → 1 (mono)</span>
+              <span>TD-3-MO OUTPUT → 2 (mono)</span>
+              <span>Computer → FLX4 USB device port → MASTER RCA L/R → 3/4 (stereo)</span>
+              <strong>Mix out → monitors or stereo recorder</strong>
+              <p style="margin:0">Use the FLX4 headphone cue for the decks. To hear or record the whole set, monitor the external mixer.</p>
+            </div>
+            <div style="display:grid;gap:10px;overflow-wrap:anywhere;">
+              <strong>Choose a clock and rehearse the start</strong>
+              <div>Hardware · RD-6 INT → SYNC OUT → TD-3-MO SYNC IN (TRIG). Manually match the playing DJ deck.</div>
+              <div>Computer · clock app → separate USB MIDI destinations for RD-6 and TD-3-MO, both on USB. The DJ deck still needs manual matching unless you have verified a shared clock.</div>
+              <label>Rig notes
+                <input type="text" maxlength="240" value="{{ rigNote }}" onchange="{{ editRig }}" placeholder="App, ports, rate, cable, start order" style="width:100%;box-sizing:border-box;padding:10px;" />
+              </label>
+            </div>
+          </sc-if>
+
           <sc-if value="{{ currentStep.showLayerMutes }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:10px;">
               <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;">Layer mutes — practice dropping and bringing elements back in</div>
@@ -61,34 +83,50 @@
             </div>
           </sc-if>
 
+          <sc-if value="{{ currentStep.showRecovery }}" hint-placeholder-val="{{ false }}">
+            <section style="display:grid;gap:12px;">
+              <strong>Find the next downbeat</strong>
+              <p style="margin:0;">Keep the DJ track going. Start the timer and mute the bass at the mixer. Count to the next bar and restore the bass on beat one. Stop the timer when the blend feels steady. The buttons mark your actions visually.</p>
+              <button type="button" class="btn btn-primary" onclick="{{ recoveryToggle }}">{{ recoveryButton }}</button>
+              <div role="status" aria-live="polite">{{ recoveryStatus }}</div>
+              <label>One thing to try next time
+                <input type="text" maxlength="240" value="{{ recoveryNote }}" onchange="{{ editRecovery }}" placeholder="I came in early. Count the hats first." style="width:100%;box-sizing:border-box;padding:10px;" />
+              </label>
+            </section>
+          </sc-if>
+
           <sc-if value="{{ currentStep.showPerfmap }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:14px;">
-              <span class="tag tag-accent-2" style="align-self:flex-start;">Hybrid performance map — select a section or use ← →</span>
+              <label style="display:grid;gap:8px;">Tempo · {{ bpm }} BPM
+                <input type="range" min="60" max="200" step="1" value="{{ bpm }}" aria-label="Performance tempo in BPM" onchange="{{ setBpm }}" style="width:100%;" />
+              </label>
+              <p style="margin:0;font-size:13px;">The 10½-minute plan assumes 4/4. Each time boundary rounds to the nearest bar. Follow the count on your rig. Select a section or use ← →.</p>
               <div data-performance-timeline="true" tabIndex="0" onkeydown="{{ perfmapKeydown }}" role="region" aria-label="Horizontally scrollable hybrid performance timeline" style="overflow-x:auto;padding:2px 2px var(--space-3);scroll-snap-type:x proximity;">
                 <div style="display:flex;gap:var(--space-3);min-width:max-content;">
                   <sc-for list="{{ perfSections }}" as="sec" hint-placeholder-count="5">
                     <button type="button" data-perf-section-index="{{ sec.index }}" onclick="{{ sec.select }}" style="{{ sec.timelineStyle }}" aria-pressed="{{ sec.pressed }}" aria-label="{{ sec.ariaLabel }}">
                       <span style="font-family:var(--font-heading);font-size:15px;">{{ sec.title }}</span>
-                      <span style="font-size:11px;opacity:.7;">{{ sec.time }}</span>
+                      <span style="font-size:11px;opacity:.7;">{{ sec.time }} · {{ sec.bars }}</span>
                       <span style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin-top:6px;">
                         <span style="padding:8px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--color-accent) 12%, var(--color-bg));"><strong style="display:block;font-size:11px;margin-bottom:4px;">Hardware</strong><span style="font-size:11px;line-height:1.35;">{{ sec.hardware }}</span></span>
                         <span style="padding:8px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--color-accent-2-600) 12%, var(--color-bg));"><strong style="display:block;font-size:11px;margin-bottom:4px;">Controller</strong><span style="font-size:11px;line-height:1.35;">{{ sec.flx4 }}</span></span>
                       </span>
+                      <span style="font-size:12px;text-align:left;"><strong>Fallback</strong> · {{ sec.fallback }}</span>
                     </button>
                   </sc-for>
                 </div>
               </div>
               <div class="card" style="background:var(--color-accent-100);padding:var(--space-4);">
-                <div style="font-family:var(--font-heading);font-size:16px;margin-bottom:6px;">{{ selectedSection.title }} · {{ selectedSection.time }}</div>
+                <div style="font-family:var(--font-heading);font-size:16px;margin-bottom:6px;">{{ selectedSection.title }} · {{ selectedSection.time }} · {{ selectedSection.bars }}</div>
                 <p style="margin:0 0 10px;font-size:13.5px;opacity:.85;">{{ selectedSection.desc }}</p>
-                <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;"><div><strong>RD-6:</strong> {{ selectedSection.rd6 }}</div><div><strong>TD-3:</strong> {{ selectedSection.td3 }}</div><div><strong>FLX4:</strong> {{ selectedSection.flx4 }}</div></div>
+                <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;"><div><strong>RD-6:</strong> {{ selectedSection.rd6 }}</div><div><strong>TD-3:</strong> {{ selectedSection.td3 }}</div><div><strong>FLX4:</strong> {{ selectedSection.flx4 }}</div><div><strong>Fallback</strong> · {{ selectedSection.fallback }}</div></div>
               </div>
             </div>
           </sc-if>
         </div>
       </sc-if>
 
-      <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}"><div class="card elev-sm" style="padding:var(--space-8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-4);"><h2 style="margin:0;">You’re ready for a hybrid set.</h2><p style="margin:0;max-width:48ch;opacity:.85;">You can now run the TD-3/RD-6 as a live hardware layer alongside the DDJ-FLX4, manage signal flow and clocking, and perform a structured hybrid arrangement.</p><button type="button" class="btn btn-primary" onclick="{{ restart }}">Start Over</button></div></sc-if>
+      <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}"><div class="card elev-sm" style="padding:var(--space-8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-4);"><h2 style="margin:0;">End of the hybrid lessons</h2><p style="margin:0;max-width:48ch;opacity:.85;">Run the set once from the external mixer. Keep one source playing while you recover a missed bass entry. Listen back for the point where the parts line up again.</p><button type="button" class="btn btn-secondary" onclick="{{ revisitRecovery }}">Practice recovery</button><button type="button" class="btn btn-primary" onclick="{{ restart }}">Start Over</button></div></sc-if>
     </div>
   </main>
 
@@ -101,16 +139,16 @@
 <script type="text/x-dc" data-dc-script>
 class Component extends DCCourseLogic {
   persistenceKey = '303-404/hybrid/v1';
-  initialState() { return { step:0, dialogOpen:false, checks:{}, muteRd6:false, muteTd3:false, muteFlx4:false, perfmapSel:0 }; }
+  initialState() { return { step:0, dialogOpen:false, checks:{}, muteRd6:false, muteTd3:false, muteFlx4:false, perfmapSel:0, bpm:128, rigNote:'', recoveryNote:'', recoverySeconds:null }; }
   state = this.initialState();
   constructor(props) { super(props); this.STEPS = this.buildSteps(); this.enablePersistence(); }
 
   PERF_SECTIONS = [
-    { title:'Intro', time:'0:00–1:30', dur:90, desc:'Set the mood. Keep energy low so the first hardware entry feels like an event.', rd6:'Kick + closed hats only, low volume', td3:'Filter fully closed, waiting', flx4:'Atmosphere / soft pad or distant vocal' },
-    { title:'Hardware Groove', time:'1:30–4:00', dur:150, desc:'Bring the full groove online. This is the core identity of the set.', rd6:'Full pattern (or Pattern 1 → fill chain)', td3:'Bassline enters, Cutoff slowly opens from 9 → 12 o’clock', flx4:'Optional light percussion or nothing — let the hardware speak' },
-    { title:'Breakdown', time:'4:00–5:30', dur:90, desc:'Strip back to create tension before the main drop.', rd6:'Mute or drop to hats only', td3:'Keep the line running, push Resonance, experiment with Soft Attack', flx4:'Pad, vocal phrase, or filtered track' },
-    { title:'Drop', time:'5:30–8:30', dur:180, desc:'Maximum impact. Coordinate the TD-3 filter snap with the FLX4 action.', rd6:'Full pattern back in on the downbeat', td3:'Filter snap open + Overdrive MED/HIGH for the first 16–32 bars', flx4:'Main track or complementary groove, Beat FX on the transition' },
-    { title:'Outro', time:'8:30–end', dur:120, desc:'Wind down cleanly so the next DJ (or the silence) feels intentional.', rd6:'Strip back to kick + hats, then stop on a downbeat', td3:'Close Cutoff gradually, then mute', flx4:'Fade remaining track or leave a tail of atmosphere' },
+    { title:'Intro', time:'0:00–1:30', dur:90, fallback:'Hold the atmosphere until the kick is ready.', desc:'Set the mood. Keep energy low so the first hardware entry feels like an event.', rd6:'Kick + closed hats only, low volume', td3:'Filter fully closed, waiting', flx4:'Atmosphere / soft pad or distant vocal' },
+    { title:'Hardware Groove', time:'1:30–4:00', dur:150, fallback:'Keep drums alone until the next eight-bar phrase.', desc:'Bring the full groove online. This is the core identity of the set.', rd6:'Full pattern (or Pattern 1 → fill chain)', td3:'Bassline enters, Cutoff slowly opens from 9 → 12 o’clock', flx4:'Optional light percussion or nothing — let the hardware speak' },
+    { title:'Breakdown', time:'4:00–5:30', dur:90, fallback:'Leave hats running if the deck misses its entry.', desc:'Strip back to create tension before the main drop.', rd6:'Mute or drop to hats only', td3:'Keep the line running, push Resonance, experiment with Soft Attack', flx4:'Pad, vocal phrase, or filtered track' },
+    { title:'Drop', time:'5:30–8:30', dur:180, fallback:'Keep the drum groove and bring bass back on the next one.', desc:'Maximum impact. Coordinate the TD-3 filter snap with the FLX4 action.', rd6:'Full pattern back in on the downbeat', td3:'Open the filter at a tested level. Add overdrive gradually.', flx4:'Main track or complementary groove, Beat FX on the transition' },
+    { title:'Outro', time:'8:30–10:30', dur:120, fallback:'Fade the mixer channels one at a time.', desc:'Wind down cleanly so the next DJ (or the silence) feels intentional.', rd6:'Strip back to kick + hats, then stop on a downbeat', td3:'Close Cutoff gradually, then mute', flx4:'Fade remaining track or leave a tail of atmosphere' },
   ];
 
   buildSteps() {
@@ -118,8 +156,16 @@ class Component extends DCCourseLogic {
     return [
       { id:'overview', kind:'overview', weekTag:'Overview', title:'Course Overview', navLabel:'Course Overview' },
       { id:'w1-intro', kind:'weekintro', weekTag:W(1), navLabel:'Week Overview', title:'Week 1: Signal Flow & Clocking', objective:'Get both systems into the same mixer cleanly and decide how they share tempo.' },
-      { id:'w1-1', kind:'content', weekTag:W(1), title:'1. Audio Routing', items:[{ text:'Patch RD-6 Line Out and TD-3 Output into two mixer channels.' },{ text:'Patch DDJ-FLX4 Master Out into two more mixer channels (or the main stereo return).' },{ text:'Set all channel gains so no channel clips when playing at performance level.' }] },
-      { id:'w1-2', kind:'content', weekTag:W(1), title:'2. Clock Options', items:[{ text:'Option A – Analog sync: RD-6 Sync Out → TD-3 Sync In (as in the Behringer guide). FLX4 runs independently or is manually matched.' },{ text:'Option B – MIDI clock: Send MIDI clock from the computer / FLX4 setup to the TD-3 (USB or 5-pin) so the acid line locks to the deck tempo.' },{ text:'Decide which option you will use for the rest of this course and write it down.' }] },
+      { id:'w1-1', kind:'content', weekTag:W(1), title:'1. Audio Routing', items:[
+        { text:'Power down to patch. Set gains low. Connect RD-6 MIX OUT and TD-3-MO OUTPUT to separate mono line inputs.' },
+        { text:'Connect the FLX4 MASTER RCA pair to a stereo line input or two inputs panned left and right. Keep the hardware on the external mixer, away from the FLX4 mic input.' },
+        { text:'Power monitors last. Raise levels slowly, check each source alone and together, and leave headroom at the loudest transition.' },
+      ] },
+      { id:'w1-2', kind:'content', weekTag:W(1), title:'2. Clock Options', items:[
+        { text:'Hardware option. Power down before connecting a compatible 3.5 mm sync cable. Use RD-6 internal clock (1) and TD-3-MO TRIG (4), both 24 PPQ. Check the start order separately. The RD-6 places start on the ring, which a mono cable omits.' },
+        { text:'Computer option to test. In a DAW such as Ableton Live enable outgoing MIDI Sync for each instrument’s USB output port. Set both instruments to USB (3). Use a single clock source. The FLX4 itself does not send this clock.' },
+        { text:'Follow Week 3 of the hardware guide for clock selection. Test start, stop and restart on beat one, then check drift after 32 bars. Log the working app version, cable and launch order before performing.' },
+      ] },
       { id:'w2-intro', kind:'weekintro', weekTag:W(2), navLabel:'Week Overview', title:'Week 2: Layer Roles', objective:'Define clear jobs for drums, acid line, and controller tracks so the mix stays readable.' },
       { id:'w2-1', kind:'content', weekTag:W(2), title:'1. Role Assignment', items:[{ text:'RD-6 = foundation (kick, hats, percussion). Keep it relatively steady.' },{ text:'TD-3 = evolving bass / lead layer. Use filter and accent moves for interest.' },{ text:'FLX4 = tracks, atmospheres, vocals, and transitional FX.' }] },
       { id:'w2-2', kind:'content', weekTag:W(2), title:'2. Phrase Practice', showLayerMutes:true, items:[{ text:'Practice 8-bar phrases where each layer enters or exits cleanly on the downbeat.' },{ text:'Mute the TD-3 for 8 bars, then bring it back with a filter sweep.' },{ text:'Use the FLX4 crossfader or channel faders to introduce a track under the hardware groove.' }] },
@@ -129,8 +175,18 @@ class Component extends DCCourseLogic {
       { id:'w4-intro', kind:'weekintro', weekTag:W(4), navLabel:'Week Overview', title:'Week 4: Full Hybrid Arrangement', objective:'Build and perform a 10–12 minute structured set that uses both systems.' },
       { id:'w4-1', kind:'content', weekTag:W(4), title:'1. Performance Map', widget:'perfmap', showLayerMutes:true, items:[{ text:'Walk through each section of the map below. Click a segment to see the exact role of RD-6, TD-3 and FLX4.' },{ text:'Use the layer-mute buttons to practice dropping and restoring elements while you imagine (or play) the arrangement.' },{ text:'When you are comfortable, run the whole 10–12 minute structure with real hardware + controller.' }] },
       { id:'w5-intro' , kind:'weekintro', weekTag:W(5), navLabel:'Week Overview', title:'Week 5: Stage Readiness', objective:'Make the hybrid setup reliable and quick to recover from mistakes.' },
-      { id:'w5-1', kind:'content', weekTag:W(5), title:'1. Go-Live Checklist', items:[{ text:'All cables labelled and tested.' },{ text:'Backup patterns loaded on both RD-6 and TD-3.' },{ text:'FLX4 USB stick organised with the tracks you actually need.' },{ text:'Headphones cue mix checked against master.' },{ text:'One-page “panic” sheet: how to re-sync, mute a layer, or restart a pattern.' }] },
-      { id:'w5-2', kind:'content', weekTag:W(5), title:'2. Recovery Drills', items:[{ text:'Practice muting the TD-3 instantly if it goes out of time.' },{ text:'Practice restarting the RD-6 pattern on the next downbeat without stopping the FLX4.' },{ text:'Time how long it takes you to go from “everything off” to “first bar playing”.' }] },
+      { id:'w5-1', kind:'content', weekTag:W(5), title:'1. Go-Live Checklist', items:[
+        { text:'Label and test every cable with levels down.' },
+        { text:'Back up both hardware patterns and check their slots.' },
+        { text:'Check local files on your host computer and an independent backup. The FLX4 USB ports connect to power and a host device.' },
+        { text:'Check the headphones against the decks and the mixer output.' },
+        { text:'Keep a one-page recovery plan with mute points, clock sources and restart order.' },
+      ] },
+      { id:'w5-2', kind:'content', weekTag:W(5), title:'2. Recovery Drills', showLayerMutes:true, items:[
+        { text:'Keep the deck running while muting the TD-3-MO at the mixer.' },
+        { text:'Restart the hardware pair while muted if needed. Check phase in headphones before bringing it back.' },
+        { text:'Try the timed recovery below and record one observation.' },
+      ] },
       { id:'w6-intro', kind:'weekintro', weekTag:W(6), navLabel:'Week Overview', title:'Week 6: Genre Variants', objective:'Adapt the same three-layer hybrid setup to house, techno, and breaks, where each instrument carries a different job.' },
       { id:'w6-1', kind:'content', weekTag:W(6), title:'1. House', items:[
         { text:'RD-6: four-on-the-floor kick, offbeat open hat, light shaker-style closed hats — steady and unchanging for long stretches.' },
@@ -139,7 +195,7 @@ class Component extends DCCourseLogic {
       ] },
       { id:'w6-2', kind:'content', weekTag:W(6), title:'2. Techno', items:[
         { text:'RD-6: kick can sit slightly further forward in the mix; closed hats run denser (16th notes) for drive.' },
-        { text:'TD-3: this is the lead instrument — run it hot, use Overdrive and Filter FM more aggressively than in house, and treat the filter as the main storytelling tool over a long arrangement.' },
+        { text:'TD-3: this is the lead instrument — leave headroom, test Overdrive and Filter FM at low listening levels, and treat the filter as the main storytelling tool over a long arrangement.' },
         { text:'FLX4: mostly textures, risers, and impacts to punctuate TD-3 filter moves rather than competing melodic content.' },
       ] },
       { id:'w6-3', kind:'content', weekTag:W(6), title:'3. Breaks', items:[
@@ -147,12 +203,27 @@ class Component extends DCCourseLogic {
         { text:'TD-3: a sparser, more melodic line that answers the break rather than filling every step — leave room for the drum pattern to be heard.' },
         { text:'FLX4: sub-bass or a low, sustained track element can reinforce the low end the sparse TD-3 line leaves open.' },
       ] },
-      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:"You're ready for a hybrid set." },
+      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'End of the hybrid lessons' },
     ];
   }
 
-  // Dialog, step navigation, checklist and persistence are inherited from the
-  // shared DCCourseLogic base in support.js; nothing here needs to override them.
+  // The timer belongs to this visit. Only a finished time and observation persist.
+  stopEngines() {
+    if (this.recoveryStart != null) {
+      this.recoveryStart = null;
+      this.setState({ muteTd3:false });
+    }
+  }
+  toggleRecovery() {
+    if (this.recoveryStart == null) {
+      this.recoveryStart = performance.now();
+      this.setState({ muteTd3:true, muteFlx4:false });
+    } else {
+      const elapsed = Math.round((performance.now() - this.recoveryStart) / 100) / 10;
+      this.recoveryStart = null;
+      this.setState({ muteTd3:false, recoverySeconds:elapsed });
+    }
+  }
   toggleMute(key) { this.setState(st => ({ [key]: !st[key] })); }
   buildLayerMutes() {
     return [
@@ -162,9 +233,14 @@ class Component extends DCCourseLogic {
     ];
   }
   buildPerfSections() {
+    let elapsed = 0;
+    const boundary = () => Math.round(elapsed * this.state.bpm / 240);
     return this.PERF_SECTIONS.map((sec, i) => {
+      const first = boundary() + 1;
+      elapsed += sec.dur;
+      const bars = 'Bars ' + first + '–' + boundary();
       const sel = this.state.perfmapSel === i;
-      return { ...sec, index:i, hardware:'RD-6: '+sec.rd6+' · TD-3: '+sec.td3, ariaLabel:sec.title+', '+sec.time+'. Hardware: '+sec.rd6+'; '+sec.td3+'. Controller: '+sec.flx4, select:()=>this.selectPerfSection(i), pressed:sel ? 'true' : 'false', timelineStyle:`width:280px;min-height:154px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:var(--radius-md);cursor:pointer;font:inherit;background:${sel ? 'var(--color-accent-100)' : 'var(--color-bg)'};color:var(--color-text);border:2px solid ${sel ? 'var(--color-accent)' : 'var(--color-divider)'};` };
+      return { ...sec, index:i, bars, hardware:'RD-6: '+sec.rd6+' · TD-3: '+sec.td3, ariaLabel:sec.title+', '+sec.time+', '+bars+'. Hardware: '+sec.rd6+'; '+sec.td3+'. Controller: '+sec.flx4+'. Fallback: '+sec.fallback, select:()=>this.selectPerfSection(i), pressed:sel ? 'true' : 'false', timelineStyle:`width:280px;min-height:154px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:var(--radius-md);cursor:pointer;font:inherit;background:${sel ? 'var(--color-accent-100)' : 'var(--color-bg)'};color:var(--color-text);border:2px solid ${sel ? 'var(--color-accent)' : 'var(--color-divider)'};` };
     });
   }
   selectPerfSection(i) {
@@ -189,14 +265,24 @@ class Component extends DCCourseLogic {
   renderVals() {
     const step = this.STEPS[this.state.step];
     const items = this.buildItems(step);
+    const perfSections = step.widget === 'perfmap' ? this.buildPerfSections() : [];
+    const timing = this.recoveryStart != null;
     return {
       weekLabel:step.weekTag, stepNumber:this.state.step+1, totalSteps:this.STEPS.length,
       progressPct:Math.round((this.state.step)/(this.STEPS.length-1)*100),
       isOverview:step.kind==='overview', isWeekIntro:step.kind==='weekintro', isContent:step.kind==='content', isComplete:step.kind==='complete',
-      currentStep:{ weekTag:step.weekTag, title:step.title, objective:step.objective, items, showPerfmap:step.widget==='perfmap', showLayerMutes:step.showLayerMutes===true || step.widget==='perfmap' },
+      currentStep:{ weekTag:step.weekTag, title:step.title, objective:step.objective, items,
+        showRig:step.weekTag==='Week 1', showRecovery:step.id==='w5-2' || step.widget==='perfmap', showPerfmap:step.widget==='perfmap', showLayerMutes:step.showLayerMutes===true || step.widget==='perfmap' },
       layerMutes:this.buildLayerMutes(),
-      perfSections:step.widget==='perfmap' ? this.buildPerfSections() : [],
-      selectedSection:step.widget==='perfmap' ? this.PERF_SECTIONS[this.state.perfmapSel] : null,
+      perfSections, selectedSection:perfSections[this.state.perfmapSel] || perfSections[0] || null,
+      bpm:this.state.bpm, setBpm:e=>this.setState({ bpm:Number(e.target.value) }),
+      rigNote:this.state.rigNote, editRig:e=>this.setState({ rigNote:e.target.value.slice(0,240) }),
+      recoveryButton:timing ? 'Bass is back · stop timer' : 'Mute bass · start timer',
+      recoveryStatus:timing ? 'Timing your entry…' : !Number.isFinite(this.state.recoverySeconds) ?
+        'Time your first recovery.' : 'Last recovery · ' + this.state.recoverySeconds.toFixed(1) + ' s',
+      recoveryNote:this.state.recoveryNote, editRecovery:e=>this.setState({ recoveryNote:e.target.value.slice(0,240) }),
+      recoveryToggle:()=>this.toggleRecovery(),
+      revisitRecovery:()=>this.goToStep(this.STEPS.findIndex(s=>s.id==='w5-2')),
       perfmapKeydown:e=>this.onPerfmapKeydown(e),
       navGroups:this.buildNavGroups(), dialogOpen:this.state.dialogOpen,
       openDialog:()=>this.openCourseMap(), closeDialog:()=>this.closeCourseMap(), dialogKeydown:e=>this.onCourseMapKeydown(e), stopProp:e=>e.stopPropagation(),

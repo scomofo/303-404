@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for unpkg React/Babel is enforced in support.js cdnScriptFor(). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
+<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for local React and optional Babel is enforced in support.js cdnScriptFor(). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>MPK Mini MK4 Guide</title>
+<script src="./practice-activity.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -21,6 +22,11 @@
      dozen times; every value below still comes from the tokens. */
   .dc-kicker{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.55;}
   .dc-hint{font-size:12.5px;opacity:.72;margin:0;}
+  .seg-opt:has(input:focus-visible){outline:2px solid currentColor;outline-offset:-3px}
+  @media(max-width:400px){
+    .seg[aria-label="Swing"], .seg[aria-label="Pattern"], .seg[aria-label="Mode"]{display:grid;grid-template-columns:repeat(2,1fr)}
+    .seg .seg-opt{justify-content:center;min-height:36px;padding-inline:8px}
+  }
 </style>
 </helmet>
 <div style="min-height:100vh;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);display:flex;flex-direction:column;">
@@ -63,7 +69,7 @@
                   <li>Akai MPK Mini MK4 controller</li>
                   <li>USB-C cable (included)</li>
                   <li>Laptop or computer</li>
-                  <li>MPC Beats and the Studio Instrument Collection (both bundled free after registration) or a DAW you already use — Ableton Live, FL Studio, Logic</li>
+                  <li>Studio Instrument Collection for standalone practice and a DAW for recording. Try Ableton Live Lite 12 if included in your account, or your preferred DAW such as MPC Beats, Logic or FL Studio.</li>
                   <li>Headphones or speakers</li>
                   <li>Internet connection for registration, downloads and firmware</li>
                 </ul>
@@ -71,10 +77,12 @@
             </ul>
           </div>
           <div class="card" style="background:var(--color-accent-2-100);">
-            <div style="font-family:var(--font-heading);font-size:16px;">This is a production course, not a DJ course</div>
-            <p class="dc-hint" style="margin-top:6px;">The MK4 is a compact MIDI keyboard and pad controller for making music — beats, synth parts, DAW control — not a DJ controller. It also makes no sound on its own: it sends MIDI, and software makes the noise. So a real chunk of "learning the MK4" is learning MPC Beats or your DAW, and the weeks below are built that way.</p>
+            <div style="font-family:var(--font-heading);font-size:16px;">Where does the sound come from?</div>
+            <p class="dc-hint" style="margin-top:6px;">The MPK mini IV sends MIDI to software or an external instrument. Connect headphones to the device producing the audio.</p>
+            <p class="dc-hint"><a href="https://cdn.inmusicbrands.com/akai/mpk-mini-4/MPK%20mini%20IV%20-%20User%20Guide%20-%20v1.0.pdf" target="_blank" rel="noopener noreferrer">Akai MPK mini IV guide v1.0</a> · Controls pp. 6–9, modes pp. 11–16, mapping p. 20. <a href="https://support.akaipro.com/en/support/solutions/articles/69000872348-mpk-mini-iv-frequently-asked-questions" target="_blank" rel="noopener noreferrer">Check current software and ports</a>.</p>
+
           </div>
-          <p class="dc-hint">Every practice widget in this course is synthesized in the browser — drums, keys, chords, arpeggios and all — so you can rehearse the mechanics before your own software is set up. Nothing here sends real MIDI; it stands in for the hardware while you learn what each control does.</p>
+          <p class="dc-hint">Practice with synthesized sounds while you set up your software. These exercises run in your browser and do not send MIDI to hardware.</p>
           <button type="button" class="btn btn-primary" onclick="{{ goNext }}" style="align-self:flex-start;">Start Week 1 &rarr;</button>
         </div>
       </sc-if>
@@ -139,7 +147,8 @@
 
           <sc-if value="{{ currentStep.showLessons }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:10px;">
-              <div class="dc-kicker">Lessons worth watching, and when</div>
+              <div class="dc-kicker">Practice resources</div>
+              <a target="_blank" rel="noopener noreferrer" href="https://support.akaipro.com/en/support/solutions/articles/69000873737-mpk-mini-iv-ableton-live-setup-guide">Akai’s Ableton Live setup guide</a>
               <sc-for list="{{ lessons }}" as="l" hint-placeholder-count="4">
                 <div class="card">
                   <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;">
@@ -150,7 +159,7 @@
                   <p class="card-body" style="margin:0;">{{ l.covers }}</p>
                 </div>
               </sc-for>
-              <p class="dc-hint">Titles rather than links, so you can find the current upload rather than a dead URL &mdash; search each title on YouTube, or the article title on Akai Pro's support site.</p>
+              <p class="dc-hint">For videos, search the title on YouTube. Check the keyboard model before following a hardware demonstration.</p>
             </div>
           </sc-if>
 
@@ -166,7 +175,7 @@
                 <div style="font-family:var(--font-heading);font-size:16px;">{{ selectedPart.name }}</div>
                 <p style="margin:6px 0 0;font-size:13.5px;opacity:.85;">{{ selectedPart.blurb }}</p>
               </div>
-              <p class="dc-hint">Control names and panel positions shift a little between MPK Mini generations. Treat this as the vocabulary, and check the panel diagram in your own MK4 manual for anything that does not match.</p>
+              <p class="dc-hint">Use the MPK mini IV panel diagram on pp. 7–9 of the Akai guide to locate each control. The screen shows which preset is active.</p>
             </div>
           </sc-if>
 
@@ -198,7 +207,7 @@
             <div style="display:flex;flex-direction:column;gap:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div class="dc-kicker">{{ padBankName }}</div>
-                <div class="seg" role="radiogroup" aria-label="Pad bank">
+                <div class="seg" role="radiogroup" aria-label="Browser kit preset">
                   <sc-for list="{{ bankOptions }}" as="opt" hint-placeholder-count="4">
                     <label class="seg-opt">
                       <input type="radio" name="padBank" checked="{{ opt.checked }}" onchange="{{ opt.select }}" />
@@ -337,6 +346,7 @@
               </div>
               <div style="display:flex;flex-direction:column;gap:10px;">
                 <div class="dc-kicker">Progression &mdash; four bars, one chord each</div>
+                <div aria-live="polite">{{ progressionLabel }}</div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
                   <sc-for list="{{ progSlots }}" as="slot" hint-placeholder-count="4">
                     <div style="{{ slot.cardStyle }}">
@@ -394,7 +404,7 @@
               </div>
               <div style="font-size:12.5px;" aria-live="polite">{{ arpSequenceLabel }}</div>
               <div style="min-height:20px;font-size:12px;" aria-live="polite">{{ arpPlayheadLabel }}</div>
-              <p class="dc-hint">Freeze locks the note order that is running now, so changing the held chord leaves the shape alone. Mutate nudges one step of that order every time the pattern comes round &mdash; always to another note of the same chord, so it wanders without going wrong. Both are simplified stand-ins for the hardware's own arp; use them to learn what to listen for, then find the same controls on the unit.</p>
+              <p class="dc-hint">In this browser exercise, Freeze holds the order when you change chords. Mutate can swap steps or shift up or down an octave every eight steps. The hardware uses an upward octave jump and lets you play over a frozen arp.</p>
             </div>
           </sc-if>
 
@@ -420,7 +430,7 @@
                   </div>
                 </sc-for>
               </div>
-              <p class="dc-hint">Each knob sends a MIDI CC message and nothing else &mdash; what it changes is decided in your software. Which CC each knob sends is set in the MPK Mini IV preset editor and listed in the manual, so the reliable way to hook one up is MIDI Learn: right-click the plugin control, choose Learn, turn the knob.</p>
+              <p class="dc-hint">To edit CC assignments on the MK4, load a User preset with Shift + Plugin/DAW. Use Shift + Oct− for Program Edit and Shift + Oct+ to save to an unused user slot. DAW and Plugin presets are protected.</p>
             </div>
           </sc-if>
 
@@ -428,7 +438,7 @@
             <div style="display:flex;flex-direction:column;gap:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div class="dc-kicker">Arrangement &mdash; {{ songLengthLabel }}</div>
-                <button type="button" class="btn btn-primary" onclick="{{ songToggle }}" aria-pressed="{{ songPlaying }}" aria-label="Play arrangement">{{ songPlayLabel }}</button>
+                <button type="button" class="btn btn-primary" onclick="{{ songToggle }}" aria-pressed="{{ songPlaying }}" aria-label="{{ songPlayLabel }}">{{ songPlayLabel }}</button>
               </div>
               <div style="display:flex;border-radius:var(--radius-md);overflow:hidden;height:44px;">
                 <sc-for list="{{ songSections }}" as="sec" hint-placeholder-count="4">
@@ -446,24 +456,32 @@
               </div>
               <div style="font-size:12.5px;font-weight:700;min-height:20px;" aria-live="polite">{{ songPositionLabel }}</div>
               <div style="min-height:20px;font-size:12px;" aria-live="polite">{{ songPlayheadLabel }}</div>
-              <p class="dc-hint">The drums come from your Week 2 grid, the chords from your Week 3 progression, and the arp from your Week 4 settings &mdash; change any of them and this arrangement changes with it.</p>
+              <p class="dc-hint">This arrangement uses your Week 2 grid, Week 3 progression and Week 4 arp mode, rate, octaves and pattern. Freeze and Mutate apply only to the solo exercise.</p>
             </div>
           </sc-if>
 
           <sc-if value="{{ currentStep.showStyles }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:10px;">
-              <div class="dc-kicker">Style presets &mdash; load one, then play the arrangement again</div>
+              <div class="dc-kicker">Preview a style on a copy</div>
+              <p class="dc-hint">Preview changes the tempo, swing, kit, beat, key, progression and arp. Keep the new version or undo it to restore your previous arrangement. Your undo copy lasts until the next preview, even after reload when browser saving is available.</p>
+              <sc-if value="{{ canUndoStyle }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                  <span role="status">{{ styleStatus }}</span>
+                  <sc-if value="{{ previewingStyle }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-primary" onclick="{{ keepStyle }}">Keep this version</button></sc-if>
+                  <button type="button" class="btn btn-secondary" onclick="{{ undoStyle }}">Undo style and its edits</button>
+                </div>
+              </sc-if>
               <div style="display:flex;flex-wrap:wrap;gap:10px;">
                 <sc-for list="{{ styleCards }}" as="s" hint-placeholder-count="4">
                   <div class="card" style="{{ s.cardStyle }}">
                     <div class="card-title">{{ s.name }}</div>
                     <div class="card-meta">{{ s.meta }}</div>
                     <p class="card-body" style="margin:0;">{{ s.desc }}</p>
-                    <button type="button" class="btn btn-secondary" onclick="{{ s.load }}" style="align-self:flex-start;">{{ s.loadLabel }}</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ s.load }}" disabled="{{ s.locked }}" aria-label="{{ s.actionName }}" style="align-self:flex-start;">{{ s.loadLabel }}</button>
                   </div>
                 </sc-for>
               </div>
-              <p class="dc-hint">Loading a style rewrites tempo, swing, pad bank, drum grid, root, scale, progression and arp settings in one go &mdash; every one of them a control you set by hand earlier in the course.</p>
+
             </div>
           </sc-if>
 
@@ -472,17 +490,10 @@
 
       <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}">
         <div class="card elev-sm" style="padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-4);">
-          <h2 style="margin:0;">Two tracks down.</h2>
-          <p style="margin:0;opacity:.85;">You wired the MK4 up, learned the panel, programmed beats on the pads with real velocity, played in key with Scale and Chord Mode, put the arpeggiator and the knobs to work, mapped the controller to your DAW, and arranged two finished pieces in different styles. From here the controller is no longer the thing holding you back.</p>
-          <div>
-            <h4 style="margin:0 0 8px;">Where to go next</h4>
-            <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;">
-              <li>A deeper course in your DAW &mdash; Ableton, FL Studio, Logic or MPC Beats. The MK4 is solved; growth now comes from software and production skill.</li>
-              <li>Basic mixing: EQ, compression and level balance, to make finished tracks sound fuller.</li>
-              <li>Music theory basics, if you want to work past the guardrails Scale and Chord Mode give you.</li>
-              <li>Melodics &mdash; or padlab, your own pad trainer &mdash; for continued finger-drumming technique.</li>
-            </ul>
-          </div>
+          <h2 style="margin:0;">End of the MPK lessons</h2>
+          <p style="margin:0">Can you hear what changed between two arrangements? Record a short clip in your DAW, change the rhythm or chord order and record another. Save both and name one change you would keep.</p>
+          <button type="button" class="btn btn-secondary" onclick="{{ revisitStyle }}">Revisit your arrangement</button>
+
           <button type="button" class="btn btn-primary" onclick="{{ restart }}" style="align-self:flex-start;">Start Over</button>
         </div>
       </sc-if>
@@ -525,7 +536,7 @@ class Component extends DCCourseLogic {
   // subtractive synth voice shared by the keys, chords and arpeggiator.
 
   PAD_BANKS = [
-    { id:'A', name:'Bank A — Acoustic Kit', pads:[
+    { id:'A', name:'Kit A — Acoustic', pads:[
       { id:'a-kick',  label:'Kick',       voice:'kick',  opts:{ f0:150, f1:48, decay:0.17, gain:0.95 } },
       { id:'a-snare', label:'Snare',      voice:'snare', opts:{ tone:190, noiseFreq:1800, Q:1.2, decay:0.16, gain:0.5 } },
       { id:'a-hat',   label:'Closed Hat', voice:'noise', opts:{ filterType:'highpass', freq:8000, decay:0.045, gain:0.32 } },
@@ -535,7 +546,7 @@ class Component extends DCCourseLogic {
       { id:'a-tom',   label:'Low Tom',    voice:'tone',  opts:{ wave:'sine', freq:110, sweepTo:80, decay:0.3, gain:0.55 } },
       { id:'a-crash', label:'Crash',      voice:'noise', opts:{ filterType:'highpass', freq:5000, decay:1.1, gain:0.2 } },
     ] },
-    { id:'B', name:'Bank B — 808 Kit', pads:[
+    { id:'B', name:'Kit B — 808', pads:[
       { id:'b-kick',  label:'808 Kick',   voice:'kick',  opts:{ f0:110, f1:38, decay:0.55, gain:1 } },
       { id:'b-snare', label:'808 Snare',  voice:'snare', opts:{ tone:175, noiseFreq:1500, Q:1, decay:0.2, gain:0.45 } },
       { id:'b-hat',   label:'808 Hat',    voice:'noise', opts:{ filterType:'highpass', freq:9000, decay:0.03, gain:0.28 } },
@@ -545,7 +556,7 @@ class Component extends DCCourseLogic {
       { id:'b-tom',   label:'808 Tom',    voice:'tone',  opts:{ wave:'sine', freq:160, sweepTo:90, decay:0.35, gain:0.5 } },
       { id:'b-sub',   label:'Sub Drop',   voice:'tone',  opts:{ wave:'sine', freq:80, sweepTo:30, decay:0.7, gain:0.65 } },
     ] },
-    { id:'C', name:'Bank C — Percussion', pads:[
+    { id:'C', name:'Kit C — Percussion', pads:[
       { id:'c-conga-h', label:'Conga Hi', voice:'tone',  opts:{ wave:'sine', freq:400, sweepTo:360, decay:0.18, gain:0.45 } },
       { id:'c-conga-l', label:'Conga Lo', voice:'tone',  opts:{ wave:'sine', freq:240, sweepTo:210, decay:0.25, gain:0.5 } },
       { id:'c-shaker',  label:'Shaker',   voice:'noise', opts:{ filterType:'highpass', freq:6000, decay:0.07, gain:0.2 } },
@@ -555,7 +566,7 @@ class Component extends DCCourseLogic {
       { id:'c-click',   label:'Rim Click', voice:'noise', opts:{ filterType:'bandpass', freq:3000, Q:8, decay:0.035, gain:0.32 } },
       { id:'c-ride',    label:'Ride',     voice:'noise', opts:{ filterType:'highpass', freq:8500, decay:0.6, gain:0.15 } },
     ] },
-    { id:'D', name:'Bank D — Tuned Stabs', pads:[
+    { id:'D', name:'Kit D — Tuned Stabs', pads:[
       { id:'d-bass-c', label:'Bass C',   voice:'tone', opts:{ wave:'sawtooth', midi:36, decay:0.32, gain:0.45 } },
       { id:'d-bass-g', label:'Bass G',   voice:'tone', opts:{ wave:'sawtooth', midi:43, decay:0.32, gain:0.45 } },
       { id:'d-stab-c', label:'Stab C',   voice:'tone', opts:{ wave:'square', midi:60, decay:0.22, gain:0.25 } },
@@ -624,11 +635,13 @@ class Component extends DCCourseLogic {
     { id:'pads', name:'8 MPC pads',
       blurb:"Backlit, velocity-sensitive pads — the same pad feel Akai's MPC hardware is known for. Drums live here, but a pad can trigger any sound, or a clip in your DAW." },
     { id:'banks', name:'Pad banks',
-      blurb:"The 8 pads switch between banks, so a small grid reaches far more than 8 sounds — four banks is 32. Bank switching is how a full kit fits under two rows." },
+      blurb:"Press BANK A/B to toggle between two banks of eight pads. Use both for up to 16 note assignments. The four kits in this browser are separate practice presets." },
     { id:'knobs', name:'8 assignable knobs',
-      blurb:"Each knob sends a MIDI CC. What that CC does is decided by your software, which is why the same knob can be a filter in one plugin and a send level in another." },
+      blurb:"Eight endless knobs control software parameters. In a User preset you can edit the MIDI CC number and choose absolute or relative values. Hold ARP and turn a knob to change the marked arp setting." },
     { id:'wheels', name:'Pitch and modulation controls',
-      blurb:"Pitch bend and modulation, the two expressive controls every keyboard part eventually wants. On earlier MPK Minis these were a joystick; check which form your unit uses." },
+      blurb:"Two separate wheels. Bend pitch with the pitch wheel and release it to return to center. Try the modulation wheel on a sound mapped to vibrato." },
+    { id:'midi', name:'MIDI Out',
+      blurb:"A full-size 5-pin DIN output drives an external instrument. Set Globals → DINsrc to INT for the MK4 keys and pads, or USB to route MIDI from your computer. Listen at the instrument’s audio output." },
     { id:'screen', name:'Colour screen',
       blurb:"Shows the active preset, mode and parameter values, so setting scale, chord and arp options no longer means counting Shift presses in the manual." },
     { id:'shift', name:'Shift',
@@ -640,7 +653,7 @@ class Component extends DCCourseLogic {
     { id:'transport', name:'Transport buttons',
       blurb:"Play, stop and record, sent to your DAW so you can start and stop a take without reaching for the laptop." },
     { id:'usb', name:'USB-C port',
-      blurb:"Power, MIDI and the connection to your computer, all on one cable. If a cable charges a phone but the controller never appears, it is a charge-only cable with no data lines." },
+      blurb:"Use a USB data cable for power and MIDI. If the screen lights up but the device is missing, try a known data cable and another computer port, then check your MIDI settings." },
     { id:'sustain', name:'Sustain pedal input',
       blurb:"A jack for a standard sustain pedal. Optional, but it is what lets chords ring while both hands move on to something else." },
   ];
@@ -658,15 +671,9 @@ class Component extends DCCourseLogic {
     { id:'melodics', week:'Week 2', kind:'Practice app', source:'Melodics (third party)',
       title:'Melodics — interactive finger-drumming lessons',
       covers:"Gamified pad practice with real-time feedback on your timing. Not MK4-specific, but the controller plugs straight in and daily reps are exactly what pad technique needs." },
-    { id:'padlab', week:'Week 2', kind:'Practice app', source:'padlab (your own project)',
-      title:'padlab — a Melodics-style pad trainer',
-      covers:"The same drill-with-feedback idea as Melodics, in a project you control. Either one satisfies what Week 2 actually needs, which is short daily reps rather than a particular app." },
-    { id:'deep-dive', week:'Week 3', kind:'Video (MK2/MK3-era)', source:'Third-party channel',
-      title:'A deep dive to AKAI MPK MINI — tutorial guide',
-      covers:"Pads, arpeggiator, chord and scale mode and knob mapping, in more depth than any MK4-specific video yet. Some buttons and screens differ on the MK4; the workflow concepts transfer almost entirely." },
-    { id:'do-everything', week:'Week 3', kind:'Video (MK2/MK3-era)', source:'Third-party channel',
-      title:'Ultimate Akai MPK Mini DO EVERYTHING!!!',
-      covers:"A second pass over the same ground as the deep dive. Worth watching when one explanation of scale or chord mode has not clicked." },
+    { id:'modes', week:'Week 3', kind:'Manual', source:'Akai MPK mini IV User Guide, pp. 11–13',
+      title:'Keyboard modes', covers:'Set a key and scale, compare Trans with Igno and try the 1-3-5 chord setting.' },
+
     { id:'ableton-setup', week:'Week 4', kind:'Official article', source:"Akai Pro's support site",
       title:'MPK mini IV | Ableton Live Setup Guide',
       covers:"Text, not video, and the most thorough MK4-specific document there is: firmware update, DAW control script, MIDI port settings, pad clip-launching and transport mapping." },
@@ -679,7 +686,7 @@ class Component extends DCCourseLogic {
     { id:'lofi', name:'Lo-Fi Hip Hop', tempo:84, swing:0.3, bank:0, root:9, scale:'dorian',
       progression:[0,3,5,4], arpMode:'up', arpRate:4, arpOctaves:1, arpPattern:'sparse',
       desc:"Slow, heavily swung, and sparse. The space between hits is the genre.",
-      beat:{ 'a-kick':[[0,120],[10,96]], 'a-snare':[[4,110],[12,110]], 'a-hat':[[2,64],[6,48],[10,64],[14,48]] } },
+      beat:{ 'a-kick':[[0,120],[10,96]], 'a-snare':[[4,110],[12,110]], 'a-hat':[[2,64],[6,48],[7,36],[10,64],[14,48],[15,36]] } },
     { id:'house', name:'House', tempo:124, swing:0, bank:1, root:0, scale:'minor',
       progression:[0,5,3,4], arpMode:'updown', arpRate:2, arpOctaves:2, arpPattern:'straight',
       desc:"Four-on-the-floor, straight 16ths, offbeat open hat. Relentless on purpose.",
@@ -743,7 +750,7 @@ class Component extends DCCourseLogic {
       knobMoved: this.KNOB_TARGETS.map(() => 0),
       songPlaying: false, songBar: -1, songCol: -1,
       perfSel: 0,
-      styleId: null,
+      styleId: null, styleBackup: null, stylePending: false,
     };
   }
 
@@ -790,8 +797,8 @@ class Component extends DCCourseLogic {
       { id:'resources', kind:'content', weekTag:'Overview', title:'Lessons & Resources', navLabel:'Lessons & Resources',
         widgets:['lessons'], note:'Read this once, then come back per week',
         items:[
-          { text:"There is no single beginner-to-pro course built around this exact unit, the way there is for some DJ controllers. Most in-depth video is Akai's own short official clips or general reviews rather than structured lessons." },
-          { text:"That is less of a problem than it sounds: the skills are shared across the whole MPK Mini line, so MK3-era tutorials still teach the right workflow — a few buttons and screens differ, the concepts do not." },
+          { text:"Use the Akai MPK mini IV manual linked on the overview for exact controls. The resource names below are suggestions to search for." },
+          { text:"Older tutorials can help with arranging and finger drumming. Use the IV guide for scales, chords, wheels and DAW control." },
           { text:"Watch each lesson in the week it is listed for rather than all at once. Watching ahead mostly produces the feeling of having learned something." },
         ],
       },
@@ -803,11 +810,11 @@ class Component extends DCCourseLogic {
       { id:'w1-1', kind:'content', weekTag:W(1), title:'1. Connect & Register', widgets:['cables'],
         cables:[ { from:'MPK Mini MK4 USB-C', to:'Computer USB port' }, { from:'Computer audio out', to:'Headphones / speakers' } ],
         items:[
-          { text:"Power: the MK4 is bus-powered over USB-C — there is no separate adapter. Plugging the cable in powers it on. If nothing lights up, suspect the cable before the controller: charge-only USB-C cables carry no data." },
+          { text:"Connect the MK4 to a computer with its USB data cable. USB supplies power. If the screen lights up but MIDI does not arrive, try a known data cable and check the selected MIDI input." },
           { text:"Register the unit on Akai Pro's site with its serial number. Registration is what unlocks the bundled software, so do it before you go looking for downloads." },
-          { text:"Download and install the bundle: MPC Beats (a free DAW) and the Studio Instrument Collection (the sounds). The controller sends MIDI and nothing else — without software there is nothing to hear." },
+          { text:"Check your inMusic account for Studio Instrument Collection and Ableton Live Lite 12. Install the standalone instrument first. MPC Beats is another DAW option." },
           { text:"Watch: MPK Academy — Getting Started with MPK Mini IV, and follow it with your own unit connected." },
-          { text:"Start with the Studio Instrument Collection as a standalone app rather than inside a DAW. One window, one preset, one thing that can go wrong." },
+          { text:"Open Studio Instrument Collection standalone, select the MPK mini IV and press PLUGIN/DAW until the screen shows the Plugin preset." },
         ],
       },
       { id:'w1-2', kind:'content', weekTag:W(1), title:'2. Know the Panel', widgets:['layout'],
@@ -818,7 +825,7 @@ class Component extends DCCourseLogic {
       },
       { id:'w1-3', kind:'content', weekTag:W(1), title:'3. First Sound', widgets:['keys'],
         items:[
-          { text:"Load any preset in the Studio Instrument Collection and play a few keys. If you see MIDI activity in the software but hear nothing, the problem is the audio output, not the controller." },
+          { text:"Load a preset in Studio Instrument Collection. If the MIDI indicator responds but the sound is missing, check the instrument, MIDI channel, volume and selected audio output." },
           { text:"Press Octave − and Octave + and play again. Two octaves of keys reach a lot further than they look once you can move them." },
           { text:"Play the practice keyboard below to hear the same idea in the browser. It is a stand-in — your MK4 will sound like whatever plugin you loaded, not like this." },
         ],
@@ -831,21 +838,21 @@ class Component extends DCCourseLogic {
       { id:'w2-1', kind:'content', weekTag:W(2), title:'1. Pads, Banks & Velocity', widgets:['pads'],
         items:[
           { text:"Load a drum kit in MPC Beats or the Studio Instrument Collection, then play the pads. Each pad triggers one sound." },
-          { text:"Pad banks: the 8 pads switch between banks, so four banks put 32 sounds under your fingers. Switch banks below and hear each kit change." },
+          { text:"Press BANK A/B for two banks of eight physical pads. Here, choose a browser kit preset and tap a pad. Switching kits reveals a different grid while your existing rows still play." },
           { text:"Velocity is how hard you hit. Play the same pad Soft, then Full, and listen — this is the difference between a drum machine and a drummer." },
           { text:"Note Repeat: arm it, hold a pad, and the sound retriggers at the chosen rate instead of once. It is how hi-hat rolls and trap hats get played rather than drawn in." },
           { text:"Practice daily rather than weekly. Pad coordination is physical technique; it responds to reps, not to study.", subitems:[
             "20-30 minutes is plenty for one session.",
             "Kick and snare first, hats after — hands before ornamentation.",
-            "If you want structured drills with feedback, Melodics plugs straight into the MK4 — as does padlab, if you would rather drill in your own trainer.",
+            "For feedback, record four bars in your DAW and check which hits arrive early or late before you quantize.",
           ] },
         ],
       },
       { id:'w2-2', kind:'content', weekTag:W(2), title:'2. Program a One-Bar Beat', widgets:['pads','beat','tempo'],
         items:[
-          { text:"Build the classic starting point: kick on step 1, snare on steps 5 and 13, hats on the off-beats. The grid below starts there — press Play and listen before you change anything." },
-          { text:"Now vary the velocities. Pick Soft above and write a couple of quiet hat hits between the loud ones. A hat line where every hit is identical is the most common tell in a beginner's beat." },
-          { text:"Add swing. Straight 16ths are correct and lifeless; a Light or Medium swing delays every off-beat 16th and is most of what makes a groove feel human." },
+          { text:"The starter grid has kick on 1, 9 and 11, snare on 5 and 13 and closed hats on every eighth note. Play it before editing. Earlier changes stay in your grid." },
+          { text:"Select Soft. Add closed hats on steps 4 and 12 between the existing hits. Compare the accents." },
+          { text:"Switch from Straight to Medium swing. Listen for those new hats landing later. A grid with only eighth notes will sound unchanged because swing here delays alternate sixteenths." },
           { text:"Watch: Akai MPK Mini MK4 — Making a Beat in Ableton, for the same job done end to end in a real DAW." },
         ],
       },
@@ -856,18 +863,18 @@ class Component extends DCCourseLogic {
         milestone:"A four-to-eight bar chord progression or melody you built using Scale and Chord Mode." },
       { id:'w3-1', kind:'content', weekTag:W(3), title:'1. Scale Mode', widgets:['scale','keys'],
         items:[
-          { text:"Scale Mode constrains the keyboard to one scale, so the notes that would sound wrong are simply not available. It is the fastest way to sound in key on day one." },
-          { text:"Pick a root and a scale below, then play. In-scale keys are tinted; anything else snaps to its nearest scale tone, so no key can produce a wrong note. Check your manual for exactly how your MK4 maps out-of-scale keys." },
+          { text:"On the MK4, use Shift + pad 7 to toggle Scales and Shift + pad 8 to configure the root, scale and treatment of outside notes." },
+          { text:"Try Trans to move an outside note to the closest scale tone, then Igno to skip it. The keyboard below models Trans. Tinted keys are already in the scale." },
           { text:"Turn Scale Mode off and play the same keys. Hearing what it was protecting you from is the point of the exercise." },
           { text:"Minor Pentatonic is the friendliest starting scale — five notes, no leading tone, and almost any order of them sounds intentional." },
-          { text:"Watch: A deep dive to AKAI MPK MINI, or Ultimate Akai MPK Mini DO EVERYTHING, for both modes walked through on the hardware." },
+          { text:"Use the MPK mini IV guide, pp. 11–13. Compare both modes with the same five keys and describe which ones changed." },
         ],
       },
       { id:'w3-2', kind:'content', weekTag:W(3), title:'2. Chord Mode & Your First Progression', widgets:['scale','chord','keys','tempo'],
         items:[
-          { text:"Chord Mode turns one key press into a full chord, so a progression is four presses rather than twelve. Turn it on and play the keyboard again." },
+          { text:"On the MK4, Shift + pad 5 toggles Chords and Shift + pad 6 opens its settings. Choose 1-3-5 to match the browser triads. Turn Chord Mode on here and play one key." },
           { text:"Build a four-bar progression below. Each slot is a degree of the current scale, written in Roman numerals — capitals are major chords, lower case minor, and a small circle marks a diminished chord." },
-          { text:"i - VI - IV - V, the default, is a minor progression you have heard several hundred times. Change one slot at a time and listen to what each swap does." },
+          { text:"The starter in C natural minor plays Cm, A♭, Fm and Gm. Read the current numerals below, change one slot and describe how the ending shifts." },
           { text:"Then play the same progression by hand with Chord Mode off and Scale Mode on. Slower, and the single best exercise in this week — it is how the shapes stop being abstract." },
         ],
       },
@@ -880,15 +887,15 @@ class Component extends DCCourseLogic {
         items:[
           { text:"An arpeggiator takes a held chord and plays its notes one at a time, in time. Hold a chord, get a moving line — no keyboard technique required." },
           { text:"Work through the controls in order: Mode changes the direction, Rate the speed, Octaves the range. Change one at a time with it running." },
-          { text:"Pattern adds rests to the arp's rhythm, so it stops sounding like an exercise. Freeze locks the note order that is currently running, and Mutate keeps nudging one step of it to another note of the same chord." },
-          { text:"The arp is a texture, not a part. It works best under something else — which is exactly what Week 5 does with it." },
+          { text:"On the MK4, Mutate can raise an arp step by one octave. Freeze enables Latch so you can play other notes while the arp continues. Try each separately and compare the browser exercise." },
+          { text:"If the arp or Note Repeat is silent, check Clock. Choose Int for independent playing. With Ext, start your DAW and enable outgoing clock." },
         ],
       },
       { id:'w4-2', kind:'content', weekTag:W(4), title:'2. The 8 Knobs', widgets:['knobs'],
         items:[
           { text:"Start the loop and turn Filter Cutoff. That is the whole idea: a knob moves a parameter in software, in real time, while the music plays." },
-          { text:"Each knob sends a MIDI CC number and nothing more. The software decides what that CC controls, which is why the same knob can be a filter in one plugin and a reverb send in another." },
-          { text:"The reliable way to map one is MIDI Learn: right-click the plugin control, choose Learn (or MIDI Learn), turn the knob. Your unit's CC assignments live in the MPK Mini IV preset editor and its manual." },
+          { text:"In a User preset a knob can send a MIDI CC number and value. In a DAW preset check the control script first." },
+          { text:"In software that supports MIDI Learn, enable learning for a parameter and turn the assigned knob. For custom assignments, use Program Edit on the MK4." },
           { text:"Reassign a couple of knobs below and hear what changes. Filter Cutoff and Amp Decay are the two worth muscle memory — they shape more of a sound's character than anything else on the list." },
         ],
       },
@@ -901,7 +908,7 @@ class Component extends DCCourseLogic {
             "Confirm the pads launch clips and the transport buttons drive Live's transport.",
           ] },
           { text:"FL Studio, Logic or another DAW: Akai ship mappings for the major DAWs — search that DAW's own MPK Mini MK4 setup guide rather than adapting the Ableton steps." },
-          { text:"Whatever the DAW, MIDI Learn is the universal fallback when a specific control does not map itself." },
+          { text:"If mapping fails, check the DAW preset and input/output ports before trying MIDI Learn in software that supports it." },
           { text:"Test the milestone properly: press record on the controller, play four bars, press stop, and check that a clip exists. Transport that only half works will annoy you every session from here on." },
         ],
       },
@@ -927,7 +934,7 @@ class Component extends DCCourseLogic {
       { id:'w6-1', kind:'content', weekTag:W(6), title:'1. Revisit, Then Change Style', widgets:['styles','song'],
         items:[
           { text:"Go back to your Week 2 beat first. Most people's rhythm programming improves sharply once they have spent time on melody, arps and knob mapping — the same grid usually reveals two or three lazy choices." },
-          { text:"Then build a second track in a different style. Load a preset below and play the arrangement again: same skills, different tempo, swing, kit, scale and arp settings." },
+          { text:"Preview a style below and play the arrangement again. Keep your new version or undo the preview before comparing a different style." },
           { text:"Notice what each style actually changes. Lo-fi is slow and heavily swung; house is straight and relentless; trap is half-time with rolling hats; ambient barely has drums at all." },
           { text:"Building the second track in a genre you did not choose first is the real test of whether the skills transferred, or whether you learned one song." },
         ],
@@ -941,7 +948,7 @@ class Component extends DCCourseLogic {
         ],
       },
 
-      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'Two tracks down.' },
+      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'End of the MPK lessons' },
     ];
   }
 
@@ -1492,11 +1499,32 @@ class Component extends DCCourseLogic {
       return { progression: prog };
     });
   }
+  // Only musical fields belong to a style undo. Course navigation and checks
+  // made while trying a style must survive restoring the original.
+  styleFields = ['styleId','tempo','swing','padBank','beat','scaleRoot','scaleId',
+    'progression','arpMode','arpRate','arpOctaves','arpPatternId','arpDegree'];
+  styleSnapshot(source) {
+    return Object.fromEntries(this.styleFields.map(key => [key, source[key]]));
+  }
+  undoStyle() {
+    if (!this.state.styleBackup) return;
+    this.stopAll();
+    this.arpSeqRef = null;
+    this.setState({ ...this.styleSnapshot(this.state.styleBackup), styleBackup:null, stylePending:false, padSel:null },
+      () => this.applyKnobs());
+  }
   loadStyle(style) {
+    if (style.id === this.state.styleId) {
+      if (this.state.songPlaying) this.stopAll();
+      else this.playSong();
+      return;
+    }
+    if (this.state.stylePending) return;
     this.stopAll();
     this.arpSeqRef = null;
     const degrees = (this.SCALES.find(s => s.id === style.scale) || this.SCALES[0]).steps.length;
     this.setState({
+      styleBackup: this.styleSnapshot(this.state), stylePending: true,
       styleId: style.id, tempo: style.tempo, swing: style.swing, padBank: style.bank,
       beat: this.mkBeat(style.beat), scaleRoot: style.root, scaleId: style.scale,
       progression: style.progression.slice(), arpMode: style.arpMode, arpRate: style.arpRate,
@@ -1543,7 +1571,7 @@ class Component extends DCCourseLogic {
       return {
         number: idx + 1, label: pad.label, hit: () => this.hitPad(pad),
         pressed: selected ? 'true' : 'false',
-        style: `flex:1;min-width:76px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;` +
+        style: `flex:1;min-width:0;overflow-wrap:anywhere;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;` +
           `border-radius:var(--radius-md);cursor:pointer;font:inherit;color:var(--color-text);` +
           `border:2px solid ${selected ? 'var(--color-accent-700)' : 'transparent'};` +
           `background:${selected ? 'var(--color-accent-200)' : 'var(--color-neutral-300)'};`,
@@ -1682,14 +1710,15 @@ class Component extends DCCourseLogic {
   buildStyleCards() {
     return this.STYLES.map(s => {
       const loaded = this.state.styleId === s.id;
+      const loadLabel = loaded ? (this.state.songPlaying ? 'Stop arrangement' : 'Play this version') : 'Preview ' + s.name;
       const scale = this.SCALES.find(x => x.id === s.scale);
       return {
         name: s.name, desc: s.desc,
         meta: `${s.tempo} BPM · ${this.NOTE_NAMES[s.root]} ${scale ? scale.name : s.scale} · ${this.PAD_BANKS[s.bank].name}`,
         load: () => this.loadStyle(s),
-        loadLabel: loaded ? 'Loaded — play it' : 'Load style',
-        // Capped at half the row so the last card never stretches across a line of its own.
-        cardStyle: `flex:1 1 228px;max-width:calc(50% - 5px);${loaded ? 'outline:2px solid var(--color-accent);' : ''}`,
+        locked: !loaded && this.state.stylePending,
+        loadLabel, actionName: loaded ? loadLabel + ' · ' + s.name : loadLabel,
+        cardStyle: `flex:1 1 228px;min-width:0;max-width:100%;overflow-wrap:anywhere;${loaded ? 'outline:2px solid var(--color-accent);' : ''}`,
       };
     });
   }
@@ -1777,6 +1806,7 @@ class Component extends DCCourseLogic {
 
       chordToggleLabel: this.state.chordOn ? 'Chord Mode ON' : 'Chord Mode OFF',
       chordToggle: () => this.setState(s => ({ chordOn: !s.chordOn })),
+      progressionLabel: this.state.progression.map(d => this.degreeLabel(d)).join('–'),
       progSlots: has('chord') ? this.buildProgSlots() : [],
       progLabel: this.state.progPlaying ? 'Stop' : 'Play Progression',
       progToggle,
@@ -1810,6 +1840,12 @@ class Component extends DCCourseLogic {
       songPositionLabel: this.state.songPlaying
         ? `Bar ${this.state.songBar + 1} of ${totalBars} · ${this.sectionForBar(this.state.songBar).title}`
         : 'Stopped.',
+      canUndoStyle: !!this.state.styleBackup,
+      previewingStyle: this.state.stylePending,
+      styleStatus: this.state.stylePending ? 'Preview active. Keep or undo before trying another.' : 'Version kept.',
+      keepStyle: () => this.setState({ stylePending:false }),
+      undoStyle: () => this.undoStyle(),
+      revisitStyle: () => this.goToStep(this.STEPS.findIndex(s => s.id === 'w6-1')),
       styleCards: has('styles') ? this.buildStyleCards() : [],
 
       navGroups: this.buildNavGroups(),

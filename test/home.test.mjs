@@ -209,3 +209,52 @@ test('dismissing the restored-session notice preserves the saved work', t => {
     }
   } finally { inst.disablePersistence(); dispose(); }
 });
+
+test('a clean tab cannot overwrite another tab on exit, and conflicting edits fail visibly', t => {
+  const storage = storageForTest(t);
+  const old = loadComponent(course.file), current = loadComponent(course.file);
+  t.after(() => { for (const app of [old, current]) { app.inst.disablePersistence(); app.dispose(); } });
+  current.inst.toggleCheck('w1-1', 0);
+  current.inst.saveProgress();
+  const newer = storage.get(course.storageKey);
+  old.inst.disablePersistence();
+  assert.equal(storage.get(course.storageKey), newer);
+  let warning;
+  old.inst.progressWarning = text => { warning = text; };
+  old.inst.goToStep(4);
+  assert.equal(old.inst.saveProgress(), false);
+  assert.match(warning, /Another tab/);
+  assert.equal(storage.get(course.storageKey), newer);
+});
+
+test('only real watch and milestone keys survive course reload and another save', t => {
+  const storage = storageForTest(t);
+  for (const guide of courses.filter(c => ['tr06', 'ddj-flx4'].includes(c.id))) {
+    const first = loadComponent(guide.file);
+    const watch = first.inst.STEPS.find(s => s.watch?.length);
+    const milestone = first.inst.STEPS.find(s => s.milestone);
+    const key = watch.id + ':watch', goal = milestone.id + ':milestone';
+    first.inst.toggleCheck(key, 0);
+    first.inst.toggleCheck(key, watch.watch.length);
+    first.inst.toggleCheck(goal, 0);
+    first.inst.toggleCheck('bogus:milestone', 0);
+    first.inst.disablePersistence(); first.dispose();
+    const second = loadComponent(guide.file);
+    second.inst.goNext(); second.inst.disablePersistence(); second.dispose();
+    const saved = JSON.parse(storage.get(guide.storageKey)).state.checks;
+    assert.equal(saved[key][0], true);
+    assert.equal(saved[key].length, watch.watch.length);
+    assert.deepEqual(saved[goal], [true]);
+    assert.equal(saved['bogus:milestone'], undefined);
+  }
+});
+
+test('core DJ progress reaches 100% independently of optional scratch drills', () => {
+  const dj = courses.find(c => c.id === 'ddj-flx4');
+  const checks = Object.fromEntries(dj.steps.filter(s => !s.optional).map(s => [s.id, Array(s.items).fill(true)]));
+  const result = summarizeProgress(dj, save({ checks }));
+  assert.equal(result.checked, 120);
+  assert.equal(result.percent, 100);
+  assert.equal(result.optionalTotal, 18);
+  assert.equal(result.optionalChecked, 0);
+});

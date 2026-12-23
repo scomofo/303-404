@@ -116,7 +116,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w5-2",
-        "title": "2. Chain (Song) Mode",
+        "title": "2. Chain two patterns",
         "week": "Week 5",
         "items": 4
       },
@@ -236,7 +236,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "complete",
-        "title": "You're ready to play.",
+        "title": "End of the TD-3-MO and RD-6 guide",
         "week": "Complete",
         "items": 0
       }
@@ -546,37 +546,43 @@ globalThis.DCCourseCatalog = [
         "id": "w9-intro",
         "title": "Week 9 (Optional): Scratch Technique",
         "week": "Week 9",
-        "items": 0
+        "items": 0,
+        "optional": true
       },
       {
         "id": "w9-d1",
         "title": "Day 1: Vinyl mode & hand position",
         "week": "Week 9",
-        "items": 3
+        "items": 3,
+        "optional": true
       },
       {
         "id": "w9-d2",
         "title": "Day 2: Baby scratch & forward stab",
         "week": "Week 9",
-        "items": 4
+        "items": 4,
+        "optional": true
       },
       {
         "id": "w9-d3",
         "title": "Day 3: Chirp, tear & transform",
         "week": "Week 9",
-        "items": 4
+        "items": 4,
+        "optional": true
       },
       {
         "id": "w9-d4",
         "title": "Day 4: Timing drills",
         "week": "Week 9",
-        "items": 4
+        "items": 4,
+        "optional": true
       },
       {
         "id": "w9-d5",
         "title": "Day 5: Milestone: recorded scratch drill",
         "week": "Week 9",
-        "items": 3
+        "items": 3,
+        "optional": true
       },
       {
         "id": "complete",
@@ -708,7 +714,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "complete",
-        "title": "You're ready for a hybrid set.",
+        "title": "End of the hybrid lessons",
         "week": "Complete",
         "items": 0
       }
@@ -848,7 +854,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "complete",
-        "title": "Two tracks down.",
+        "title": "End of the MPK lessons",
         "week": "Complete",
         "items": 0
       }
@@ -868,7 +874,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w1-intro",
-        "title": "Week 1: Power, Routing & the Empty Canvas",
+        "title": "Week 1: From a pad to a beat",
         "week": "Week 1",
         "items": 0
       },
@@ -880,7 +886,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w1-d2",
-        "title": "Day 2: Reset, firmware and track types",
+        "title": "Day 2: Find your signal path",
         "week": "Week 1",
         "items": 3
       },
@@ -904,7 +910,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w2-intro",
-        "title": "Week 2: Step Sequencing vs. Real-Time Recording",
+        "title": "Week 2: Playing versus programming",
         "week": "Week 2",
         "items": 0
       },
@@ -916,31 +922,31 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w2-d2",
-        "title": "Day 2: Real-time recording",
+        "title": "Day 2: Real-time playing",
         "week": "Week 2",
         "items": 3
       },
       {
         "id": "w2-d3",
-        "title": "Day 3: Erase and undo",
+        "title": "Day 3: Erase and restore a hit",
         "week": "Week 2",
         "items": 3
       },
       {
         "id": "w2-d4",
-        "title": "Day 4: Shuffle and swing",
+        "title": "Day 4: Timing and swing",
         "week": "Week 2",
         "items": 3
       },
       {
         "id": "w2-d5",
-        "title": "Day 5: Milestone: human funk beat",
+        "title": "Day 5: Milestone: ghost snare",
         "week": "Week 2",
         "items": 3
       },
       {
         "id": "w3-intro",
-        "title": "Week 3: Chopping & Slicing Breaks",
+        "title": "Week 3: Chopping and slicing breaks",
         "week": "Week 3",
         "items": 0
       },
@@ -964,7 +970,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w3-d4",
-        "title": "Day 4: Re-pitching",
+        "title": "Day 4: Find a bass sound",
         "week": "Week 3",
         "items": 3
       },
@@ -976,31 +982,31 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w4-intro",
-        "title": "Week 4: Motion Recording & Parameter Locks",
+        "title": "Week 4: Creating movement",
         "week": "Week 4",
         "items": 0
       },
       {
         "id": "w4-d1",
-        "title": "Day 1: Filter sweeps",
+        "title": "Day 1: A change of colour",
         "week": "Week 4",
         "items": 3
       },
       {
         "id": "w4-d2",
-        "title": "Day 2: Pitch envelopes",
+        "title": "Day 2: Accents by substitution",
         "week": "Week 4",
         "items": 3
       },
       {
         "id": "w4-d3",
-        "title": "Day 3: Send effects",
+        "title": "Day 3: An echo by hand",
         "week": "Week 4",
         "items": 3
       },
       {
         "id": "w4-d4",
-        "title": "Day 4: LFO movement",
+        "title": "Day 4: Pulse and space",
         "week": "Week 4",
         "items": 3
       },
@@ -1012,43 +1018,43 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w5-intro",
-        "title": "Week 5: Pattern Chaining & Song Mode",
+        "title": "Week 5: Four sections",
         "week": "Week 5",
         "items": 0
       },
       {
         "id": "w5-d1",
-        "title": "Day 1: Pattern duplication",
+        "title": "Day 1: Pattern variations",
         "week": "Week 5",
         "items": 3
       },
       {
         "id": "w5-d2",
-        "title": "Day 2: Manual chaining",
+        "title": "Day 2: Manual transitions",
         "week": "Week 5",
         "items": 3
       },
       {
         "id": "w5-d3",
-        "title": "Day 3: Song or chain mode",
+        "title": "Day 3: Write the order",
         "week": "Week 5",
         "items": 3
       },
       {
         "id": "w5-d4",
-        "title": "Day 4: Mute states",
+        "title": "Day 4: Remove and restore",
         "week": "Week 5",
         "items": 3
       },
       {
         "id": "w5-d5",
-        "title": "Day 5: Milestone: 16-bar song",
+        "title": "Day 5: Milestone: 16-bar form",
         "week": "Week 5",
         "items": 3
       },
       {
         "id": "w6-intro",
-        "title": "Week 6: Resampling Internally",
+        "title": "Week 6: Resampling",
         "week": "Week 6",
         "items": 0
       },
@@ -1060,13 +1066,13 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w6-d2",
-        "title": "Day 2: Reverse transition",
+        "title": "Day 2: Reuse a bounce",
         "week": "Week 6",
         "items": 3
       },
       {
         "id": "w6-d3",
-        "title": "Day 3: Layered resamples",
+        "title": "Day 3: Compare resamples",
         "week": "Week 6",
         "items": 3
       },
@@ -1078,31 +1084,31 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w6-d5",
-        "title": "Day 5: Milestone: ambient resample",
+        "title": "Day 5: Milestone: second generation",
         "week": "Week 6",
         "items": 3
       },
       {
         "id": "w7-intro",
-        "title": "Week 7: Master FX & Performance Muting",
+        "title": "Week 7: Performance and balance",
         "week": "Week 7",
         "items": 0
       },
       {
         "id": "w7-d1",
-        "title": "Day 1: Compression and limiting",
+        "title": "Day 1: Control peaks",
         "week": "Week 7",
         "items": 3
       },
       {
         "id": "w7-d2",
-        "title": "Day 2: Isolator EQ",
+        "title": "Day 2: Leave room for bass",
         "week": "Week 7",
         "items": 3
       },
       {
         "id": "w7-d3",
-        "title": "Day 3: Sidechain motion",
+        "title": "Day 3: Make room for the kick",
         "week": "Week 7",
         "items": 3
       },
@@ -1114,13 +1120,13 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w7-d5",
-        "title": "Day 5: Milestone: live arrangement",
+        "title": "Day 5: Milestone: live return",
         "week": "Week 7",
         "items": 3
       },
       {
         "id": "w8-intro",
-        "title": "Week 8: Capstone — Export & Reflect",
+        "title": "Week 8: Export and reflect",
         "week": "Week 8",
         "items": 0
       },
@@ -1132,7 +1138,7 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w8-d2",
-        "title": "Day 2: Hardware export",
+        "title": "Day 2: Choose the recording path",
         "week": "Week 8",
         "items": 3
       },
@@ -1150,13 +1156,13 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w8-d5",
-        "title": "Day 5: Milestone: final track",
+        "title": "Day 5: Milestone: keep your groove",
         "week": "Week 8",
         "items": 3
       },
       {
         "id": "complete",
-        "title": "Course complete",
+        "title": "Review your work",
         "week": "Complete",
         "items": 0
       }
@@ -1290,13 +1296,13 @@ globalThis.DCCourseCatalog = [
       },
       {
         "id": "w5-3",
-        "title": "3. Why this path, not the analog clone",
+        "title": "3. Record a four-bar take",
         "week": "Week 5",
         "items": 3
       },
       {
         "id": "complete",
-        "title": "The 606 is back in the 303’s room.",
+        "title": "End of the TR-06 guide",
         "week": "Complete",
         "items": 0
       }

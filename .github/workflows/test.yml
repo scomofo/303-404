@@ -20,3 +20,14 @@ jobs:
       # No install step: the suite uses only node:test and node:assert, matching the
       # guides themselves, which have no build step and no dependencies.
       - run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node --test test/boot.test.mjs

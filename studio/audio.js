@@ -148,8 +148,8 @@
   }
 
   class Transport {
-    constructor(ctx, getProject, { onVisual = () => {}, onStop = () => {}, onError = () => {}, timer = (fn, delay) => globalThis.setTimeout(fn, delay), cancel = handle => globalThis.clearTimeout(handle) } = {}) {
-      this.ctx = ctx; this.getProject = getProject; this.onVisual = onVisual; this.onStop = onStop; this.onError = onError;
+    constructor(ctx, getProject, { sceneForStep = null, onVisual = () => {}, onStop = () => {}, onError = () => {}, timer = (fn, delay) => globalThis.setTimeout(fn, delay), cancel = handle => globalThis.clearTimeout(handle) } = {}) {
+      this.ctx = ctx; this.getProject = getProject; this.sceneForStep = sceneForStep; this.onVisual = onVisual; this.onStop = onStop; this.onError = onError;
       this.timer = timer; this.cancel = cancel; this.running = false; this.handle = null; this.pending = null;
     }
     start(mode = 'scene', sceneId = 'B') {
@@ -177,7 +177,8 @@
           let first = this.step === 0;
           if (!this.events && this.pending && this.tick % 16 === 0) { this.sceneId = this.pending; this.pending = null; this.tick = 0; first = true; }
           const event = this.events?.[this.step] || { sceneId: this.sceneId, tick: this.tick, step: this.step, bar: Math.floor(this.step / 16), first };
-          const scene = project.scenes.find(scene => scene.id === event.sceneId);
+          const edited = project.scenes.find(scene => scene.id === event.sceneId);
+          const scene = !this.events && this.sceneForStep ? this.sceneForStep(edited, event) : edited;
           this.engine.scheduleStep(scene, event, this.nextTime, project.bpm);
           this.queue.push({ ...event, at: this.nextTime });
           this.step++; this.tick++; this.nextTime = this.startTime + this.step * 15 / project.bpm;
@@ -289,5 +290,50 @@
     if (ctx.state !== 'running') throw new Error(pausedMessage || 'Audio could not start.');
     return ctx;
   }
-  globalThis.DCStudioAudio = { TAIL, Engine, Transport, encodeWav, renderArrangement, TakeRecorder, ensureAudioContext };
+  // Only rotate on a successful recording. Both players own their Blob URL
+  // until it ages out or the page unloads.
+  class TakeHistory {
+    constructor(onPreview) {
+      this.takes = [];
+      this.count = 0;
+      this.slots = ['', '-previous'].map((suffix, index) => {
+        const el = id => document.getElementById(id + suffix);
+        const audio = el('take-preview'), link = el('download-take');
+        audio.addEventListener('play', () => {
+          this.slots[1 - index].audio.pause();
+          onPreview();
+        });
+        link.addEventListener('click', () => { if (this.takes[index]) this.takes[index].downloaded = true; });
+        return { audio, link, label: el('take-label'), row: el('take-result') };
+      });
+    }
+    get unsaved() { return this.takes.some(take => !take.downloaded); }
+    allowRecording() {
+      const older = this.takes[1];
+      return !older || older.downloaded ||
+        window.confirm(`A successful recording will replace take ${older.number}. Cancel to download it first. Continue?`);
+    }
+    pause() { for (const slot of this.slots) slot.audio.pause(); }
+    add(blob, extension, name) {
+      if (this.closed) return;
+      const url = URL.createObjectURL(blob);
+      this.pause();
+      this.takes.unshift({ url, extension, name, number: ++this.count, downloaded: false });
+      if (this.takes.length > 2) URL.revokeObjectURL(this.takes.pop().url);
+      this.takes.forEach((take, i) => {
+        const { row, link, audio, label } = this.slots[i];
+        label.textContent = `Take ${take.number} · ${take.name}`;
+        link.download = `${take.name}-take-${take.number}.${take.extension}`;
+        link.textContent = `Download take ${take.number} · ${take.extension.toUpperCase()}`;
+        link.href = audio.src = take.url;
+        row.hidden = false;
+      });
+    }
+    close() {
+      this.closed = true;
+      for (const take of this.takes) URL.revokeObjectURL(take.url);
+      this.takes = [];
+    }
+  }
+  globalThis.DCStudioAudio = { TakeHistory, TAIL, Engine, Transport, encodeWav, renderArrangement, TakeRecorder, ensureAudioContext };
 })();

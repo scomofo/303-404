@@ -7,7 +7,8 @@
   let store;
   try { store = new P.PracticeStore(window.localStorage); }
   catch { store = new P.PracticeStore({ getItem() { throw new Error('Storage unavailable'); } }); }
-  const sessionHref = session => `./groove-studio.html?mission=${encodeURIComponent(session.id)}`;
+  const sessionHref = (session, ref) => `./groove-studio.html?mission=${encodeURIComponent(session.id)}` +
+    (ref.projectId ? `&project=${ref.projectId}&scene=${ref.scene}` : '');
 
   function mountHome() {
     const panel = document.querySelector('[data-practice-home]');
@@ -28,7 +29,7 @@
     }
     function refresh() {
       const { records, errors } = store.readAll();
-      const summary = P.summarize(records);
+      const summary = P.summarize(records, new Date(), globalThis.DCActivity?.days());
       const session = P.getSession(selected) || P.recommended(records);
       $('path-count').textContent = `${summary.completed} of ${P.sessions.length} sessions completed`;
       $('path-progress').value = summary.completed;
@@ -49,14 +50,15 @@
       const record = records[session.id];
       $('practice-session-note').hidden = !record.note;
       $('practice-session-note').textContent = record.note ? `Your note: ${record.note}` : '';
-      $('practice-session-link').href = sessionHref(session);
+      $('practice-session-link').href = sessionHref(session, P.referenceFor(records, session));
+      globalThis.DCPracticeRoom?.refresh(records, P.recommended(records));
       $('practice-session-link').textContent = record.completedAt ? 'Practise this again' : P.hasDraft(record) ? 'Continue session' : 'Start this session';
       $('path-complete').hidden = summary.completed !== P.sessions.length;
     }
     refresh();
     window.addEventListener('pageshow', refresh);
     window.addEventListener('focus', refresh);
-    window.addEventListener('storage', event => { if (event.key === null || event.key.startsWith(P.PREFIX)) refresh(); });
+    window.addEventListener('storage', event => { if (event.key === null || event.key.startsWith('303-404/')) refresh(); });
   }
 
   function mountStudio() {
@@ -65,7 +67,10 @@
     const params = new URLSearchParams(window.location.search);
     const initial = P.getSession(params.get('mission'));
     if (!initial) return; // Free play and unknown links leave the studio usable.
+    const studio = globalThis.DCStudioSession;
     let current, unsaved = false;
+    $('mini-brief').hidden = false;
+    $('mini-brief').addEventListener('click', () => { panel.open = true; });
     $('return-to-session').hidden = false;
     $('return-to-session').addEventListener('click', () => { panel.open = true; });
     function open(session, focus = false) {
@@ -87,12 +92,13 @@
         if (!switchSession(P.getSession(choice.value))) choice.value = session.id;
       });
       choiceLabel.append(choice);
-      navigation.append(choiceLabel, make('p', 'Every session is open. Switching keeps your music and live take on this page.', { className: 'session-meta' }));
+      navigation.append(choiceLabel, make('p', 'Every session is open. Saved sessions reopen their linked music. A new session keeps your current groove.', { className: 'session-meta' }));
       const brief = make('div', '', { className: 'session-brief' });
       brief.append(make('p', `About ${session.minutes} min · ${session.skill}`, { className: 'session-meta' }), make('h2', session.outcome));
       const steps = make('ol', '', { className: 'session-instructions' });
       session.steps.forEach(step => steps.append(make('li', step)));
-      brief.append(steps, make('p', `Listen for: ${session.listen}`, { className: 'session-listen' }));
+      const jump = make('a', 'Edit and compare scenes ↓', { href: '#scenes', className: 'session-return' });
+      brief.append(steps, jump, make('p', `Listen for: ${session.listen}`, { className: 'session-listen' }));
       const stretch = make('details', '', { className: 'session-stretch' });
       stretch.append(make('summary', 'Want another challenge?'), make('p', session.stretch)); brief.append(stretch);
 
@@ -128,7 +134,12 @@
         directions.hidden = session.id !== 'finish' || !record.completedAt || unsaved;
         if (following) next.textContent = `Next: ${following.title}`;
       }
-      function saveDraft() {
+      function attachMusic(explicit = false) {
+        const ref = studio?.saved();
+        if (ref && (explicit || !record.projectId || record.projectId === ref.projectId)) record = { ...record, ...ref };
+      }
+      function saveDraft(explicit = false) {
+        attachMusic(explicit);
         unsaved = true;
         try {
           record = store.save(session, record); unsaved = false; failure.hidden = true;
@@ -141,12 +152,25 @@
         update();
         return !unsaved;
       }
+      if (studio) {
+        studio.onSaved = explicit => {
+          const ref = studio.saved();
+          if (!ref || unsaved || readError || (record.projectId && ref.projectId !== record.projectId && !explicit)) return;
+          if (ref.projectId !== record.projectId || ref.scene !== record.scene) saveDraft(explicit);
+        };
+        studio.enter(session.id, record);
+      }
       saveLater.addEventListener('click', () => {
-        if (saveDraft()) feedback.textContent = 'Your place is saved. Continue from Home when you are ready. Practice days are counted when you complete a session.';
+        const kept = studio?.save();
+        if (saveDraft(kept)) feedback.textContent = kept
+          ? 'Session, project and scene saved. Continue from Home whenever you like.'
+          : 'Session progress saved. The current music was not saved with it.';
       });
       function switchSession(target) {
         if (!target || (unsaved && !saveDraft())) return false;
+        if (studio && !studio.prepareSwitch()) return false;
         const url = new URL(window.location.href); url.searchParams.set('mission', target.id);
+        url.searchParams.delete('project'); url.searchParams.delete('scene');
         window.history.replaceState(null, '', url);
         open(target, true);
         return true;
@@ -170,6 +194,8 @@
       form.addEventListener('submit', event => {
         event.preventDefault();
         try {
+          if (studio && !studio.save()) throw new Error('Music not saved. Resolve the project warning or save a copy before saving this session.');
+          attachMusic(true);
           const completed = P.complete(session, record);
           record = store.save(session, completed); unsaved = false;
           failure.hidden = true;
@@ -189,7 +215,7 @@
         switchSession(following);
       });
       form.append(goals, feeling, noteLabel, hint, submit, saveLater, feedback, failure, next, directions,
-        make('p', 'These are your own listening checks. Save your music with the studio controls; session progress does not contain audio.', { className: 'session-meta' }));
+        make('p', 'These are your listening checks. Save for later links this session to the current project and scene. Download live takes separately.', { className: 'session-meta' }));
       body.replaceChildren(navigation, brief, form);
       update();
       if (record.completedAt) feedback.textContent = 'Completed before. Practise again or move to the next session.';

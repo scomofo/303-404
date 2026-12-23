@@ -259,3 +259,41 @@ test('documentation matches the bank and keeps its provenance honest', () => {
   assert.match(html, /does not imply that a pattern was printed on a Roland sheet/,
     'in-app copy presents the shared sheet layout as source provenance');
 });
+
+test('a muted drum preview stays muted on song changes and tempo edits and sends its actual tempo to Studio', t => {
+  const { inst, audioCtx, dispose } = bank();
+  t.after(dispose);
+  inst.masterGain = audioCtx.createGain();
+  const step = inst.STEPS.findIndex(s => s.widget === 'drumbank');
+  const view = () => renderStep(inst, step);
+  view().setDbMasterVolume({target:{value:'0'}});
+  view().bankCards[0].audition();
+  assert.equal(inst.masterGain.gain.value, 0);
+  view().bankCards[1].audition();
+  const card = inst.DRUM_CARDS[1];
+  assert.equal(view().bankNow, card.title);
+  view().editDrumTempo({target:{value:'1'}});
+  assert.equal(view().drumTempo, '1', 'allow the player to type the remaining digits');
+  assert.equal(inst.state.dbBpm, card.bpm);
+  view().editDrumTempo({target:{value:'141'}});
+  view().commitDrumTempo();
+  assert.equal(inst.state.dbBpm, 141);
+  assert.equal(inst.masterGain.gain.value, 0);
+  assert.equal(view().bankCards[1].studioHref, './groove-studio.html?drums=' + card.id + '&bpm=141');
+  assert.equal(view().bankCards[1].playLabel, 'Stop');
+  view().bankPlayToggle();
+  assert.equal(inst.state.dbPlaying, false);
+});
+
+test('the drum preview cuts an open hi-hat short on the next or simultaneous closed hit', () => {
+  const { inst, audioCtx } = bank();
+  const rows = { oh:[0,2], ch:[1,2] };
+  inst.playDrumStepFor(rows, 0, 1);
+  inst.playDrumStepFor(rows, 1, 1.125);
+  inst.playDrumStepFor(rows, 2, 1.25);
+  const [first,, together] = audioCtx.__starts;
+  assert.equal(first.stopAt, 1.125 + 0.005);
+  assert.equal(together.stopAt, 1.25 + 0.005);
+  inst.playRd6StepFor(inst.state.rd6Fill, 7, 2);
+  assert.equal(audioCtx.__starts.at(-2).stopAt, 2 + 0.005, 'Week 5 fill should demonstrate the same choke');
+});

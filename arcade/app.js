@@ -13,7 +13,7 @@
   const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text, ...props });
   const drafts = new Map(G.CHALLENGES.map(c => [c.id, G.emptyRows()]));
   const results = new Map(), bests = new Map(), pads = new Map(), roundButtons = new Map();
-  const unsavedScores = new Set();
+  const unsavedScores = new Set(), revealed = new Set(), firstChecks = new Set();
   const remixes = new Map();
   let remixing = false, requestedSide = null, audibleSide = null;
   let index = 0, hint = false, storage = null, storageProblem = '';
@@ -28,6 +28,7 @@
   function audioError(message) { $('audio-error').textContent = message; $('audio-error').hidden = !message; }
   function renderMode() {
     $('arcade').dataset.remix = remixing;
+    $('hardware-sheet').hidden = remixing;
     $('remix-entry').hidden = !remixing;
     $('start-remix').hidden = remixing; $('back-to-challenge').hidden = !remixing;
     $('start-remix').disabled = !remix() && !G.VOICES.some(v => drafts.get(challenge().id)[v.key].length);
@@ -135,6 +136,7 @@
       try { const saved = P.validateProject(JSON.parse(raw)); if (saved.id === savedId && R.fingerprint(saved) === fingerprint) return savedId; } catch {}
     }
     const saved = new P.ProjectStore(storage).save(project);
+    globalThis.DCActivity?.mark();
     state.saved.set(fingerprint, saved.id); return saved.id;
   }
   function refreshScores() {
@@ -158,7 +160,7 @@
     $('score-storage').textContent = unsavedScores.size ? 'Some stars are kept for this visit only. Return to those beats and use “Check my beat” to retry saving.' : storageProblem || (damaged ? 'Some scores could not be read and were left untouched. You can still play.' : 'Best stars save in this browser.');
   }
   function renderPads() {
-    $('open-drop').disabled = !G.VOICES.some(v => rows()[v.key].length) && !(remixing && remix().session.scene.bass.notes.some(Boolean));
+    $('open-studio').disabled = $('open-drop').disabled = !G.VOICES.some(v => rows()[v.key].length) && !(remixing && remix().session.scene.bass.notes.some(Boolean));
     const result = remixing ? null : results.get(challenge().id);
     for (const { key, name } of G.VOICES) {
       const lane = result?.lanes.find(l => l.key === key);
@@ -286,6 +288,7 @@
   }
   function selectRound(next) {
     stop(); remixing = false; index = next; hint = false;
+    $('hardware-sheet').href = `./TR-06%20Guide.dc.html?beat=${challenge().id}`;
     $('challenge-title').textContent = challenge().title;
     $('challenge-meta').textContent = `${String(index + 1).padStart(2, '0')} / 06 · ${challenge().level}`;
     $('audio-status').textContent = 'Start with “Hear the reference”. Listen as many times as you like.';
@@ -361,7 +364,7 @@
       mission().start(remix().session.project); remix().missionError = ''; renderMission();
     }
   });
-  $('show-pattern').addEventListener('click', () => { hint = !hint; renderPads(); });
+  $('show-pattern').addEventListener('click', () => { hint = !hint; if (hint) revealed.add(challenge().id); renderPads(); });
   $('clear-beat').addEventListener('click', () => { stop('Your beat is clear.'); drafts.set(challenge().id, G.emptyRows()); edited(); });
   $('check-beat').addEventListener('click', () => {
     if (remixing) return;
@@ -372,6 +375,14 @@
       if (!storage) throw new Error('Storage unavailable');
       G.saveBest(storage, challenge().id, best); unsavedScores.delete(challenge().id); storageProblem = '';
     } catch { if (best) unsavedScores.add(challenge().id); storageProblem = 'This result could not be saved. Keep playing; use “Check my beat” to retry saving.'; }
+    if (G.VOICES.some(v => rows()[v.key].length)) {
+      globalThis.DCActivity?.mark();
+      if (!firstChecks.has(challenge().id)) {
+        // A retry after seeing the marked pads is practice, not another blind check.
+        try { G.saveAttempt(storage, challenge(), result, revealed.has(challenge().id)); } catch {}
+        firstChecks.add(challenge().id);
+      }
+    }
     refreshScores(); renderResult(); renderPads();
   });
   $('next-beat').addEventListener('click', () => { selectRound((index + 1) % G.CHALLENGES.length); $('challenge-title').focus(); });
@@ -425,11 +436,12 @@
   }
   $('keep-remix').addEventListener('click', keepRemix);
   function openWorkspace(destination) {
-    if (opening) return;
+    if (opening || $('open-studio').disabled) return;
     opening = true; stop(); $('handoff-status').textContent = '';
     try {
       if (!storage) throw new Error('Storage unavailable');
       const savedId = remixing ? saveRemix() : new P.ProjectStore(storage).save(G.createProject(banks, challenge(), rows())).id;
+      globalThis.DCActivity?.mark();
       window.location.assign(`./${destination}.html?project=${encodeURIComponent(savedId)}${destination === 'drop-lab' ? '&build=1' : ''}`);
     } catch {
       $('handoff-status').textContent = 'Could not save a new Studio project. Your beat is still here. Free some browser storage and try again.';
@@ -442,5 +454,18 @@
   window.addEventListener('pagehide', () => stop());
   window.addEventListener('storage', event => { if (event.key === null || event.key?.startsWith(G.PREFIX)) refreshScores(); });
   window.addEventListener('pageshow', () => { opening = false; refreshScores(); });
-  selectRound(0);
+  const params = new URLSearchParams(window.location?.search);
+  selectRound(Math.max(0, G.CHALLENGES.findIndex(c => c.id === params.get('beat'))));
+  const focus = G.VOICES.find(v => v.key === params.get('solo'));
+  if (focus) {
+    $('solo').value = focus.key;
+    $('audio-status').textContent = `Start with the ${focus.name.toLowerCase()} alone. Switch to All instruments when you have that row.`;
+  }
+  if (params.get('start') === 'snare') {
+    const starter = drafts.get(challenge().id);
+    starter.bd = [...challenge().rows.bd];
+    revealed.add(challenge().id);
+    renderPads(); edited();
+    $('audio-status').textContent = 'The kick is ready. Count 1, 2, 3, 4 and put the snare on beats 2 and 4. Then try the hi-hats.';
+  }
 })();

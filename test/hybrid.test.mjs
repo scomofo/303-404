@@ -109,3 +109,42 @@ test('layer mutes toggle independently, appear in phrase practice, and reset', (
   assert.equal(inst.state.muteFlx4, false);
   assert.equal(inst.state.perfmapSel, 0);
 });
+
+test('hybrid arrangement follows cumulative 4/4 bars and includes a fallback in each section', () => {
+  const { inst } = loadComponent(FILE);
+  const index = inst.STEPS.findIndex(s => s.widget === 'perfmap');
+  const map = () => renderStep(inst, index);
+  assert.equal(map().perfSections[0].bars, 'Bars 1–48');
+  assert.equal(map().perfSections.at(-1).bars, 'Bars 273–336');
+  map().setBpm({target:{value:'123'}});
+  let last = 0;
+  for (const section of map().perfSections) {
+    const [first, end] = section.bars.match(/\d+/g).map(Number);
+    assert.equal(first, last + 1);
+    assert.ok(section.fallback && section.ariaLabel.includes(section.fallback));
+    last = end;
+  }
+  assert.equal(last, Math.round(630 * 123 / 240));
+});
+
+test('recovery timer logs one attempt, preserves notes and resets cleanly', () => {
+  const { inst } = loadComponent(FILE);
+  const index = inst.STEPS.findIndex(s => s.id === 'w5-2');
+  const drill = () => renderStep(inst, index);
+  assert.ok(drill().currentStep.showRecovery);
+  drill().recoveryToggle();
+  assert.equal(inst.state.muteTd3, true);
+  assert.equal(inst.state.muteFlx4, false);
+  inst.recoveryStart -= 2000;
+  drill().recoveryToggle();
+  assert.equal(inst.state.muteTd3, false);
+  drill().editRecovery({target:{value:'Count hats'}});
+  const snapshot = inst.snapshotForPersist();
+  assert.ok(snapshot.recoverySeconds >= 2);
+  assert.equal(snapshot.recoveryNote, 'Count hats');
+  assert.ok(!Object.hasOwn(snapshot, 'recoveryStart'));
+  drill().recoveryToggle();
+  inst.restart();
+  assert.equal(inst.recoveryStart, null);
+  assert.equal(inst.state.recoverySeconds, null);
+});

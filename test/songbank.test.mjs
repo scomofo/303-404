@@ -104,7 +104,7 @@ test('tempos are plausible and drive a sane step length', () => {
   const { cards: list } = cards();
   for (const c of list) {
     assert.ok(c.bpm >= 60 && c.bpm <= 200, `${c.id}: bpm ${c.bpm} outside 60..200`);
-    const stepMs = Math.round(60000 / c.bpm / 4);   // what loadSongCard computes
+    const stepMs = 15000 / c.bpm;   // what loadSongCard computes
     assert.ok(stepMs > 0, `${c.id}: step length ${stepMs}ms`);
   }
 });
@@ -137,7 +137,7 @@ test('loading a card populates the playable pattern', () => {
     inst.loadSongCard(c);
     assert.deepEqual(inst.state.sbNotes, c.notes, `${c.id}: notes not loaded`);
     assert.equal(inst.state.sbSelected, c.id);
-    assert.equal(inst.state.sbTempo, Math.round(60000 / c.bpm / 4), `${c.id}: tempo not applied`);
+    assert.equal(inst.state.sbTempo, 15000 / c.bpm, `${c.id}: tempo not applied`);
     assert.equal(inst.state.sbWaveform, c.waveform || 'sawtooth');
 
     // and the loaded pattern renders a cell per step
@@ -552,4 +552,83 @@ test('the player arrows measure against the same home octave the chart prints', 
       }
     }
   }
+});
+
+test('one press plays a card, switches the preview or stops it, keeping pins and the last two', t => {
+  const { inst, dispose } = loadComponent(FILE);
+  t.after(dispose);
+  const i = inst.STEPS.findIndex(s => s.widget === 'songbank');
+  const view = () => renderStep(inst, i);
+  const [first, second, third] = inst.SONG_CARDS;
+  assert.ok(view().bankCards.every(c => !c.isOpen));
+  view().bankCards[0].audition();
+  assert.equal(view().bankNow, first.title);
+  assert.equal(view().bankCards[0].playLabel, 'Stop');
+  assert.equal(view().bankCards[0].studioHref, './groove-studio.html?bass=' + first.id + '&bpm=' + first.bpm);
+  view().bankCards[0].pin();
+  view().bankCards[1].audition();
+  view().bankCards[2].audition();
+  assert.deepEqual(inst.snapshotForPersist().sbRecent, [third.id, second.id]);
+  view().bankFilters[2].apply();
+  assert.deepEqual(view().bankCards.map(c => c.id), [second.id, third.id]);
+  view().bankCards[1].audition();
+  assert.equal(inst.state.sbPlaying, false);
+  view().bankFilters[1].apply();
+  assert.deepEqual(view().bankCards.map(c => c.id), [first.id]);
+  view().bankCards[0].expand();
+  assert.equal(view().bankCards[0].isOpen, true);
+  assert.deepEqual(inst.snapshotForPersist().sbPinned, [first.id]);
+  inst.restart();
+  assert.equal(view().bankCards.length, inst.SONG_CARDS.length);
+  assert.deepEqual(inst.state.sbPinned, []);
+  assert.equal(view().bankCards[0].isOpen, false);
+});
+
+test('a 10-step card survives Live Morph with exact tempo, pitch, accent and live filter controls', t => {
+  const { inst, dispose } = loadComponent(FILE);
+  t.after(dispose);
+  let spec;
+  inst.startSequence = (key, options) => { spec = options; };
+  const i = inst.STEPS.findIndex(s => s.widget === 'songbank');
+  const song = inst.SONG_CARDS.find(c => c.notes.length === 10);
+  renderStep(inst, i).bankCards.find(c => c.id === song.id).audition();
+  assert.equal(spec.nextCol(9), 0);
+  assert.equal(spec.stepDur(), 15 / song.bpm);
+  spec.onVisual(9);
+  assert.equal(renderStep(inst, i).sbPlayheadLabel, 'Step 10 of 10');
+  assert.match(renderStep(inst, i).bankPosition, /Step 10 of 10$/);
+  renderStep(inst, i).openMorph();
+  assert.equal(inst.state.sbPlaying, false);
+  assert.equal(inst.renderVals().morphId, song.id);
+  assert.deepEqual(inst.renderVals().td3PlayCells.map(c => c.note), song.notes);
+  inst.setState({td3SoftAttack:true});
+  inst.playTd3();
+  assert.equal(spec.nextCol(9), 0);
+  assert.equal(spec.stepDur(), 15 / song.bpm);
+  inst.renderVals().setMorphCutoff({target:{value:'1120'}});
+  inst.renderVals().setMorphResonance({target:{value:'11'}});
+  spec.onStep(0, 1);
+  assert.equal(inst.td3Osc.frequency.calls[0].v, inst.noteToFreq(song.notes[0]));
+  assert.equal(inst.td3Filter.frequency.calls[0].v, 2240);
+  assert.equal(inst.td3Filter.Q.value, 11);
+  assert.equal(inst.td3Gain.gain.calls[1].t, 1.005, 'Soft Attack must leave accents sharp');
+  inst.chooseMorph('');
+  assert.equal(inst.state.td3Playing, false);
+  assert.deepEqual(inst.renderVals().td3PlayCells.map(c => c.note), inst.NOTE_NAMES);
+  inst.playTd3();
+  spec.onStep(1, 1);
+  assert.equal(inst.td3Gain.gain.calls[1].t, 1.045, 'Soft Attack should round a plain note');
+});
+
+test('at high tempo a slide starts on the receiving step and reaches pitch before the next one', () => {
+  const { inst, audioCtx } = loadComponent(FILE);
+  const osc = audioCtx.createOscillator(), interval = 15 / 145;
+  inst.set303Pitch(osc, 0, 220, false, interval);
+  inst.set303Pitch(osc, interval, 440, true, interval);
+  inst.set303Pitch(osc, 2 * interval, 330, false, interval);
+  const [, anchor, end] = osc.frequency.calls;
+  assert.deepEqual(anchor, {op:'set', v:220, t:interval});
+  assert.equal(end.op, 'linear');
+  assert.equal(end.v, 440);
+  assert.ok(end.t < interval * 2);
 });

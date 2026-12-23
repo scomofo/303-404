@@ -10,17 +10,20 @@
     const step = Number.isFinite(state.step)
       ? Math.max(0, Math.min(course.steps.length - 1, Math.floor(state.step))) : 0;
     const checks = isRecord(state.checks) ? state.checks : {};
-    let checked = 0, total = 0;
+    let checked = 0, total = 0, optionalChecked = 0, optionalTotal = 0;
     for (const lesson of course.steps) {
-      total += lesson.items;
+      if (lesson.optional) optionalTotal += lesson.items;
+      else total += lesson.items;
       const values = Object.hasOwn(checks, lesson.id) && Array.isArray(checks[lesson.id]) ? checks[lesson.id] : [];
-      for (let i = 0; i < lesson.items; i++) if (values[i] === true) checked++;
+      for (let i = 0; i < lesson.items; i++) if (values[i] === true) {
+        if (lesson.optional) optionalChecked++; else checked++;
+      }
     }
     return {
-      course, step, lesson: course.steps[step], checked, total,
+      course, step, lesson: course.steps[step], checked, total, optionalChecked, optionalTotal,
       // Position is navigation, not evidence that a learner completed a drill.
       percent: total ? Math.round(checked / total * 100) : 0,
-      started: step > 0 || checked > 0,
+      started: step > 0 || checked > 0 || optionalChecked > 0,
       savedAt: Number.isFinite(saved.savedAt) && saved.savedAt > 0 ? saved.savedAt : 0,
     };
   }
@@ -54,7 +57,8 @@
         const progress = result.sessions.find(session => session.course.id === course.id);
         const started = !!progress?.started;
         card.querySelector('.course-status').textContent = started
-          ? `${progress.checked} of ${progress.total} checklist items checked`
+          ? `${progress.checked} of ${progress.total} checklist items checked` +
+            (progress.optionalTotal ? ` · Optional scratch drills ${progress.optionalChecked}/${progress.optionalTotal}` : '')
           : result.unavailable ? 'Open course to practise' : 'Ready for your first session';
         const meter = card.querySelector('progress');
         meter.hidden = !started;

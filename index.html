@@ -4,15 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Six hands-on music courses. Learn your hardware, practise in the browser, and return to your saved lessons.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'self';">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>Home · 303–404</title>
   <link rel="stylesheet" href="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/styles.css">
   <link rel="stylesheet" href="practice-home.css">
   <link rel="stylesheet" href="practice-path.css">
+  <script defer src="practice-activity.js"></script>
   <script defer src="course-catalog.js"></script>
   <script defer src="practice-home.js"></script>
   <script defer src="practice-sessions.js"></script>
+  <script defer src="studio/banks.js"></script>
+  <script defer src="studio/project.js"></script>
+  <script defer src="studio/audio.js"></script>
+  <script defer src="arcade/game.js"></script>
+  <script defer src="practice-room.js"></script>
   <script defer src="practice-path.js"></script>
 </head>
 <body class="practice-home">
@@ -22,11 +28,36 @@
     <nav class="home-nav" aria-label="Main menu"><a href="./beat-arcade.html">Beat Arcade</a><a href="./drop-lab.html">Drop Lab</a><a href="#practice">Guided practice</a><a href="#courses">Courses</a><a href="./groove-studio.html">Groove Studio</a></nav>
   </header>
   <main class="home-main">
-    <div class="home-intro">
-      <p class="eyebrow">Home / Main menu</p>
-      <h1>What are you playing today?</h1>
-      <p>Play a beat challenge, take a guided session, or open the studio and make something your own.</p>
-    </div>
+    <section class="listening-room" aria-labelledby="room-title">
+      <div class="room-copy">
+        <p class="eyebrow" id="room-label">Quick listen · 108 BPM</p>
+        <h1 id="room-title">Which sound drops out?</h1>
+        <p id="room-prompt">Four bars. One change halfway through. Count along and listen for the missing hit.</p>
+        <p class="path-note" id="room-note" hidden></p>
+        <div class="home-play-actions">
+          <button id="room-play" type="button" class="home-action home-action-primary" hidden>Play both versions</button>
+          <a id="room-continue" class="home-action" href="#courses">I have my gear ↓</a>
+        </div>
+        <p id="room-feedback" role="status"></p>
+        <button id="room-switch" type="button" hidden>Try the listening challenge</button>
+      </div>
+      <div class="room-display" id="room-display" hidden>
+        <div class="room-strip"><span id="room-track">Four on the floor</span><span id="room-position">A → B</span></div>
+        <div id="room-steps" aria-hidden="true"></div>
+        <div id="room-quiz" role="group" aria-label="Which sound changes?">
+          <button type="button" data-answer="bd">Kick</button>
+          <button type="button" data-answer="sd">Snare</button>
+          <button type="button" data-answer="ch">Hi-hat</button>
+        </div>
+        <div id="room-choices" hidden>
+          <button id="room-a" type="button">Keep A</button>
+          <button id="room-b" type="button">Keep B</button>
+          <a id="room-begin" href="./beat-arcade.html">Try the snare →</a>
+        </div>
+        <p id="room-hint">A plays for two bars, then B takes over.</p>
+      </div>
+    </section>
+    <p class="room-retry" id="room-retry" hidden><span id="retry-copy"></span> <a id="retry-link" href="./beat-arcade.html"></a></p>
     <section id="continue-practice" class="continue-panel" aria-labelledby="continue-title" hidden>
       <div>
         <p class="eyebrow">Pick up where you left off</p>
@@ -38,12 +69,12 @@
     </section>
     <section class="arcade-entry" aria-labelledby="arcade-title">
       <div><p class="eyebrow">A few minutes to play · No hardware needed</p><h2 id="arcade-title">Got an ear for a beat?</h2><p>Hear a groove, rebuild it on the pads, then make it your own. Try a guided remix: change the hats, hear the difference, and keep your version.</p></div>
-      <div class="home-play-actions"><a class="home-action" href="./beat-arcade.html">Play Beat Arcade <span aria-hidden="true">↗</span></a><a class="home-action" href="./drop-lab.html">Perform in Drop Lab <span aria-hidden="true">↗</span></a></div>
+      <div class="home-play-actions"><a class="home-action" href="./beat-arcade.html">Play Beat Arcade <span aria-hidden="true">→</span></a><a class="home-action" href="./drop-lab.html">Perform in Drop Lab <span aria-hidden="true">→</span></a></div>
     </section>
     <section id="practice" class="practice-path" data-practice-home aria-labelledby="path-title" tabindex="-1">
       <div class="path-heading">
         <div><p class="eyebrow">Guided practice · No hardware needed</p><h2 id="path-title">Your first finished groove</h2><p>Seven short sessions. One piece of music worth keeping. Go at your own pace; every session is open.</p></div>
-        <div class="path-stats"><strong id="path-count">7 sessions · 10–15 min each</strong><progress id="path-progress" max="7" value="0" aria-label="Guided sessions completed"></progress><span id="practice-days">Start with one good practice.</span></div>
+        <div class="path-stats"><strong id="path-count">7 sessions · 10–15 min each</strong><progress id="path-progress" max="7" value="0" aria-label="Guided sessions completed"></progress><span id="practice-days">Start with one good practice.</span><p class="home-note">Counts days you check a course task or a beat, keep music, complete a guided session, record a take or perform the guided set.</p></div>
       </div>
       <div class="path-layout">
         <ol id="practice-path-list" class="path-list" aria-label="Choose a guided session"></ol>
@@ -67,7 +98,7 @@
         <h2 id="studio-title">Go straight to Groove Studio</h2>
         <p>Open your latest saved project or explore the starter. Make scenes, arrange them, and record a performance.</p>
       </div>
-      <a class="home-action home-action-primary" href="./groove-studio.html">Open Groove Studio <span aria-hidden="true">↗</span></a>
+      <a class="home-action home-action-primary" href="./groove-studio.html">Open Groove Studio <span aria-hidden="true">→</span></a>
     </section>
     <section id="courses" aria-labelledby="courses-title" tabindex="-1">
       <div class="section-heading">
@@ -82,7 +113,7 @@
           <p class="course-description">Wire your first rig, program basslines and drums, then shape a live arrangement. Includes the Song Bank and Drum Bank.</p>
           <p class="course-gear">Behringer TD-3-MO / RD-6-BK</p>
           <div class="course-progress"><p class="course-status">Ready for your first session</p><progress max="100" value="0" aria-label="TD-3 and RD-6 checklist completion" hidden></progress><p class="course-position" hidden></p></div>
-          <a class="home-action course-link" href="./Behringer%20Setup%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: TD-3 and RD-6</span><span aria-hidden="true">↗</span></a>
+          <a class="home-action course-link" href="./Behringer%20Setup%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: TD-3 and RD-6</span><span aria-hidden="true">→</span></a>
         </article>
         <article class="course-card" data-course="sample-circuit" aria-labelledby="sampler-title">
           <div class="course-topline"><span class="course-number" aria-hidden="true">02</span><span class="course-duration">8 weeks</span></div>
@@ -91,7 +122,7 @@
           <p class="course-description">Slice original sounds, build patterns, resample and export a finished WAV. Start with the browser sampler or follow along on your hardware.</p>
           <p class="course-gear">Circuit Tracks / Rhythm · Model:Samples · SP-404MKII</p>
           <div class="course-progress"><p class="course-status">Ready for your first session</p><progress max="100" value="0" aria-label="Sample and Circuit checklist completion" hidden></progress><p class="course-position" hidden></p></div>
-          <a class="home-action course-link" href="./SampleCircuit%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: Sample and Circuit</span><span aria-hidden="true">↗</span></a>
+          <a class="home-action course-link" href="./SampleCircuit%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: Sample and Circuit</span><span aria-hidden="true">→</span></a>
         </article>
         <article class="course-card" data-course="ddj-flx4" aria-labelledby="ddj-title">
           <div class="course-topline"><span class="course-number" aria-hidden="true">03</span><span class="course-duration">8 weeks + optional scratch week</span></div>
@@ -100,7 +131,7 @@
           <p class="course-description">Learn cueing, beatmatching, EQ, phrasing and transitions. Build toward a recorded 30-minute set, with an optional week of scratch drills.</p>
           <p class="course-gear">DDJ-FLX4 · rekordbox or Serato</p>
           <div class="course-progress"><p class="course-status">Ready for your first session</p><progress max="100" value="0" aria-label="DDJ-FLX4 checklist completion" hidden></progress><p class="course-position" hidden></p></div>
-          <a class="home-action course-link" href="./DDJ-FLX4%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: DDJ-FLX4</span><span aria-hidden="true">↗</span></a>
+          <a class="home-action course-link" href="./DDJ-FLX4%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: DDJ-FLX4</span><span aria-hidden="true">→</span></a>
         </article>
         <article class="course-card" data-course="mpk-mini-mk4" aria-labelledby="mpk-title">
           <div class="course-topline"><span class="course-number" aria-hidden="true">04</span><span class="course-duration">6 weeks</span></div>
@@ -109,7 +140,7 @@
           <p class="course-description">Play expressive drum parts, find chords in a scale, explore arpeggios and layer an arrangement. Browser instruments let you practise right away.</p>
           <p class="course-gear">Akai MPK Mini MK4 · MPC Beats or a DAW</p>
           <div class="course-progress"><p class="course-status">Ready for your first session</p><progress max="100" value="0" aria-label="MPK Mini MK4 checklist completion" hidden></progress><p class="course-position" hidden></p></div>
-          <a class="home-action course-link" href="./MPK%20Mini%20MK4%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: MPK Mini MK4</span><span aria-hidden="true">↗</span></a>
+          <a class="home-action course-link" href="./MPK%20Mini%20MK4%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: MPK Mini MK4</span><span aria-hidden="true">→</span></a>
         </article>
         <article class="course-card" data-course="tr06" aria-labelledby="tr06-title">
           <div class="course-topline"><span class="course-number" aria-hidden="true">05</span><span class="course-duration">5 weeks</span></div>
@@ -118,7 +149,7 @@
           <p class="course-description">Move from a first 16-step rhythm to velocity, probability, sound shaping and trigger sync. Copy the paper grid onto your hardware.</p>
           <p class="course-gear">Roland TR-06 Boutique · visual grid, no browser audio</p>
           <div class="course-progress"><p class="course-status">Ready for your first session</p><progress max="100" value="0" aria-label="TR-06 checklist completion" hidden></progress><p class="course-position" hidden></p></div>
-          <a class="home-action course-link" href="./TR-06%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: TR-06</span><span aria-hidden="true">↗</span></a>
+          <a class="home-action course-link" href="./TR-06%20Guide.dc.html"><span class="course-action">Start course</span><span class="sr-only">: TR-06</span><span aria-hidden="true">→</span></a>
         </article>
         <article class="course-card" data-course="hybrid" aria-labelledby="hybrid-title">
           <div class="course-topline"><span class="course-number" aria-hidden="true">06</span><span class="course-duration">6 weeks · follow-on course</span></div>
@@ -127,14 +158,14 @@
           <p class="course-description">Combine your hardware grooves and DJ transitions into one performance. Plan roles, rehearse recovery and build a 10–12 minute set.</p>
           <p class="course-gear">Start after TD-3 / RD-6 and DDJ-FLX4</p>
           <div class="course-progress"><p class="course-status">Ready for your first session</p><progress max="100" value="0" aria-label="Hybrid Live Set checklist completion" hidden></progress><p class="course-position" hidden></p></div>
-          <a class="home-action course-link" href="./Hybrid%20Live%20Set.dc.html"><span class="course-action">Start course</span><span class="sr-only">: Hybrid Live Set</span><span aria-hidden="true">↗</span></a>
+          <a class="home-action course-link" href="./Hybrid%20Live%20Set.dc.html"><span class="course-action">Start course</span><span class="sr-only">: Hybrid Live Set</span><span aria-hidden="true">→</span></a>
         </article>
       </div>
     </section>
   </main>
   <footer class="home-footer">
     <p id="storage-status" role="status">Course and session progress stay in this browser. No account required.</p>
-    <p>Imported audio lasts for the current session. Keep your source files and exported recordings.</p>
+    <p>Sampler imports are temporary unless you choose to keep them in this browser. Remove saved imports individually or clear them with Start Over in the sampler. Keep your source files and downloads.</p>
     <noscript><p>Enable JavaScript to see saved progress and use the interactive course labs.</p></noscript>
   </footer>
 </body>

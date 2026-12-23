@@ -3,6 +3,7 @@
 // shared-runtime rebuild markers, and license/attribution files.
 
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -40,12 +41,8 @@ test('every guide declares the documented CSP baseline', () => {
       `${guide.name}: CSP does not allowlist unpkg`);
     assert.match(html, /'unsafe-eval'/,
       `${guide.name}: CSP must document required unsafe-eval for new Function runtime`);
-    // The design system pulls its faces from Google Fonts via @import; a CSP
-    // that omits either host silently drops every typeface to the system stack.
-    assert.match(html, /style-src[^;]*https:\/\/fonts\.googleapis\.com/,
-      `${guide.name}: CSP style-src must allow fonts.googleapis.com or the @import is blocked`);
-    assert.match(html, /font-src[^;]*https:\/\/fonts\.gstatic\.com/,
-      `${guide.name}: CSP font-src must allow fonts.gstatic.com`);
+    assert.match(html, /font-src 'self' data:/);
+    assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
   }
 });
 
@@ -123,11 +120,16 @@ test('unmount flushes progress and detaches the persistence listeners', () => {
   }
 });
 
-test('support.js pins SRI for unpkg React/Babel', () => {
+test('support.js uses local React files with pinned integrity and pins optional Babel', () => {
   const js = readFileSync(join(ROOT, 'support.js'), 'utf8');
   for (const name of ['REACT_SRI', 'REACT_DOM_SRI', 'BABEL_SRI']) {
     assert.match(js, new RegExp(`${name} = "sha384-`),
       `support.js: ${name} SRI missing`);
+  }
+  for (const name of ['react', 'react-dom']) {
+    const path = 'vendor/' + name + '.production.min.js';
+    const hash = createHash('sha384').update(readFileSync(join(ROOT, path))).digest('base64');
+    assert.ok(js.includes('./' + path) && js.includes('sha384-' + hash));
   }
   assert.match(js, /s\.integrity = babel\.integrity/,
     'support.js: babel integrity not applied');
@@ -281,23 +283,42 @@ test('transient playback and recorder state never reaches storage', () => {
   }
 });
 
-test('DDJ recorder is discarded by a step change and released by Start Over', () => {
-  const { inst, dispose } = loadComponent('DDJ-FLX4 Guide.dc.html');
-  try {
-    inst.toggleRecording();
-    assert.equal(inst.state.recording, true);
-    inst.goNext();
-    assert.equal(inst.state.recording, false, 'step change must stop an in-progress recording');
-    assert.equal(inst.state.recordingReady, false);
-    inst.toggleRecording();
-    inst.toggleRecording();
-    assert.ok(inst.lastRecording, 'a completed drill is kept');
-    inst.restart();
-    assert.equal(inst.lastRecording, null, 'Start Over must release the recorded buffer');
-    assert.equal(inst.state.recording, false);
-  } finally {
-    dispose();
-  }
+test('DDJ refuses an idle recording and finalizes a live master take on navigation', async t => {
+  await import('../studio/audio.js');
+  const { inst, audioCtx, dispose } = loadComponent('DDJ-FLX4 Guide.dc.html');
+  const before = globalThis.MediaRecorder;
+  t.after(() => { globalThis.MediaRecorder = before; dispose(); });
+  const stream = { getTracks: () => [] };
+  const destination = { stream };
+  audioCtx.createMediaStreamDestination = () => destination;
+  globalThis.MediaRecorder = class {
+    constructor(input) { assert.equal(input, stream); }
+    start() { this.state = 'recording'; }
+    stop() {
+      this.ondataavailable({ data: new Blob(['master audio'], { type:'audio/webm' }) });
+      this.onstop();
+    }
+  };
+  inst.toggleRecording();
+  assert.equal(inst.state.recording, false);
+  assert.equal(inst.lastRecording, null);
+  inst.startEngine();
+  const take = inst.toggleRecording();
+  assert.equal(inst.take.output, inst.masterGain);
+  assert.equal(inst.take.destination, destination);
+  assert.equal(inst.state.recording, true);
+  inst.goNext();
+  assert.equal(inst.state.recording, false);
+  await take;
+  assert.equal(await inst.lastRecording.blob.text(), 'master audio');
+  assert.equal(inst.state.recordingReady, true);
+  inst.startEngine();
+  const stale = inst.toggleRecording();
+  inst.restart();
+  await stale;
+  assert.equal(inst.lastRecording, null, 'a late callback must not revive a discarded take');
+  assert.equal(inst.takeUrl, null);
+  assert.equal(inst.state.recording, false);
 });
 
 test('SampleCircuit slice edits to bundled cards survive a reload', () => {

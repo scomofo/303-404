@@ -15,7 +15,7 @@ record a take separately.
   partial bar. Previously completed scenes remain complete.
 - Changing projects exits and resets the guide so progress cannot carry between
   different music.
-- Progress is temporary for this visit. It does not write a score or project,
+- Step progress is temporary for this visit. Completing the arc counts a local practice date. It does not write a score or project,
   and it does not claim to judge the learner's hearing, timing quality, or taste.
   Recording and downloading a take remain separate actions.
 
@@ -28,8 +28,7 @@ record a take separately.
 | `test/drop.test.mjs` | Partial/wrong-scene rejection, full arc, renamed scenes and reset coverage |
 | `README.md` | Learner-facing feature summary |
 
-No project schema, storage key, recording format, runtime dependency, or scoring
-system changes.
+The guided set stores no score. The shared activity counter keeps one date per weekday. The last two takes can be played and downloaded independently until the page closes.
 
 ## Automated validation
 The Drop Lab test harness uses a transport double and dispatches the same

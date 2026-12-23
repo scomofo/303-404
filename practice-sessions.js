@@ -6,8 +6,8 @@
       outcome: 'A drum groove with a clear pulse and one deliberate change.',
       steps: [
         'Open scene B (Groove in the starter), then press Play scene. Count “1, 2, 3, 4” through four repeats before editing.',
-        'Mute bass. Choose CH in Edit voice and toggle two different steps once each. Listen for four repeats. Press Undo twice, then Play scene to hear the original; press Redo twice, then Play scene to hear your variation again.',
-        'Keep the variation, or press Undo twice to restore the original hats. Unmute bass, press Play scene and save your project with a name you will recognise.',
+        'Mute bass and press Capture original. Choose CH in Edit voice. Toggle two different steps, then alternate Original and Edit. Each switch lands on a bar boundary.',
+        'Keep edit or Restore original. Unmute bass, play the scene and save your project with a name you will recognise.',
       ],
       checks: ['I can count the pulse through four repeats.', 'I compared the original hats with my variation.', 'I chose a version and saved my project.'],
       listen: 'Does the groove still feel steady when the hats change? More hits do not automatically make it stronger.',
@@ -18,8 +18,8 @@
       outcome: 'A bass phrase with a recognisable rhythm and purposeful silence.',
       steps: [
         'Keep working in scene B. Loop the scene and listen to how the bass rhythm sits against the kick.',
-        'Select a sounding bass step and set Note to Rest. Repeat with one more sounding step. Press Undo twice, then Play scene to hear the original; press Redo twice, then Play scene to hear the phrase with two rests.',
-        'Keep the two rests, or press Undo twice to restore the original phrase. Select a sounding note, compare Accent off and on, pressing Play scene if playback has stopped. Listen for four repeats with Accent on and save the project.',
+        'Press Capture original. Set two sounding bass steps to Rest. Switch between Original and Edit and listen for how the kick comes through.',
+        'Keep edit or Restore original. Select a sounding note, compare Accent off and on, listen for four repeats and save.',
       ],
       checks: ['I compared the bass phrase with and without two notes.', 'I can hear the accented note in the phrase.', 'I kept and saved the version with the clearest rhythm.'],
       listen: 'Can you hum the bass rhythm after playback stops? Listen for a phrase, not just a stream of notes.',
@@ -41,7 +41,7 @@
       id: 'breakdown', title: 'Create some space', minutes: 10, skill: 'Arrangement & subtraction',
       outcome: 'A breakdown that makes the full groove feel bigger when it returns.',
       steps: [
-        'Select scene C (Breakdown in the starter). If using your own project, keep a copy before replacing any scene.',
+        'Select scene C. If there is no bass, use Make a playable copy or copy your groove from B to C first.',
         'Loop C with drums muted and bass audible. Lower Cutoff gradually until the scene feels quieter in tone; keep the master level comfortable.',
         'While looping C, select B to bring back the full groove on a bar boundary. Compare the contrast and save your scene settings.',
       ],
@@ -104,10 +104,24 @@
     const [y, m, d] = value.split('-').map(Number);
     return localDay(new Date(y, m - 1, d)) === value;
   }
+  // Old v1 records can contain a note without any saved music.
+  function musicRef(value) {
+    return typeof value?.projectId === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(value.projectId)
+      ? { projectId: value.projectId, scene: ['A', 'B', 'C', 'D'].includes(value.scene) ? value.scene : 'B' }
+      : {};
+  }
+  function referenceFor(records, session) {
+    const own = records[session.id];
+    if (own?.projectId || hasDraft(own)) return musicRef(own);
+    // Continue a single piece across consecutive exercises.
+    const previous = sessions.slice(0, sessions.indexOf(session)).reverse()
+      .map(item => records[item.id]).find(item => item?.completedAt && item.projectId);
+    return musicRef(previous);
+  }
   function normalizeRecord(session, value) {
     if (!isRecord(value) || value.version !== 1) throw new Error('This session save could not be read. Its existing data has been kept.');
     return {
-      version: 1,
+      version: 1, ...musicRef(value),
       checks: session.checks.map((_, i) => Array.isArray(value.checks) && value.checks[i] === true),
       reflection: ['ready', 'revisit'].includes(value.reflection) ? value.reflection : '',
       note: typeof value.note === 'string' ? value.note.slice(0, 500) : '',
@@ -123,12 +137,12 @@
     next.days = [...new Set([...next.days, localDay(now)])].sort().slice(-180);
     return next;
   }
-  function summarize(records, now = new Date()) {
+  function summarize(records, now = new Date(), activity = []) {
     const lastWeek = new Set();
     for (let i = 0; i < 7; i++) {
       const day = new Date(now); day.setDate(day.getDate() - i); lastWeek.add(localDay(day));
     }
-    const days = new Set();
+    const days = new Set(activity.filter(day => lastWeek.has(day)));
     let completed = 0;
     for (const session of sessions) {
       const record = records[session.id];
@@ -141,8 +155,8 @@
     const drafts = sessions.filter(session => !records[session.id]?.completedAt && hasDraft(records[session.id]));
     const latest = drafts.reduce((chosen, session) => !chosen ||
       (records[session.id].updatedAt || 0) > (records[chosen.id].updatedAt || 0) ? session : chosen, null);
-    return latest || sessions.find(session => !records[session.id]?.completedAt) ||
-      sessions.find(session => records[session.id]?.reflection === 'revisit') || sessions[sessions.length - 1];
+    return latest || sessions.find(session => records[session.id]?.reflection === 'revisit') ||
+      sessions.find(session => !records[session.id]?.completedAt) || sessions[sessions.length - 1];
   }
   class PracticeStore {
     constructor(storage) { this.storage = storage; this.seen = new Map(); this.blocked = new Set(); }
@@ -172,5 +186,5 @@
       return next;
     }
   }
-  globalThis.DCPracticeSessions = { sessions, PREFIX, getSession, emptyRecord, hasDraft, localDay, normalizeRecord, complete, summarize, recommended, PracticeStore };
+  globalThis.DCPracticeSessions = { sessions, PREFIX, getSession, emptyRecord, hasDraft, musicRef, referenceFor, localDay, normalizeRecord, complete, summarize, recommended, PracticeStore };
 })();

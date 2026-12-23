@@ -69,3 +69,43 @@
 .studio-entry > div { flex: 1 1 320px; }
 .studio-entry h2 { margin-bottom: var(--space-3); }
 .studio-entry p:last-child { color: var(--color-neutral-800); max-width: 65ch; margin-bottom: 0; }
+
+/* The listening panel works with the same transport as the full editor. */
+.listening-room { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:clamp(1.5rem,4vw,4rem); margin:0 0 var(--space-6); padding:clamp(1.15rem,3vw,2.5rem); border:1px solid #49413a; border-radius:var(--radius-lg); background:linear-gradient(120deg,#29221f,#1c2026 65%); }
+.room-copy { overflow-wrap:anywhere; }
+.room-copy h1 { font-size:clamp(1.8rem,3.6vw,3rem); text-wrap:balance; line-height:1.1; margin:0 0 .85rem; }
+.room-copy .eyebrow { font-size:.84rem; margin-bottom:.85rem; }
+.room-copy button, .room-display button { font-family:inherit; font-size:inherit; cursor:pointer; }
+.room-copy .home-action-primary { font-weight:600; }
+#room-prompt { color:var(--color-neutral-800); margin:0 0 1.1rem; }
+#room-feedback { margin:.75rem 0 0; color:#f9c595; }
+#room-feedback:empty { margin:0; }
+.room-display { background:#101613; box-shadow:inset 0 2px 12px #0008; border:1px solid #3d4c44; border-radius:var(--radius-md); padding:clamp(.85rem,2vw,1.6rem); }
+.room-strip { display:flex; justify-content:space-between; gap:.5rem; color:#d6f578; font:500 .86rem/1.5 var(--font-mono); overflow-wrap:anywhere; }
+#room-position { white-space:nowrap; }
+#room-steps { display:grid; grid-template-columns:repeat(16,1fr); gap:1.2%; margin:1.4rem 0; }
+#room-steps i { background:#384a42; height:clamp(2rem,4vw,3.25rem); border-radius:3px; border-bottom:4px solid #0004; }
+#room-steps i:nth-child(4n+1) { background:#ee8546; }
+#room-steps i.current { background:#d6f578; box-shadow:0 0 10px #d6f57880; }
+#room-quiz, #room-choices { display:flex; gap:.45rem; flex-wrap:wrap; }
+.room-display button, .room-display a { flex:1 1 auto; text-align:center; padding:.5rem; min-height:44px; border:1px solid #66806e; border-radius:var(--radius-md); color:#e6f8d2; background:#263b31; font-size:.95rem; font-weight:500; }
+.room-display a { display:grid; place-items:center; }
+.room-display button:disabled { color:#c3cec4; background:#1d2721; border-color:#384c40; cursor:default; }
+.room-display button:enabled:hover { background:#365240; }
+#room-hint { margin:.8rem 0 0; color:#b1caba; font-size:.86rem; overflow-wrap:anywhere; }
+.room-retry { padding:.95rem 1.1rem; border-left:3px solid var(--color-accent-2); background:var(--color-surface); }
+.room-retry a { color:#d6f578; }
+@media (max-width:760px) {
+  .listening-room { grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .practice-home .home-header { padding-block: .85rem; }
+  .practice-home .home-nav { gap:0 1rem; }
+  .practice-home .home-main { padding-block:1rem; }
+  .room-copy .home-action { font-size:.92rem; padding:.6rem .75rem; }
+  .room-strip { font-size:.75rem; }
+  #room-steps { margin:1rem 0; }
+}
+#room-play::before { content:""; display:block; border:6px solid transparent; border-left:10px solid currentColor; margin-right:-.45rem; }
+#room-play[aria-pressed="true"]::before { display:none; }
+.room-copy .path-note { max-height:7em; overflow:auto; }
+
+#room-switch { background:transparent; color:var(--color-neutral-800); font-size:.9rem; min-height:44px; margin-top:.4rem; border:0; padding:0; text-decoration:underline; text-underline-offset:.25em; }

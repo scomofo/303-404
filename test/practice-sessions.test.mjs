@@ -194,3 +194,37 @@ test('all sessions remain available and a completed path recommends a skill mark
   assert.equal(P.summarize(skippedAhead).completed, 1);
   assert.equal(P.recommended(skippedAhead).id, first.id);
 });
+
+test('v1 links survive edits and new exercises inherit only the previous completed piece', () => {
+  const store = new P.PracticeStore(memory());
+  store.readAll();
+  const ref = { projectId: 'night-bus', scene: 'D' };
+  const saved = store.save(first, { ...ready(first), ...ref });
+  assert.deepEqual(plain(P.musicRef(saved)), ref);
+  assert.deepEqual(plain(P.referenceFor(store.readAll().records, second)), {});
+  store.save(first, P.complete(first, saved));
+  assert.deepEqual(plain(P.referenceFor(store.readAll().records, second)), ref);
+  store.save(second, { ...P.emptyRecord(second), note: 'Older unlinked draft' });
+  assert.deepEqual(plain(P.referenceFor(store.readAll().records, second)), {});
+  assert.deepEqual(plain(P.musicRef({ projectId: '../bad?id=1', scene: 'C' })), {});
+  assert.deepEqual(plain(P.musicRef({ projectId: 'good-id', scene: 'Z' })), { projectId: 'good-id', scene: 'B' });
+});
+
+test('course, project and session dates deduplicate, expire and never require storage', () => {
+  const localStorage = memory(), scope = { localStorage };
+  runInNewContext(readGuide('practice-activity.js'), scope);
+  const activity = scope.DCActivity, now = new Date(2026, 1, 2, 14);
+  for (let i = 10; i >= 0; i--) {
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+    activity.mark(date); activity.mark(date);
+  }
+  assert.equal(localStorage.data.size, 7);
+  const records = { pocket: P.complete(first, ready(first), now) };
+  assert.equal(P.summarize(records, now, activity.days()).practiceDays, 7);
+  const later = new Date(now); later.setDate(later.getDate() + 7);
+  assert.equal(P.summarize(records, later, activity.days()).practiceDays, 0);
+  localStorage.getItem = () => { throw new Error('Access denied'); };
+  assert.doesNotThrow(() => activity.mark(now));
+  assert.equal(activity.days().length, 0);
+});

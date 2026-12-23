@@ -196,7 +196,18 @@ function memoryImportStore() {
     attach(inst) {
       inst.saveStoredImport = async record => { records.set(record.id, record); return true; };
       inst.readStoredImports = async () => Array.from(records.values());
-      inst.clearStoredImports = async () => { records.clear(); };
+      inst.clearStoredImports = async () => { records.clear(); return true; };
+      inst.deleteStoredImport = async card => records.delete(card.id);
+      inst.updateImportStore = async change => {
+        let active = true;
+        const request = {};
+        change({
+          get(id) { request.result = records.get(id); return request; },
+          put(record) { records.set(record.id, record); }
+        }, { abort() { active = false; } });
+        request.onsuccess();
+        return active;
+      };
     },
   };
 }
@@ -251,6 +262,7 @@ test('imported samples survive a refresh: a new instance restores them from the 
   const first = loadComponent(FILE);
   try {
     store.attach(first.inst);
+    first.inst.state.keepImports = true;
     first.inst.state.selectedCardId = 'SL-003';
     await first.inst.importSample({ target:{ files:[fakeFile('kick.wav'), fakeFile('snare.wav')] } });
     assert.equal(store.records.size, 2);
@@ -281,6 +293,12 @@ test('slice edits on an imported card are stored with the import and restored', 
   let sliceCount;
   try {
     store.attach(first.inst);
+    first.inst.state.keepImports = true;
+    first.audioCtx.decodeAudioData = async () => {
+      const buffer = first.audioCtx.createBuffer(2, 48000, 48000);
+      buffer.getChannelData(0)[24000] = 0.8;
+      return buffer;
+    };
     await first.inst.importSample({ target:{ files:[fakeFile('loop.wav')] } });
     first.inst.setSensitivity(85);
     first.inst.autoSliceSelected();
@@ -302,4 +320,163 @@ test('slice edits on an imported card are stored with the import and restored', 
     assert.equal(card.autoSliced, true);
     assert.equal(card.sensitivity, 85);
   } finally { second.dispose(); }
+});
+
+test('four bars of programmed audio have the right onsets and a bounce keeps its own mix', t => {
+  const { inst, audioCtx, dispose } = loadComponent(FILE);
+  t.after(dispose);
+  inst.setTempo(100);
+  assert.equal(inst.bouncePattern(), undefined);
+  assert.equal(inst.bounces.length, 0);
+  const card = inst.selectedCard();
+  const buffer = audioCtx.createBuffer(1, 48000, 48000);
+  buffer.getChannelData(0)[0] = 0.5;
+  buffer.getChannelData(0)[24000] = -0.25;
+  inst.ensureSampler().buffers.set(card.id, buffer);
+  card.slices = inst.makeSlices(2,1);
+  const source = inst.exportSelectedWav();
+  inst.togglePatternStep(0);
+  inst.selectTrack(1);
+  inst.togglePatternStep(5);
+  const bounced = inst.bouncePattern();
+  const exported = inst.exportPatternWav();
+  assert.equal(exported.buffer.byteLength, 44 + 460800 * 4);
+  assert.deepEqual(exported.buffer, inst.sampler.encodeWav(bounced, 16));
+  assert.equal(bounced.duration, 9.6);
+  for (let ch = 0; ch < 2; ch++) {
+    const samples = bounced.getChannelData(ch);
+    assert.equal(samples.filter(Boolean).length, 8);
+    for (let bar = 0; bar < 4; bar++) {
+      assert.equal(samples[bar * 115200], 0.5);
+      assert.equal(samples[bar * 115200 + 5 * 7200], -0.25);
+    }
+  }
+  inst.togglePatternStep(5);
+  assert.equal(inst.renderPattern().getChannelData(0)[36000], 0);
+  assert.equal(inst.bounces[0].buffer.getChannelData(0)[36000], -0.25);
+  assert.deepEqual(source.buffer, inst.exportSelectedWav().buffer);
+  assert.equal(new DataView(source.buffer).getUint16(22,true), 1);
+  inst.renderVals().bounces[0].play();
+  assert.equal(audioCtx.__starts.at(-1).node.buffer, bounced);
+  inst.renderVals().bounces[0].remove();
+  assert.equal(inst.bounces.length, 0);
+});
+
+test('generated peaks use actual PCM, voices match the labels and slicing survives a fresh engine', t => {
+  const first = loadComponent(FILE);
+  t.after(first.dispose);
+  const inst = first.inst, card = inst.selectedCard(), sampler = inst.ensureSampler();
+  const original = inst.exportSelectedWav().buffer;
+  assert.deepEqual(card.waveform, inst.SamplerEngineClass.peaks(sampler.buffers.get(card.id).getChannelData(0)));
+  assert.deepEqual(card.events.map(event => event.voice), card.slices.map(s => s.label));
+  assert.ok(Math.abs(card.duration - 240 / 82) <= 1 / card.sampleRate);
+  assert.deepEqual(inst.SLICE_CARDS[14].notes, [130.81,164.81,196]);
+  assert.deepEqual(inst.SLICE_CARDS[4].notes, [110,130.81,164.81,196]);
+  inst.autoSliceSelected();
+  inst.waveformKeydown({ key:'Enter', preventDefault() {} });
+  inst.waveformKeydown({ key:'ArrowUp', preventDefault() {} });
+  assert.deepEqual(inst.exportSelectedWav().buffer, original);
+  const second = loadComponent(FILE);
+  t.after(second.dispose);
+  second.inst.state.sliceEdits = structuredClone(inst.state.sliceEdits);
+  second.inst.applySliceEdits();
+  assert.deepEqual(second.inst.selectedCard().slices, card.slices);
+  assert.deepEqual(second.inst.exportSelectedWav().buffer, original);
+});
+
+test('all sixteen pads can be selected and one-shot rows cannot silently double up', t => {
+  const { inst, audioCtx, dispose } = loadComponent(FILE);
+  t.after(dispose);
+  inst.equalSlices(16);
+  inst.renderVals().nextPage();
+  inst.renderVals().slicePads[7].play();
+  assert.equal(inst.state.selectedTrack, 15);
+  assert.equal(inst.sampler.lastTrigger.pad, 16);
+  inst.togglePatternStep(0);
+  inst.selectCard('SL-002');
+  inst.waveformKeydown({ key:'Enter', preventDefault() {} });
+  inst.waveformKeydown({ key:'ArrowUp', preventDefault() {} });
+  assert.equal(inst.state.selectedSliceIndex, null);
+  assert.ok(inst.renderVals().slicePads[1].empty);
+  assert.equal(inst.renderVals().canBounce, false);
+  inst.selectTrack(1);
+  assert.equal(inst.state.selectedTrack, 0);
+  inst.startTransport();
+  assert.equal(audioCtx.__starts.length, 1, 'the old pad 16 hit must not play slice 1');
+  inst.stopTransport();
+  inst.togglePatternStep(0);
+  assert.equal(inst.renderVals().canBounce, true);
+  inst.clearPattern();
+  inst.undoClear();
+  assert.equal(inst.state.pattern[15][0], true);
+  assert.equal(inst.state.pattern[0][0], true);
+});
+
+test('storage is opt-in and removal revives the source card without deleting other imports', async t => {
+  const store = memoryImportStore();
+  const { inst, dispose } = loadComponent(FILE);
+  t.after(dispose);
+  store.attach(inst);
+  await inst.importSample({ target:{ files:[fakeFile('temporary.wav')] } });
+  assert.equal(store.records.size, 0);
+  assert.match(inst.selectedCard().provenance, /Temporary/);
+  inst.renderVals().changeKeep({target:{checked:true}});
+  assert.ok(!('keepImports' in inst.snapshotForPersist()));
+  await inst.importSample({ target:{ files:[fakeFile('keep.wav'), fakeFile('other.wav')] } });
+  assert.equal(inst.selectedCard().id, 'SL-002');
+  assert.equal(store.records.size, 2);
+  await inst.forgetSelected();
+  assert.equal(inst.selectedCard().title, 'Classic House Kick');
+  assert.equal(store.records.size, 1);
+  assert.equal(store.records.get('SL-003').name, 'other.wav');
+  inst.restart();
+  assert.equal(store.records.size, 0);
+});
+
+test('failed storage retains temporary playback and reports the failure', async t => {
+  const { inst, dispose } = loadComponent(FILE);
+  t.after(dispose);
+  inst.state.keepImports = true;
+  inst.saveStoredImport = async () => false;
+  await inst.importSample({target:{files:[fakeFile('still-here.wav')]}});
+  assert.match(inst.state.status, /temporary/);
+  assert.equal(inst.selectedCard().stored, false);
+  assert.equal(inst.playSlice(0).duration, 1);
+});
+
+test('hardware notes distinguish device capabilities with references', () => {
+  const { inst } = loadComponent(FILE);
+  const route = (device, week) => {
+    inst.state.device = device;
+    const note = inst.deviceRoute({weekTag:'Week ' + week});
+    assert.match(note.href, /^https:/);
+    return note.tip;
+  };
+  assert.match(route('rhythm', 3), /4, 8 or 16/);
+  assert.match(route('rhythm', 6), /pad 31.*pad 17.*64 steps/);
+  assert.match(route('tracks', 6), /external/);
+  assert.match(route('elektron', 5), /Chains disappear/);
+  assert.match(route('roland', 6), /16-bit linear at 48 kHz/);
+});
+
+test('exporting an individual pad uses its own boundaries and leaves the source alone', t => {
+  const { inst, dispose } = loadComponent(FILE);
+  t.after(dispose);
+  inst.equalSlices(16);
+  inst.selectTrack(15);
+  const { buffer } = inst.exportPadWav();
+  const source = inst.ensureSampler().createGenerated(inst.selectedCard());
+  const start = Math.round(inst.selectedCard().slices[15].start * source.sampleRate);
+  assert.equal(buffer.byteLength, 44 + (source.length - start) * 4);
+  assert.deepEqual(new Uint8Array(buffer,44), new Uint8Array(inst.exportSelectedWav().buffer,44 + start * 4));
+});
+
+test('legacy eight-row saves keep the old notes and gain eight playable empty rows', () => {
+  const { inst } = loadComponent(FILE);
+  inst.state.pattern = inst.state.pattern.slice(0,8);
+  inst.state.pattern[7][15] = true;
+  inst.normalizeGrid();
+  assert.equal(inst.state.pattern.length,16);
+  assert.equal(inst.state.pattern[7][15],true);
+  assert.ok(inst.state.pattern.slice(8).every(row => row.every(on => !on)));
 });

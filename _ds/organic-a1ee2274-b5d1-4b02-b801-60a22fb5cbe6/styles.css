@@ -1,6 +1,6 @@
 /* Studio Rack — design-system tokens and component classes.
    Source of truth for the look. Retune tokens here; see readme.md. */
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Share+Tech+Mono&family=VT323&display=swap');
+@import url('../../vendor/fonts/faces.css');
 
 :root {
   --color-bg: #121416;
@@ -333,3 +333,5 @@ textarea.input { min-height: 90px; resize: vertical; }
   --color-neutral-300: var(--color-chart-beat);
   --color-neutral-600: #5c5346;
 }
+
+@media (max-width: 600px) { .dc-keys-hint { display: none; } }

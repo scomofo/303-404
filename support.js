@@ -871,13 +871,13 @@
           'Holding Step Loop past its purpose — it repeats only the marked steps; release it to let the bar run past the loop again.',
         ],
         'Week 3': [
-          'Reaching for Drive on every voice — it is a send, and drowning the hats in drive is the classic first sign of an overcooked kit.',
+          'Drive can be switched on for each instrument. Start with one drum and compare at the same listening level.',
           'Assuming an Inst variation rewrites the whole kit — each one replaces a single voice’s circuit model; your pattern always survives the swap.',
           'Tuning BD or SD while the pattern runs — you chase the sweet spot forever. Write the pattern first, then edit sounds with the pattern stopped.',
         ],
         'Week 4': [
           'Clocking a TD-3 from the trigger row while it sits in the wrong sync mode — the box politely ignores every pulse until you tell it to follow them.',
-          'Expecting the trigger row to fire on every step — only the accented rows send a pulse, so program accents deliberately or the 303 never advances.',
+          'Check the trigger output you patched. The dedicated instrument outputs follow their voices. AC has its own assignment.',
           'Tuning the 303 against a busy drum pattern — mute the drums first; chasing pitch against the beat makes every note feel sharp or flat.',
         ],
         'Week 5': [
@@ -888,38 +888,38 @@
       },
       'Behringer Setup Guide.dc.html': {
         'Week 1': [
-          'Grabbing any 3.5 mm or 6.3 mm cable: TD-3 and RD-6 outputs are mono TS — a stereo TRS cable wired as an insert cancels the signal or hums.',
-          'Tapping RD-6 pads that only audition — the pattern must be in Write before the pads program steps; otherwise you rehearse, not record.',
+          'Check the jack labels. The main mix, individual voice outputs and sync jacks serve different purposes. Turn levels down before patching.',
+          'Select an unused pattern in PATTERN WRITE, press START and choose the voice before entering its steps.',
           'Chasing “no kick” with the master volume — each RD-6 voice has its own level; a voice at zero is silent no matter how loud the mix.',
         ],
         'Week 2': [
           'Fixing pitch with Tune before the notes exist — Tune shifts every note together. Write the line first, then tune the box to the track.',
-          'Sliding every step “for the acid sound” — a slide ties into the NEXT note, so a slide on the final step changes nothing at all.',
+          'Listen across the loop boundary. A slide on the final note can connect to the start of the next pattern.',
           'Expecting harder taps to play harder notes — accent is programmed per step and shaped by the Accent amount knob, not by velocity.',
         ],
         'Week 3': [
           'Leaving both boxes on INTERNAL — they drift apart within bars; one box must follow the other before any sync talk means anything.',
-          'Feeding the TD-3 the wrong clock flavor — it follows DIN sync or USB-MIDI clock, not audio pulses; the right port matters more than the right cable.',
+          'Match the TD-3-MO source and rate to the sender. Use TRIG for a compatible analog clock, MIDI for the MIDI input and USB for USB MIDI.',
           'Judging the MO filter with cutoff slammed shut and resonance high — the bass disappears by design; sweep the cutoff up before you evaluate.',
         ],
         'Week 4': [
-          'Nudging the wrong deck — nudge the FOLLOWING deck to align its phase to the master; nudging the master moves the whole floor.',
-          'Stacking corrections: EQ cut plus fader dip at once — one move per problem, or the transition empties out before you notice.',
-          '“Latency” that is really cue mix — hearing the master in the phones while cueing a channel is the most common beginner panic.',
+          'Count a full phrase before switching patterns. Write the intended change above the bar where it belongs.',
+          'Try one performance move at a time. Keep the kick steady while you change the bass filter.',
+          'Rehearse the return from a breakdown. If you miss the cue, keep the current pattern going until the next downbeat.',
         ],
         'Week 5': [
           'Triggering a fill without the right modifier — an engaged fill can record over your pattern instead of playing on top of it.',
           'Chaining patterns that were never saved to their slots — chain mode reads bank order, and an empty slot becomes an unexpected silence.',
-          'Swinging one box only — the TD-3 and RD-6 each carry their own shuffle; mismatched swing feels like sloppy timing.',
+          'Check subdivisions as well as tempo. Listen for a consistent offbeat before adding shuffle.',
         ],
         'Week 6': [
           'Sending external clock while the RD-6 still runs INTERNAL — it silently ignores you and keeps its own time.',
-          'Soft Attack “killing” the kick — removing the click is the feature working; if the kick vanishes in the mix, that is the sound, not a fault.',
-          'Assuming a Pattern Group writes back to the pattern you came from — grouping writes the group slot; save first or lose the original.',
+          'Test Soft Attack on a non-accented TD-3-MO note. Compare it to an accent at the same pitch.',
+          'Write down both group and pattern number. Check the A/B variation on the TD-3-MO before clearing any slot.',
         ],
         'Week 7': [
           'Blaming sync first — most “the boxes won’t talk” cases are one cable in the wrong port or both clocks set to INTERNAL.',
-          'Restoring a backup over the bank you meant to keep — a restore replaces a whole bank, never just one pattern.',
+          'Check the target bank and the restore selection. Back up existing patterns before writing to occupied slots.',
           'Cutting power mid-restore — pattern writes finish fast, but a backup restore interrupted by power-down corrupts the bank.',
         ],
         'Week 8': [
@@ -928,7 +928,7 @@
           'Trusting memory for bank numbers — write the bank on the card; every stage “where is it?” moment was preventable.',
         ],
         'Week 9': [
-          'Transcribing in eights for a 16-step machine — every interesting detail of bar two hides in steps 9–16.',
+          'At sixteenth-note resolution in 4/4, steps 9–16 are beats three and four of the first bar. Bar two begins on step 17.',
           'Leaving accents and slides off the sheet — they carry the groove; a bare grid always plays stiff.',
           'Copying the whole sheet to the box at once — solo each voice and fix one row at a time, or errors hide behind each other.',
         ],
@@ -1014,12 +1014,12 @@
       },
       'MPK Mini MK4 Guide.dc.html': {
         'Week 1': [
-          'A USB-C cable that only charges — the MPK needs data; “pads light up but nothing plays” is usually the cable.',
+          'Use a USB data cable. A charge-only cable can light up the pads without sending MIDI.',
           'MIDI channel mismatch — the pads send on a channel your synth is not listening to; hits flash and stay silent.',
           'Every note at full velocity — the pads respond to touch; practise quiet notes deliberately or dynamics never arrive.',
         ],
         'Week 2': [
-          'Programming drums on the wrong bank — Bank B is a different set of 16 pads; your beat did not vanish, it moved.',
+          'Check the active pad bank. The MPK mini IV has eight physical pads and two banks, A and B.',
           'Quantize as a crutch — fixing every hit flattens the feel; record unquantized first, then quantize only what actually drags.',
           'One-bar loops for an hour — copy bar 1 to bar 2 and change one voice; variation is the lesson, not more density.',
         ],
@@ -1058,17 +1058,17 @@
         'Week 3': [
           'Slicing on decay tails instead of hits — slice at the transient or every slice plays late.',
           'Sixteen slices where eight carry the phrase — fewer, bigger slices play tighter than many tiny ones.',
-          'Chopping before tuning — pitch the sample to the session first, or every slice is out from the start.',
+          'Save a clean source before changing pitch. Check each slice starts on the intended hit after any timing change.',
         ],
         'Week 4': [
           'Motion-recording every parameter in one pass — record one knob’s motion per pass; layered motions fight each other.',
           'Turning a page-2 knob while watching page 1 — the motion lands on a parameter you are not looking at.',
-          'P-locks with no way back — the last locked value carries past the pattern; add a “normal” lock on the downbeat to reset.',
+          'Play the whole loop after recording a parameter change. Check how it sounds when it wraps to step one.',
         ],
         'Week 5': [
-          'Chains that skip the variation you meant — the chain reads patterns in slot order, not in the order you saved them.',
+          'Write down the pattern order and repeats. Play the chain from the beginning before relying on it live.',
           'Song mode as a jail — keep one pattern unchained for the moment the room changes.',
-          'Trusting the live chain to survive editing — save the chain as its own session before a late-night tweak overwrites it.',
+          'On Model:Samples the chain is temporary. Keep a cue sheet so you can rebuild it after a bank change or power cycle.',
         ],
         'Week 6': [
           'Resampling with FX already printed — record dry and add FX on playback, or the take is stuck with them.',
@@ -1081,7 +1081,7 @@
           'One FX on for the whole set — save a slot for the last section only.',
         ],
         'Week 8': [
-          'Exporting only the final mix — keep the stems; the next project starts from them.',
+          'Check the file before closing the session. Export the pattern for a four-bar loop and keep your source sample separately.',
           'Skipping the reflection notes — write what you would cut before the memory of the gig fades.',
           'Deleting sessions to free space — back up first; the capstone is the portfolio.',
         ],
@@ -1105,11 +1105,12 @@
       // Text-entry fields keep every key; checkboxes, buttons and links have no
       // native arrow behavior, so ← → still turn the page there.
       if (tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
-      if (tag === 'INPUT' && target.type !== 'checkbox' && target.type !== 'radio' && target.type !== 'button' && target.type !== 'range') return;
+      if (tag === 'INPUT' && target.type !== 'checkbox' && target.type !== 'button') return;
       // Widget-owned arrow keys: the hybrid performance timeline and the sampler
       // waveform move their own playheads — leave those regions alone.
       if (typeof target.closest === 'function' &&
-          (target.closest('[data-performance-timeline]') || target.closest('[data-sampler-waveform]'))) return;
+          (target.closest('[data-performance-timeline]') || target.closest('[data-sampler-waveform]') ||
+           target.closest('[role="slider"],[role="grid"],[role="radiogroup"],audio,video'))) return;
       if (event.key === 'ArrowRight') { event.preventDefault(); inst.goNext(); }
       else if (event.key === 'ArrowLeft') { event.preventDefault(); inst.goBack(); }
     }
@@ -1171,11 +1172,14 @@
         }
       }
       // ── per-week "common mistakes" callout at the foot of the step card ──
-      const card = doc.querySelector('main .card');
+      // A restored-session notice can also be a card. Attach guidance to the
+      // actual lesson, so dismissing the notice keeps the guidance visible.
+      const card = Array.from(doc.querySelectorAll('main .card')).find(el => el.querySelector('h1, h2')) ||
+        doc.querySelector('main .card');
       const mistakes = (COURSE_COMMON_MISTAKES[courseId] || {})[step.weekTag];
       const wantKey = mistakes ? courseId + '|' + step.weekTag : '';
       const box = card ? card.querySelector('.dc-common-mistakes') : null;
-      if (!mistakes) {
+      if (!card || !mistakes) {
         if (box && box.__dcChrome) box.remove();
       } else if (!box || !box.__dcChrome || box.dataset.weekKey !== wantKey) {
         if (box) box.remove();
@@ -1197,11 +1201,32 @@
         next.append(label, list);
         card.appendChild(next);
       }
+      const summary = doc.getElementById('course-check-summary');
+      if (card && step.kind === 'complete') {
+        const { checked, total, pending, optionalChecked, optionalTotal } = inst.checklistProgress();
+        const section = doc.createElement('div');
+        section.id = 'course-check-summary';
+        const counts = doc.createElement('p');
+        counts.textContent = checked + ' of ' + total + ' tasks checked' +
+          (optionalTotal ? ' · Optional scratch drills ' + optionalChecked + ' of ' + optionalTotal : '');
+        section.appendChild(counts);
+        if (pending !== -1) {
+          const button = doc.createElement('button');
+          button.className = 'btn btn-primary';
+          button.type = 'button';
+          button.textContent = 'Continue with the first unchecked task';
+          button.onclick = () => inst.goToStep(pending);
+          section.appendChild(button);
+        }
+        if (summary) summary.remove();
+        card.appendChild(section);
+      } else if (summary) summary.remove();
       // ── one-time footer hint for the keyboard navigation ──
       const footer = doc.querySelector('footer');
       if (footer && !footer.__dcKeysHint) {
         footer.__dcKeysHint = true;
         const hint = doc.createElement('span');
+        hint.className = 'dc-keys-hint';
         hint.setAttribute('style', 'font-size:11px;opacity:.55;align-self:center;order:1;');
         hint.textContent = 'Keyboard: ← → moves between steps';
         footer.insertBefore(hint, footer.lastElementChild);
@@ -1303,6 +1328,10 @@
         this.goToStep(this.state.step - 1);
       }
       restart() {
+        if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+          const imports = this.persistenceKey === '303-404/sample-circuit/v1' ? ' This also deletes all stored sampler imports and temporary bounces.' : '';
+          if (!window.confirm('Reset this course and its saved progress?' + imports)) return;
+        }
         this.stopEngines();
         this.onRestart();
         this.setState(this.initialState());
@@ -1325,7 +1354,24 @@
       }
 
       // ── checklist & cables ──
+      optionalStep(step) {
+        return this.persistenceKey === '303-404/ddj-flx4/v1' && step.weekTag === 'Week 9';
+      }
+      checklistProgress() {
+        let checked = 0, total = 0, optionalChecked = 0, optionalTotal = 0, pending = -1;
+        this.STEPS.forEach((step, index) => {
+          const count = step.items?.length || 0;
+          const done = (this.state.checks[step.id] || []).slice(0, count).filter(value => value === true).length;
+          if (this.optionalStep(step)) { optionalChecked += done; optionalTotal += count; }
+          else {
+            checked += done; total += count;
+            if (pending < 0 && done < count) pending = index;
+          }
+        });
+        return { checked, total, pending, optionalChecked, optionalTotal };
+      }
       toggleCheck(stepId, idx) {
+        if (!this.state.checks[stepId]?.[idx]) globalThis.DCActivity?.mark();
         this.setState((s) => {
           const arr = (s.checks[stepId] || []).slice();
           arr[idx] = !arr[idx];
@@ -1413,15 +1459,44 @@
         }
         return out;
       }
-      saveProgress() {
+      progressWarning(message) {
+        if (typeof document === 'undefined' || !document.body?.appendChild) return;
+        const previous = document.getElementById('course-save-warning');
+        if (previous) previous.remove();
+        if (!message) return;
+        const box = document.createElement('aside');
+        box.id = 'course-save-warning';
+        box.setAttribute('role', 'alert');
+        box.style.cssText = 'position:sticky;top:0;z-index:100;background:#ffe5b4;color:#191919;padding:12px;line-height:1.5';
+        box.textContent = message + ' ';
+        const retry = document.createElement('button');
+        retry.textContent = 'Retry save';
+        retry.onclick = () => this.saveProgress(true);
+        box.appendChild(retry);
+        document.body.prepend(box);
+      }
+      saveProgress(automatic = false) {
         if (!this.persistenceKey) return;
         try {
-          localStorage.setItem(this.persistenceKey, JSON.stringify({
-            version: this.persistenceVersion,
-            savedAt: Date.now(),
-            state: this.snapshotForPersist(),
-          }));
+          const state = this.snapshotForPersist(), snapshot = JSON.stringify(state);
+          // A clean tab must never refresh the timestamp or overwrite a newer save on hide.
+          if (snapshot === this.__lastSavedSnapshot && (automatic || this.__persistRaw !== null)) return true;
+          const current = localStorage.getItem(this.persistenceKey);
+          if (current !== this.__persistRaw || this.__unreadableSave) {
+            this.progressWarning(this.__unreadableSave
+              ? 'This course save is unreadable or uses a different version. Your changes are only in this tab.'
+              : 'Another tab changed this course. Your edits are only in this tab. Copy any changes you need before reloading the newer save.');
+            return false;
+          }
+          const raw = JSON.stringify({ version: this.persistenceVersion, savedAt: Date.now(), state });
+          localStorage.setItem(this.persistenceKey, raw);
+          this.__persistRaw = raw;
+          this.__lastSavedSnapshot = snapshot;
+          this.progressWarning('');
+          return true;
         } catch (e) {
+          this.progressWarning('Course progress could not be saved. Check browser storage or free some space, then retry.');
+          return false;
         }
       }
       saveProgressSoon() {
@@ -1429,7 +1504,7 @@
         if (this.__persistTimer) clearTimeout(this.__persistTimer);
         this.__persistTimer = setTimeout(() => {
           this.__persistTimer = null;
-          this.saveProgress();
+          this.saveProgress(true);
         }, 250);
       }
       loadProgress() {
@@ -1437,6 +1512,8 @@
         let raw = null;
         try {
           raw = localStorage.getItem(this.persistenceKey);
+          this.__persistRaw = raw;
+          this.__unreadableSave = raw !== null;
         } catch (e) {
           return {};
         }
@@ -1449,6 +1526,7 @@
         }
         if (!parsed || parsed.version !== this.persistenceVersion) return {};
         if (!parsed.state || typeof parsed.state !== 'object' || Array.isArray(parsed.state)) return {};
+        this.__unreadableSave = false;
         let allowed = {};
         try {
           allowed = this.initialState ? this.initialState() : {};
@@ -1470,9 +1548,12 @@
           const checks = {};
           if (out.checks && typeof out.checks === 'object' && !Array.isArray(out.checks)) {
             for (const step of this.STEPS || []) {
-              if (!step.items || !Object.prototype.hasOwnProperty.call(out.checks, step.id)) continue;
-              const values = out.checks[step.id];
-              if (Array.isArray(values)) checks[step.id] = values.slice(0, step.items.length).map(value => value === true);
+              for (const [key, count] of [[step.id, step.items?.length], [step.id + ':watch', step.watch?.length],
+                  [step.id + ':milestone', step.milestone ? 1 : 0]]) {
+                if (!count || !Object.prototype.hasOwnProperty.call(out.checks, key)) continue;
+                const values = out.checks[key];
+                if (Array.isArray(values)) checks[key] = values.slice(0, count).map(value => value === true);
+              }
             }
           }
           out.checks = checks;
@@ -1483,7 +1564,11 @@
       clearProgress() {
         if (!this.persistenceKey) return;
         try {
-          if (typeof localStorage !== 'undefined') localStorage.removeItem(this.persistenceKey);
+          if (typeof localStorage !== 'undefined' && localStorage.getItem(this.persistenceKey) === this.__persistRaw) {
+            localStorage.removeItem(this.persistenceKey);
+            this.__persistRaw = null;
+            this.__unreadableSave = false;
+          }
         } catch (e) {
         }
       }
@@ -1521,7 +1606,7 @@
         if (this.__persistWrapped) return;
         this.__persistWrapped = true;
         const orig = this.setState.bind(this);
-        this.__persistSnapshot = JSON.stringify(this.snapshotForPersist());
+        this.__lastSavedSnapshot = this.__persistSnapshot = JSON.stringify(this.snapshotForPersist());
         this.setState = (patch, cb) => {
           orig(patch, () => {
             try {
@@ -1543,14 +1628,14 @@
                   clearTimeout(this.__persistTimer);
                   this.__persistTimer = null;
                 }
-                this.saveProgress();
+                this.saveProgress(true);
               } catch (e) {
               }
             };
             window.addEventListener('pagehide', this.__persistHideHook);
             if (typeof document !== 'undefined' && document.addEventListener) {
               this.__persistVisHook = () => {
-                if (document.hidden) this.saveProgress();
+                if (document.hidden) this.saveProgress(true);
               };
               document.addEventListener('visibilitychange', this.__persistVisHook);
             }
@@ -1567,7 +1652,7 @@
           clearTimeout(this.__persistTimer);
           this.__persistTimer = null;
         }
-        if (this.__persistWrapped) this.saveProgress();
+        if (this.__persistWrapped) this.saveProgress(true);
         try {
           if (typeof window !== 'undefined' && window.removeEventListener && this.__persistHideHook) {
             window.removeEventListener('pagehide', this.__persistHideHook);
@@ -2014,9 +2099,9 @@
   }
 
   // src/cdn.ts
-  var REACT_URL = "https://unpkg.com/react@18.3.1/umd/react.production.min.js";
+  var REACT_URL = "./vendor/react.production.min.js";
   var REACT_SRI = "sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z";
-  var REACT_DOM_URL = "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js";
+  var REACT_DOM_URL = "./vendor/react-dom.production.min.js";
   var REACT_DOM_SRI = "sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1";
   var BABEL_URL = "https://unpkg.com/@babel/standalone@7.29.0/babel.min.js";
   var BABEL_SRI = "sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y";

@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for unpkg React/Babel is enforced in support.js cdnScriptFor(). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
+<!-- Runtime uses new Function + inline template/styles, so unsafe-eval/inline are required. SRI for local React and optional Babel is enforced in support.js cdnScriptFor(). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://unpkg.com;">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>Sample &amp; Circuit Guide — Groovebox / Sampler Curriculum</title>
+<script src="./practice-activity.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -17,6 +18,22 @@
 <style>
   a{color:var(--color-accent);} a:hover{color:var(--color-accent-700);}
   canvas{touch-action:none;}
+  .sample-stack{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;overflow-wrap:anywhere}
+  .sample-row{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+  .sample-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:var(--space-2)}
+  .sample-note{font-size:14px;line-height:1.55;margin:0}
+  .sample-pads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+  .sample-steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+  .sample-pads button{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px;font:inherit;font-size:13px;border:1px solid var(--color-divider);border-radius:var(--radius-md);background:var(--color-bg);color:var(--color-text);cursor:pointer}
+  .sample-pads button[aria-pressed=true]{background:var(--color-accent);color:var(--color-bg)}
+  .sample-pads button:disabled{opacity:.5;cursor:default}
+  .sample-stack summary{cursor:pointer;font-weight:600;padding-block:8px}
+  .sample-stack input,.sample-stack select{max-width:100%;accent-color:var(--color-accent);padding:6px;font:inherit}
+  .sample-stack input[type=number],.sample-stack select{border:1px solid var(--color-divider);border-radius:var(--radius-sm);background:var(--color-bg);color:var(--color-text)}
+  .sample-stack input[type=file]{font-size:13px}
+  .sample-stack .btn{max-width:100%;white-space:normal;height:auto;min-height:40px}
+  @media(max-width:740px){.sample-pads{grid-template-columns:repeat(4,minmax(0,1fr))}.sample-steps{grid-template-columns:repeat(8,minmax(0,1fr))}}
+  @media(max-width:430px){.sample-steps{grid-template-columns:repeat(4,minmax(0,1fr))}.sample-steps button{aspect-ratio:auto!important;min-height:42px}}
 </style>
 </helmet>
 
@@ -41,17 +58,19 @@
 
       <sc-if value="{{ resumeAvailable }}" hint-placeholder-val="{{ false }}">
         <div class="card elev-sm" style="padding:var(--space-4);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);border-left:4px solid var(--color-accent-600);font-size:14px;">
-          <div><strong>Session restored</strong> · Your last lesson, checklists and patterns are ready.</div>
+          <div><strong>Session restored</strong> · Your saved lessons and grid are ready. Temporary imports and bounces last until reload.</div>
           <button type="button" class="btn btn-secondary" onclick="{{ clearResumeNotice }}" style="white-space:nowrap;">Dismiss</button>
         </div>
       </sc-if>
 
+      <sc-if value="{{ status }}" hint-placeholder-val="{{ false }}">
+        <div role="status" aria-live="polite" class="sample-note" style="position:sticky;top:0;z-index:2;background:var(--color-accent-100);padding:var(--space-3);overflow-wrap:anywhere;max-height:20vh;overflow:auto;"><button type="button" onclick="{{ dismissStatus }}" class="btn btn-ghost" style="float:right;">Dismiss message</button>{{ status }}</div>
+      </sc-if>
       <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
         <div class="card elev-sm" style="padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-5);">
           <div><h1 style="margin:0;">Sample &amp; Circuit Guide</h1><h3 style="margin:6px 0 0;font-weight:400;color:var(--color-accent-700);">Groovebox / Sampler Curriculum</h3></div>
-          <p style="margin:0;line-height:1.6;">An eight-week, computer-light course for Novation Circuit Tracks / Rhythm, Elektron Model:Samples, Roland SP-404MKII, or the browser sampler below. Treat the sampler as a band in a box: slice, sequence, resample, arrange and perform.</p>
-          <div><h4 style="margin:0 0 8px;">By Week 8 you will be able to</h4><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;"><li>Import, organise and safely gain-stage samples.</li><li>Auto-slice and manually refine a break.</li><li>Record with or without quantisation and preserve human feel.</li><li>Chain eight or more patterns into a complete arrangement.</li><li>Resample internal audio and export a stereo WAV.</li><li>Perform a three-track mini-set with live mutes and FX moves.</li></ul></div>
-          <div class="card" style="padding:var(--space-4);background:var(--color-accent-100);"><strong>Original sample pack:</strong> all 15 cards are generated locally by this page. No third-party recording is downloaded, embedded or redistributed.</div>
+          <p style="margin:0;line-height:1.6;">Build a four-bar groove from a sound you chop yourself. In eight weeks you’ll audition samples, move slice markers, sequence a beat and keep your own stereo WAV. Start with 15 sounds generated here or import one you have permission to use.</p>
+          <div class="card" style="padding:var(--space-4);background:var(--color-accent-100);">Use the browser lab for every exercise. Select a gear route in a lesson for Circuit Tracks, Circuit Rhythm, Model:Samples or SP-404MKII. For a full song, take the exported sections to a DAW or record a hardware performance.</div>
           <button type="button" class="btn btn-primary" onclick="{{ goNext }}" style="align-self:flex-start;">Start Week 1 →</button>
         </div>
       </sc-if>
@@ -66,33 +85,113 @@
           <p style="margin:0;line-height:1.6;">{{ currentStep.body }}</p>
           <div style="display:flex;flex-direction:column;gap:12px;"><sc-for list="{{ currentStep.items }}" as="item" hint-placeholder-count="3"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;"><input type="checkbox" checked="{{ item.checked }}" onchange="{{ item.toggle }}" style="margin-top:4px;width:18px;height:18px;accent-color:var(--color-accent);flex:none;" /><span style="{{ item.textStyle }}font-size:14.5px;line-height:1.5;">{{ item.text }}</span></label></sc-for></div>
 
-          <sc-if value="{{ currentStep.showSliceBank }}" hint-placeholder-val="{{ false }}">
-            <section aria-label="Slice Bank" style="display:flex;flex-direction:column;gap:var(--space-4);border-top:1px solid var(--color-divider);padding-top:var(--space-5);">
-              <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;"><div><span class="tag tag-accent-2">Slice Bank</span><h3 style="margin:8px 0 0;">15 original browser-generated sounds</h3></div><label class="btn btn-secondary" style="cursor:pointer;">Import audio<input type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,audio/wav,audio/aiff,audio/mpeg" onchange="{{ importSample }}" style="position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);" /></label></div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;"><sc-for list="{{ sliceCards }}" as="card" hint-placeholder-count="15"><button type="button" onclick="{{ card.select }}" aria-pressed="{{ card.pressed }}" style="{{ card.style }}"><span style="font-size:11px;opacity:.65;">{{ card.id }}</span><span style="font-weight:700;">{{ card.title }}</span><span style="font-size:11px;opacity:.7;">{{ card.meta }}</span></button></sc-for></div>
-              <div class="card" style="padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);background:var(--color-accent-100);">
-                <div style="display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;"><div><strong>{{ selectedCard.title }}</strong><div style="font-size:12px;opacity:.72;">{{ selectedCard.provenance }}</div></div><span class="tag tag-neutral">{{ selectedCard.tempoLabel }}</span></div>
-                <canvas data-sampler-waveform="true" width="800" height="180" aria-label="{{ selectedCard.waveformLabel }} — click to drag markers, or press Enter to select markers with keyboard (left/right arrows to move, up/down to adjust, Enter to deselect)" tabIndex="0" onpointerdown="{{ waveformPointerDown }}" onpointermove="{{ waveformPointerMove }}" onpointerup="{{ waveformPointerUp }}" onpointercancel="{{ waveformPointerUp }}" onkeydown="{{ waveformKeydown }}" style="width:100%;height:180px;border:1px solid var(--color-divider);border-radius:var(--radius-md);background:var(--color-bg);cursor:ew-resize;"></canvas>
-                <div style="display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;"><label style="font-size:13px;">Sensitivity <input type="range" min="0" max="100" value="{{ sensitivity }}" oninput="{{ setSensitivity }}" aria-label="Auto-slice sensitivity" /></label><button type="button" class="btn btn-secondary" onclick="{{ autoSlice }}">Auto-slice</button><button type="button" class="btn btn-secondary" onclick="{{ resample }}">Resample</button><button type="button" class="btn btn-primary" onclick="{{ exportWav }}">Export WAV</button></div>
-                <div role="status" aria-live="polite" style="min-height:18px;font-size:12px;opacity:.82;">{{ status }}</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;"><sc-for list="{{ slicePads }}" as="pad" hint-placeholder-count="8"><button type="button" onclick="{{ pad.play }}" aria-label="{{ pad.ariaLabel }}" style="{{ pad.style }}"><span style="font-size:11px;opacity:.65;">{{ pad.number }}</span><span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;">{{ pad.label }}</span></button></sc-for></div>
+          <div class="sample-stack sample-note">
+            <label>Practice route
+              <select value="{{ device }}" onchange="{{ chooseDevice }}">
+                <option value="browser">Browser</option>
+                <option value="rhythm">Circuit Rhythm</option>
+                <option value="tracks">Circuit Tracks</option>
+                <option value="elektron">Model:Samples</option>
+                <option value="roland">SP-404MKII</option>
+              </select>
+            </label>
+            <sc-if value="{{ route }}" hint-placeholder-val="{{ false }}">
+              <aside class="sample-stack" style="background:var(--color-accent-100);border-radius:var(--radius-md);padding:var(--space-3);">
+                <strong>On your device</strong>
+                <div>{{ route.tip }}</div>
+                <a href="{{ route.href }}" target="_blank" rel="noopener noreferrer">{{ route.label }}</a>
+              </aside>
+            </sc-if>
+          </div>
+          <sc-if value="{{ currentStep.showPatternGrid }}" hint-placeholder-val="{{ false }}">
+            <section class="sample-stack" aria-label="Slice Bank" style="border-top:1px solid var(--color-divider);padding-top:var(--space-4);">
+              <div class="sample-row"><span class="tag tag-accent-2">Slice Bank</span>
+                <strong>{{ selectedCard.title }}</strong><span class="tag tag-neutral">{{ selectedCard.tempoLabel }}</span>
+              </div>
+              <p class="sample-note">{{ selectedCard.provenance }}</p>
+              <div class="sample-row">
+                <button type="button" class="btn btn-primary" onclick="{{ preview }}" disabled="{{ importBusy }}">Play sample</button>
+                <button type="button" class="btn btn-secondary" onclick="{{ stopAll }}">Stop all</button>
+                <button type="button" class="btn btn-secondary" onclick="{{ exportWav }}" disabled="{{ importBusy }}">Export selected sample</button>
+                <sc-if value="{{ imported }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" class="btn btn-secondary" onclick="{{ forget }}" disabled="{{ importBusy }}">Remove this import</button>
+                </sc-if>
+              </div>
+              <details>
+                <summary>Choose a sound · 15 slots</summary>
+                <div class="sample-cards"><sc-for list="{{ sliceCards }}" as="card" hint-placeholder-count="15">
+                  <button type="button" onclick="{{ card.select }}" aria-pressed="{{ card.pressed }}" disabled="{{ importBusy }}" style="{{ card.style }}">
+                    <span style="font-size:11px;">{{ card.id }}</span><strong>{{ card.title }}</strong><span style="font-size:12px;">{{ card.meta }}</span>
+                  </button>
+                </sc-for></div>
+              </details>
+              <details class="sample-note">
+                <summary>Import audio and manage storage</summary>
+                <div class="sample-stack">
+                  <p class="sample-note">Imports stay on this device. By default, they disappear on reload. Enable storage below to keep the files, names and markers in this browser. Remove this import restores the original card. Start Over clears all saved imports in this guide.</p>
+                  <p class="sample-note">Files fill free slots from the selected card, skipping previous imports. WAV, MP3 and AIFF decoding depends on the browser. Try a PCM WAV if a file fails.</p>
+                  <label><input type="checkbox" checked="{{ keepImports }}" onchange="{{ changeKeep }}" disabled="{{ importBusy }}" /> Keep new imports in this browser</label>
+                  <label>Import audio <input type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,audio/wav,audio/aiff,audio/mpeg" onchange="{{ importSample }}" disabled="{{ importBusy }}" /></label>
+                </div>
+              </details>
+              <details open="{{ currentStep.bankOpen }}">
+                <summary>Slice editor and tone print</summary>
+                <div class="sample-stack">
+                  <canvas data-sampler-waveform="true" width="800" height="140" aria-label="{{ selectedCard.waveformLabel }} — Enter to select, left or right to change marker, up or down to adjust, Enter to deselect" tabIndex="0" onpointerdown="{{ waveformPointerDown }}" onpointermove="{{ waveformPointerMove }}" onpointerup="{{ waveformPointerUp }}" onpointercancel="{{ waveformPointerUp }}" onkeydown="{{ waveformKeydown }}" style="width:100%;height:140px;border:1px solid var(--color-divider);border-radius:var(--radius-md);background:var(--color-bg);cursor:ew-resize;"></canvas>
+                  <div class="sample-row">
+                    <label class="sample-note">Sensitivity {{ sensitivity }} <input type="range" min="0" max="100" value="{{ sensitivity }}" oninput="{{ setSensitivity }}" aria-label="Auto-slice sensitivity" /></label>
+                    <button type="button" class="btn btn-secondary" onclick="{{ autoSlice }}" disabled="{{ importBusy }}">Auto-slice</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ equal8 }}">8 equal slices</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ equal16 }}">16 equal slices</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ resetSlices }}">Reset markers</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ resample }}" disabled="{{ importBusy }}">Print tone to pad</button>
+                  </div>
+                </div>
+              </details>
+              <div class="sample-pads"><sc-for list="{{ slicePads }}" as="pad" hint-placeholder-count="8">
+                <button type="button" onclick="{{ pad.play }}" disabled="{{ pad.empty }}" aria-label="{{ pad.ariaLabel }}" aria-pressed="{{ pad.pressed }}"><span>{{ pad.number }}</span><strong>{{ pad.label }}</strong></button>
+              </sc-for></div>
+              <div class="sample-row">
+                <button type="button" class="btn btn-secondary" onclick="{{ exportPad }}" disabled="{{ importBusy }}">Export pad {{ padNumber }} WAV</button>
+                <sc-if value="{{ hasSecondPage }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-secondary" onclick="{{ nextPage }}">{{ pageLabel }}</button></sc-if>
               </div>
             </section>
-          </sc-if>
-
-          <sc-if value="{{ currentStep.showPatternGrid }}" hint-placeholder-val="{{ false }}">
-            <section aria-label="Tempo grid" style="display:flex;flex-direction:column;gap:var(--space-3);border-top:1px solid var(--color-divider);padding-top:var(--space-5);">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;"><div><span class="tag tag-accent">Pattern Lab</span><h3 style="margin:8px 0 0;">16-step tempo grid</h3></div><label style="font-size:13px;">Tempo <input type="number" min="40" max="240" onchange="{{ setTempo }}" aria-label="Pattern tempo in BPM" style="width:76px;padding:8px;" /> BPM</label></div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;"><sc-for list="{{ trackPads }}" as="pad" hint-placeholder-count="8"><button type="button" onclick="{{ pad.select }}" aria-pressed="{{ pad.pressed }}" style="{{ pad.style }}">Pad {{ pad.number }}</button></sc-for></div>
-              <div style="display:grid;grid-template-columns:repeat(16,minmax(30px,1fr));gap:5px;overflow-x:auto;padding-bottom:4px;"><sc-for list="{{ patternSteps }}" as="cell" hint-placeholder-count="16"><button type="button" onclick="{{ cell.toggle }}" aria-label="{{ cell.ariaLabel }}" aria-pressed="{{ cell.pressed }}" style="{{ cell.style }}">{{ cell.number }}</button></sc-for></div>
-              <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;"><button type="button" class="btn btn-primary" onclick="{{ toggleTransport }}">{{ transportLabel }}</button><button type="button" class="btn btn-secondary" onclick="{{ clearPattern }}">Clear pattern</button></div>
-              <p style="font-size:12px;opacity:.72;margin:0;">The grid schedules sixteenth notes against the audio clock. Changing BPM stops and re-triggers the scheduler so the next bar uses the new tempo.</p>
+            <section class="sample-stack" aria-label="Tempo grid" style="border-top:1px solid var(--color-divider);padding-top:var(--space-4);">
+              <div class="sample-row">
+                <span class="tag tag-accent">Pattern Lab</span><strong>{{ selectedLabel }}</strong>
+                <label>Tempo <input type="number" min="40" max="240" value="{{ tempo }}" onchange="{{ editTempo }}" onblur="{{ setTempo }}" onkeydown="{{ tempoKey }}" aria-label="Pattern tempo in BPM" style="width:72px;" /> BPM</label>
+              </div>
+              <p class="sample-note">Tap a pad above to hear and select its row. Each step is a sixteenth note. The same grid follows you between sounds. Unavailable rows stay silent.</p>
+              <div class="sample-steps"><sc-for list="{{ patternSteps }}" as="cell" hint-placeholder-count="16"><button type="button" onclick="{{ cell.toggle }}" aria-label="{{ cell.ariaLabel }}" aria-pressed="{{ cell.pressed }}" style="{{ cell.style }}">{{ cell.number }}</button></sc-for></div>
+              <div class="sample-row">
+                <button type="button" class="btn btn-primary" onclick="{{ toggleTransport }}" disabled="{{ importBusy }}">{{ transportLabel }}</button>
+                <button type="button" class="btn btn-secondary" onclick="{{ clearPattern }}">Clear pattern</button>
+                <sc-if value="{{ canUndoClear }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-secondary" onclick="{{ undoClear }}">Undo clear</button></sc-if>
+              </div>
+              <p class="sample-note"><strong>{{ patternSummary }}</strong><br />The one-bar grid repeats four times. Export cuts tails at the end and reduces peaks if needed. Add a hit to enable bounce and export.</p>
+              <div class="sample-row">
+                <button type="button" class="btn btn-secondary" onclick="{{ bounce }}" disabled="{{ !canBounce }}">Bounce pattern to new pad</button>
+                <button type="button" class="btn btn-primary" onclick="{{ exportPattern }}" disabled="{{ !canBounce }}">Export pattern WAV</button>
+              </div>
             </section>
+            <sc-if value="{{ hasBounces }}" hint-placeholder-val="{{ false }}">
+              <section class="sample-stack" aria-label="Bounce pads">
+                <strong>Bounce pads · Download to keep</strong>
+                <p class="sample-note">These four pads are temporary. They disappear on reload. Playing a pad stops the grid and other pads.</p>
+                <sc-for list="{{ bounces }}" as="take" hint-placeholder-count="1">
+                  <div class="sample-row">
+                    <button type="button" class="btn btn-primary" onclick="{{ take.play }}">Play {{ take.label }}</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ take.download }}">Download WAV</button>
+                    <button type="button" class="btn btn-secondary" onclick="{{ take.remove }}">Remove pad</button>
+                  </div>
+                </sc-for>
+              </section>
+            </sc-if>
           </sc-if>
         </div>
       </sc-if>
 
-      <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}"><div class="card elev-sm" style="padding:var(--space-8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-4);"><h2 style="margin:0;">Your sampler is a band in a box.</h2><p style="margin:0;max-width:58ch;opacity:.85;">You can slice, sequence, resample, arrange, perform and export a complete sampler-based track. Save your three-minute WAV and your self-assessment notes together.</p><button type="button" class="btn btn-primary" onclick="{{ restart }}">Start Over</button></div></sc-if>
+      <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}"><div class="card elev-sm" style="padding:var(--space-8);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-4);"><h2 style="margin:0;">You’ve reached the last lesson.</h2><p style="margin:0;max-width:58ch;">Try one final listen. Export four bars, play the WAV outside this page and write down one change for your next take. Download any bounce pads before leaving.</p><p>Start Over clears your checks, pattern, markers, bounce pads and all imports saved in this browser for this guide.</p><button type="button" class="btn btn-primary" onclick="{{ restart }}">Start Over</button></div></sc-if>
     </div>
   </main>
 
@@ -129,49 +228,60 @@ class SamplerEngine {
     return copy;
   }
 
+  // Visual peaks and playback share a deterministic source. Editing a marker
+  // changes where we read the sound, never where the original hits occur.
+  static synthesize(card, ch, data) {
+    var seed = (card.seed || 1) + ch;
+    var random = function () { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) / 4294967295) * 2 - 1; };
+    var notes = card.notes;
+    var eventIndex = 0;
+    for (var i = 0; i < data.length; i += 1) {
+      var t = i / card.sampleRate, v = 0;
+      if (card.generator === 'kick' || card.generator === 'sub') {
+        var phase = 2 * Math.PI * (card.generator === 'kick' ? 52 : 43) * t;
+        v = Math.sin(phase + 18 * Math.exp(-t * 25)) * Math.exp(-t * (card.generator === 'kick' ? 10 : 2.5));
+      } else if (card.generator === 'snare' || card.generator === 'clap') {
+        v = random() * Math.exp(-t * (card.generator === 'clap' ? 7 : 13)) * 0.7 + Math.sin(2 * Math.PI * 180 * t) * Math.exp(-t * 18) * 0.25;
+      } else if (card.generator === 'ride' || card.generator === 'dust') {
+        v = random() * Math.exp(-t * (card.generator === 'ride' ? 1.8 : 16)) * (card.generator === 'dust' ? 0.18 : 0.5);
+      } else if (notes) {
+        for (var n = 0; n < notes.length; n += 1) v += Math.sin(2 * Math.PI * notes[n] * t + ch * 0.06 * n) / notes.length;
+        v *= Math.min(1, t * 8) * Math.min(1, (card.duration - t) * 3) * 0.42;
+      } else if (card.generator === 'reese') {
+        v = (Math.sin(2 * Math.PI * 55 * t) + Math.sin(2 * Math.PI * 55.7 * t)) * 0.28;
+      } else {
+        while (card.events[eventIndex + 1] && t >= card.events[eventIndex + 1].start) eventIndex++;
+        var event = card.events[eventIndex], dt = t - event.start;
+        if (event.voice === 'Hat') v = random() * Math.exp(-dt * 38) * 0.38;
+        else if (event.voice === 'Snare' || event.voice === 'Ghost') {
+          v = random() * Math.exp(-dt * 16) * (event.voice === 'Ghost' ? 0.14 : 0.42);
+        } else if (card.generator === 'congaLoop') {
+          var pitch = event.voice === 'Low' ? 155 : event.voice === 'High' ? 244 : 194;
+          v = (Math.sin(2 * Math.PI * pitch * dt) * 0.46 + (event.voice === 'Slap' ? random() * 0.35 : 0))
+            * Math.exp(-dt * (event.voice === 'Open' ? 8 : 19));
+        } else v = Math.sin(2 * Math.PI * (58 + 90 * Math.exp(-dt * 25)) * dt) * Math.exp(-dt * 11) * 0.62;
+      }
+      var edge = Math.min(1, i / 64, (data.length - 1 - i) / 64);
+      data[i] = Math.max(-0.96, Math.min(0.96, v * edge));
+    }
+    return data;
+  }
+
+  static peaks(data) {
+    var points = [], bins = Math.min(384, data.length);
+    for (var i = 0; i < bins; i++) {
+      var peak = 0, end = Math.floor((i + 1) * data.length / bins);
+      for (var j = Math.floor(i * data.length / bins); j < end; j++) peak = Math.max(peak, Math.abs(data[j]));
+      points.push(peak);
+    }
+    return points;
+  }
+
   createGenerated(card) {
     if (this.buffers.has(card.id)) return this.buffers.get(card.id);
-    var rate = card.sampleRate;
-    var length = Math.max(1, Math.round(card.duration * rate));
-    var buffer = this.ctx.createBuffer(2, length, rate);
-    var seed = card.seed || 1;
-    var random = function () { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) / 4294967295) * 2 - 1; };
-    var bpm = card.originalBpm || 120;
-    var beat = 60 / bpm;
-    var hits = card.slices.map(function (slice) { return slice.start; });
-    for (var ch = 0; ch < 2; ch += 1) {
-      var data = buffer.getChannelData(ch);
-      for (var i = 0; i < length; i += 1) {
-        var t = i / rate;
-        var v = 0;
-        if (card.generator === 'kick' || card.generator === 'sub') {
-          var phase = 2 * Math.PI * (card.generator === 'kick' ? 52 : 43) * t;
-          v = Math.sin(phase + 18 * Math.exp(-t * 25)) * Math.exp(-t * (card.generator === 'kick' ? 10 : 2.5));
-        } else if (card.generator === 'snare' || card.generator === 'clap') {
-          v = random() * Math.exp(-t * (card.generator === 'clap' ? 7 : 13)) * 0.7 + Math.sin(2 * Math.PI * 180 * t) * Math.exp(-t * 18) * 0.25;
-        } else if (card.generator === 'hat' || card.generator === 'ride' || card.generator === 'dust') {
-          v = random() * Math.exp(-t * (card.generator === 'ride' ? 1.8 : 16)) * (card.generator === 'dust' ? 0.18 : 0.5);
-        } else if (card.generator === 'pad' || card.generator === 'vocal') {
-          var notes = card.generator === 'vocal' ? [220,330,495] : [110,130.81,164.81,196];
-          for (var n = 0; n < notes.length; n += 1) v += Math.sin(2 * Math.PI * notes[n] * t + ch * 0.06 * n) / notes.length;
-          v *= Math.min(1, t * 8) * Math.min(1, (card.duration - t) * 3) * 0.42;
-        } else if (card.generator === 'reese') {
-          v = (Math.sin(2 * Math.PI * 55 * t) + Math.sin(2 * Math.PI * 55.7 * t)) * 0.28;
-        } else {
-          for (var h = 0; h < hits.length; h += 1) {
-            var dt = t - hits[h];
-            if (dt >= 0 && dt < Math.min(0.32, beat * 0.48)) {
-              var isSnare = h % 4 === 2;
-              v += isSnare ? random() * Math.exp(-dt * 16) * 0.42 : Math.sin(2 * Math.PI * (58 + 90 * Math.exp(-dt * 25)) * dt) * Math.exp(-dt * 11) * 0.62;
-            }
-          }
-          if (card.generator === 'congaLoop') v += Math.sin(2 * Math.PI * (170 + 45 * Math.sin(2 * Math.PI * t / beat)) * t) * 0.16;
-          if (card.generator === 'hatLoop') v += random() * Math.pow(Math.max(0, Math.cos(Math.PI * t / (beat / 2))), 24) * 0.17;
-        }
-        var edge = Math.min(1, i / 64, (length - 1 - i) / 64);
-        data[i] = Math.max(-0.96, Math.min(0.96, v * Math.max(0, edge)));
-      }
-    }
+    if (card.sourceType !== 'original_synthesis') throw new Error('Reload the imported file before playing it.');
+    var buffer = this.ctx.createBuffer(2, Math.round(card.duration * card.sampleRate), card.sampleRate);
+    for (var ch = 0; ch < 2; ch++) SamplerEngine.synthesize(card, ch, buffer.getChannelData(ch));
     this.buffers.set(card.id, buffer);
     return buffer;
   }
@@ -183,11 +293,14 @@ class SamplerEngine {
     var windowSize = Math.max(64, Math.round(buffer.sampleRate * 0.005));
     var threshold = 0.08 + (100 - sensitivity) * 0.006;
     var starts = [0];
-    var last = 0;
-    for (var i = windowSize; i < data.length - windowSize; i += windowSize) {
+    // Look for a rise, not every loud window of a sustained sound.
+    var previous = 0;
+    for (var i = 0; i < data.length - windowSize; i += windowSize) {
       var peak = 0;
       for (var j = i; j < i + windowSize; j += 1) peak = Math.max(peak, Math.abs(data[j] || 0));
-      if (peak >= threshold && (i - last) / buffer.sampleRate >= 0.05) { starts.push(i / buffer.sampleRate); last = i; }
+      var time = i / buffer.sampleRate;
+      if (peak >= threshold && peak > previous * 1.7 && time - starts[starts.length - 1] >= 0.05) starts.push(time);
+      previous = Math.max(peak, previous * 0.8);
       if (starts.length === 16) break;
     }
     return starts.map(function (start, index) {
@@ -200,15 +313,57 @@ class SamplerEngine {
     var buffer = this.createGenerated(card);
     var slice = card.slices[index];
     if (!slice) throw new RangeError('Slice ' + (index + 1) + ' does not exist.');
+    var startAt = when === undefined ? this.ctx.currentTime : when;
+    this.playBuffer(buffer, startAt, slice.start, slice.end - slice.start);
+    this.lastTrigger = { cardId:card.id, pad:index + 1, offset:slice.start, duration:slice.end - slice.start, when:startAt };
+    return this.lastTrigger;
+  }
+
+  playBuffer(buffer, when, offset, duration) {
     var source = this.ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(this.ctx.destination);
     this.activeSources.add(source);
-    source.onended = function () { this.activeSources.delete(source); }.bind(this);
-    var startAt = when === undefined ? this.ctx.currentTime : when;
-    source.start(startAt, slice.start, slice.end - slice.start);
-    this.lastTrigger = { cardId:card.id, pad:index + 1, offset:slice.start, duration:slice.end - slice.start, when:startAt };
-    return this.lastTrigger;
+    source.onended = () => this.activeSources.delete(source);
+    source.start(when === undefined ? this.ctx.currentTime : when, offset || 0, duration || buffer.duration);
+  }
+
+  // The realtime scheduler and offline mixer both visit the same pads. A
+  // missing slice is silent, even if a different card had a hit on that row.
+  forEachHit(card, pattern, col, visit) {
+    card.slices.forEach(function (slice, pad) {
+      if (pattern[pad] && pattern[pad][col]) visit(pad, slice);
+    });
+  }
+
+  renderPattern(card, pattern, bpm) {
+    var source = this.createGenerated(card), rate = source.sampleRate;
+    var step = 60 / bpm / 4, length = Math.round(rate * step * 64);
+    var out = this.ctx.createBuffer(2, length, rate), hits = 0;
+    for (var i = 0; i < 64; i++) {
+      var at = Math.round(i * step * rate);
+      this.forEachHit(card, pattern, i % 16, function (pad, slice) {
+        var start = Math.round(slice.start * rate);
+        var count = Math.min(length - at, Math.round(slice.end * rate) - start, source.length - start);
+        for (var ch = 0; ch < 2; ch++) {
+          var input = source.getChannelData(Math.min(ch, source.numberOfChannels - 1));
+          var output = out.getChannelData(ch);
+          for (var f = 0; f < count; f++) output[at + f] += input[start + f];
+        }
+        hits++;
+      });
+    }
+    if (!hits) throw new Error('Add a hit to an available pad before bouncing this pattern.');
+    var left = out.getChannelData(0), right = out.getChannelData(1), peak = 0;
+    for (var j = 0; j < length; j++) peak = Math.max(peak, Math.abs(left[j]), Math.abs(right[j]));
+    if (!peak) throw new Error('These slices are silent. Try a different pad.');
+    // Retain stereo balance and exact bar length. Fade the final millisecond.
+    var level = Math.min(1, 0.96 / peak);
+    for (var k = 0; k < length; k++) {
+      var gain = level * Math.min(1, (length - k - 1) / (rate * 0.001));
+      left[k] *= gain; right[k] *= gain;
+    }
+    return out;
   }
 
   stopAll() {
@@ -292,8 +447,8 @@ class SamplerEngine {
 class Component extends DCCourseLogic {
   persistenceKey = '303-404/sample-circuit/v1';
   persistenceVersion = 1;
-  makePattern() { return Array.from({ length:8 }, function () { return Array(16).fill(false); }); }
-  initialState() { return { step:0, dialogOpen:false, checks:{}, selectedCardId:'SL-001', sensitivity:70, selectedTrack:0, pattern:this.makePattern(), tempo:120, playing:false, playCol:-1, status:'', sliceEdits:{}, selectedSliceIndex:null }; }
+  makePattern() { return Array.from({ length:16 }, function () { return Array(16).fill(false); }); }
+  initialState() { return { step:0, dialogOpen:false, checks:{}, selectedCardId:'SL-001', sensitivity:70, selectedTrack:0, pattern:this.makePattern(), tempo:120, playing:false, playCol:-1, status:'', sliceEdits:{}, selectedSliceIndex:null, keepImports:false, importBusy:false, device:'browser' }; }
   state = this.initialState();
 
   constructor(props) {
@@ -304,19 +459,54 @@ class Component extends DCCourseLogic {
     this.sampler = null;
     this.dragSliceIndex = null;
     this.sequences = {};
+    this.bounces = [];
+    this.cleared = null;
+    this.generation = 0;
+    this.tempoDraft = null;
+    this.PERSIST_OMIT.add('keepImports');
+    this.PERSIST_OMIT.add('importBusy');
     this.enablePersistence();
+    this.normalizeGrid();
     this.applySliceEdits();
-    this.importsRestore = this.restoreImports();
+    this.state.importBusy = typeof indexedDB !== 'undefined';
+    this.importsRestore = this.restoreImports()
+      .catch(() => this.setState({ status:'Could not restore saved imports. Open this course again to retry.' }))
+      .finally(() => { if (this.state.importBusy) this.setState({ importBusy:false }); });
   }
+
+  normalizeGrid() {
+    var saved = this.state;
+    // Older saves carry eight rows. Keep them in place and add the second bank.
+    var rows = Array.isArray(saved.pattern) ? saved.pattern : [];
+    saved.pattern = this.makePattern().map((row, p) => row.map((_, i) => !!(rows[p] && rows[p][i] === true)));
+    if (!Number.isInteger(saved.selectedTrack) || saved.selectedTrack < 0 || saved.selectedTrack >= 16) saved.selectedTrack = 0;
+    if (!Number.isFinite(saved.tempo) || saved.tempo < 40 || saved.tempo > 240) saved.tempo = 120;
+  }
+
   stopEngines() { this.stopTransport(); }
-  onRestart() { this.SLICE_CARDS = this.buildSliceCards(); this.sampler = null; this.clearStoredImports(); }
+  onRestart() {
+    this.generation++;
+    this.tempoDraft = null;
+    this.bounces = [];
+    this.cleared = null;
+    this.SLICE_CARDS = this.buildSliceCards();
+    this.sampler = null;
+    this.clearStoredImports().then(ok => {
+      if (ok === false && typeof indexedDB !== 'undefined') this.setState({ status:'Could not delete stored imports. Check browser permissions and try Start Over again.' });
+    });
+  }
 
   // Slice boundaries live on the card objects, not in state, so a saved pattern
   // would otherwise reload against default slices and collapse onto pad 1.
   // Edits to bundled (generated) cards are mirrored into `sliceEdits`; edits to
   // imported cards are written back to the import store, next to the audio.
   rememberSlices(card) {
-    if (card.sourceType === 'user_import') { this.saveStoredImportSlices(card); return; }
+    if (card.sourceType === 'user_import') {
+      if (card.stored) this.saveStoredImportSlices(card).then(ok => {
+        if (!ok) this.setState({ status:'Could not save these markers. Download the pattern before leaving.' });
+      });
+      return;
+    }
     if (card.sourceType !== 'original_synthesis') return;
     var entry = { slices:card.slices.map(function (sl) { return { start:sl.start, end:sl.end, label:sl.label }; }),
       autoSliced:!!card.autoSliced, algorithm:card.algorithm || null, sensitivity:card.sensitivity === undefined ? null : card.sensitivity };
@@ -327,7 +517,14 @@ class Component extends DCCourseLogic {
     if (!edits || typeof edits !== 'object') return;
     this.SLICE_CARDS.forEach(function (card) {
       var entry = edits[card.id], slices = entry && entry.slices;
-      if (card.sourceType !== 'original_synthesis' || !Array.isArray(slices) || !slices.length) return;
+      if (card.sourceType !== 'original_synthesis' || !Array.isArray(slices) || !slices.length || slices.length > 16) return;
+      // Legacy loops rounded their duration, and Pocket Funk used 4.2 seconds.
+      // Keep each marker's relative place when moving to an exact number of beats.
+      var legacy = { 'SL-001':4.2, 'SL-006':3.53, 'SL-008':3.43, 'SL-009':4.36, 'SL-011':1.88 };
+      var old = legacy[card.id];
+      if (old && slices[slices.length - 1] && slices[slices.length - 1].end === old) {
+        slices = slices.map(sl => sl && ({ ...sl, start:sl.start * card.duration / old, end:sl.end * card.duration / old }));
+      }
       var valid = slices.every(function (sl, i) {
         return sl && typeof sl.start === 'number' && typeof sl.end === 'number' && sl.start >= 0 && sl.end <= card.duration + 1e-6
           && sl.end - sl.start >= 0.005 - 1e-9 && (i === 0 ? sl.start === 0 : Math.abs(sl.start - slices[i - 1].end) < 1e-6);
@@ -352,7 +549,7 @@ class Component extends DCCourseLogic {
       try { request = indexedDB.open('303-404/sample-circuit-imports', 1); } catch (e) { resolve(null); return; }
       request.onupgradeneeded = function () { request.result.createObjectStore('imports', { keyPath:'id' }); };
       request.onsuccess = function () { resolve(request.result); };
-      request.onerror = function () { resolve(null); };
+      request.onerror = request.onblocked = function () { resolve(null); };
     });
     return this._importDbPromise;
   }
@@ -366,74 +563,101 @@ class Component extends DCCourseLogic {
       request.onerror = function () { resolve(out); };
     });
   }
-  async saveStoredImport(record) {
-    var db = await this.importDb();
-    if (!db) return false;
-    return new Promise(function (resolve) {
-      var tx = db.transaction('imports', 'readwrite');
-      tx.objectStore('imports').put(record);
-      tx.oncomplete = function () { resolve(true); };
-      tx.onerror = function () { resolve(false); };
+  async updateImportStore(change) {
+    try {
+      var db = await this.importDb();
+      if (!db) return false;
+      return await new Promise(function (resolve) {
+        var tx = db.transaction('imports', 'readwrite');
+        tx.oncomplete = () => resolve(true);
+        tx.onabort = tx.onerror = () => resolve(false);
+        change(tx.objectStore('imports'), tx);
+      });
+    } catch (_) { return false; }
+  }
+
+  saveStoredImport(record) {
+    // An open tab may have claimed this slot since the last restore.
+    return this.updateImportStore(store => store.add(record));
+  }
+  saveStoredImportSlices(card) {
+    var slices = card.slices.map(sl => ({ start:sl.start, end:sl.end, label:sl.label }));
+    return this.updateImportStore((store, tx) => {
+      var request = store.get(card.id);
+      request.onsuccess = () => {
+        var saved = request.result;
+        if (!saved || saved.token !== card.token) { tx.abort(); return; }
+        store.put({ ...saved, slices, autoSliced:card.autoSliced, algorithm:card.algorithm, sensitivity:card.sensitivity });
+      };
     });
   }
-  async saveStoredImportSlices(card) {
-    var records = await this.readStoredImports();
-    var record = null;
-    for (var i = 0; i < records.length; i += 1) if (records[i].id === card.id) record = records[i];
-    if (!record) return;
-    record.slices = card.slices.map(function (sl) { return { start:sl.start, end:sl.end, label:sl.label }; });
-    record.autoSliced = !!card.autoSliced; record.algorithm = card.algorithm || null; record.sensitivity = card.sensitivity === undefined ? null : card.sensitivity;
-    record.duration = card.duration; record.sampleRate = card.sampleRate;
-    await this.saveStoredImport(record);
+  clearStoredImports() {
+    return this.updateImportStore(store => store.clear());
   }
-  async clearStoredImports() {
-    var db = await this.importDb();
-    if (!db) return;
-    return new Promise(function (resolve) {
-      var tx = db.transaction('imports', 'readwrite');
-      tx.objectStore('imports').clear();
-      tx.oncomplete = function () { resolve(); };
-      tx.onerror = function () { resolve(); };
+  deleteStoredImport(card) {
+    return this.updateImportStore((store, tx) => {
+      var request = store.get(card.id);
+      request.onsuccess = () => {
+        if (request.result && request.result.token !== card.token) { tx.abort(); return; }
+        store.delete(card.id);
+      };
     });
   }
-  // Rebuild imported cards from the store after a refresh. Runs once from the
-  // constructor; a stored file that no longer decodes (or is under 5 ms)
-  // leaves the generated card in place rather than breaking the bank.
+  async forgetSelected() {
+    var card = this.selectedCard(), index = this.SLICE_CARDS.indexOf(card);
+    if (card.sourceType !== 'user_import' || this.state.importBusy) return;
+    this.stopTransport();
+    this.setState({ importBusy:true });
+    if (card.stored && !(await this.deleteStoredImport(card))) {
+      this.setState({ importBusy:false, status:'Could not remove this saved file. Reload the page and try again.' });
+      return;
+    }
+    this.sampler.buffers.delete(card.id);
+    this.SLICE_CARDS[index] = this.buildSliceCards()[index];
+    this.applySliceEdits();
+    this.bounces = this.bounces.filter(b => b.source !== card);
+    this.setState({ selectedTrack:0, selectedSliceIndex:null, status:'Removed the imported sample and its temporary bounces. The original card is back.', importBusy:false });
+  }
+
+  applyImport(card, record, buffer, stored) {
+    var duration = buffer.length / buffer.sampleRate;
+    Object.assign(card, {
+      title:record.name || 'Imported sample', duration, sampleRate:buffer.sampleRate,
+      sourceType:'user_import', originalBpm:null, bpmConfirmed:false, bitDepth:16,
+      license:'User-provided; rights not verified', stored, token:record.token,
+      waveform:SamplerEngine.peaks(buffer.getChannelData(0)), slices:this.validImportSlices(record.slices, duration),
+      autoSliced:!!record.autoSliced, algorithm:record.algorithm || null, sensitivity:record.sensitivity ?? null,
+      provenance:'User-imported local file. ' + (stored ? 'Stored in this browser until removed or site data is cleared.' : 'Temporary. Download your work before leaving.')
+    });
+  }
+
   async restoreImports() {
-    var records = await this.readStoredImports();
-    if (!records.length) return 0;
-    var sampler;
-    try { sampler = this.ensureSampler(); } catch (e) { return 0; }
-    var restored = 0;
-    for (var i = 0; i < records.length; i += 1) {
-      var record = records[i];
-      var card = null;
-      for (var j = 0; j < this.SLICE_CARDS.length; j += 1) if (this.SLICE_CARDS[j].id === record.id) card = this.SLICE_CARDS[j];
+    var generation = this.generation, records = await this.readStoredImports();
+    if (generation !== this.generation) return 0;
+    if (!records.length) {
+      if (!this.selectedCard().slices[this.state.selectedTrack]) this.setState({ selectedTrack:0 });
+      return 0;
+    }
+    var sampler = this.ensureSampler(), restored = 0;
+    for (var record of records) {
+      var card = this.SLICE_CARDS.find(c => c.id === record.id);
       if (!card || !record.bytes) continue;
       try {
         var buffer = await sampler.loadSampleBytes(record.bytes, card.id);
-        var duration = buffer.length / buffer.sampleRate;
-        if (duration < 0.005) { sampler.buffers.delete(card.id); continue; }
-        card.title = record.name || card.title;
-        card.duration = duration;
-        card.sampleRate = buffer.sampleRate;
-        card.sourceType = 'user_import';
-        card.originalBpm = null;
-        card.bpmConfirmed = false;
-        card.license = 'User-provided; rights not verified';
-        card.waveform = this.waveformFromBuffer(buffer);
-        card.slices = this.validImportSlices(record.slices, duration);
-        card.autoSliced = !!record.autoSliced; card.algorithm = record.algorithm || null; card.sensitivity = record.sensitivity === undefined ? null : record.sensitivity;
-        card.provenance = 'User-imported local file: ' + (record.name || '') + '. Stored in this browser, so it is still here after a refresh.';
-        restored += 1;
-      } catch (e) { /* A stored file that no longer decodes leaves the generated card in place. */ }
+        if (generation !== this.generation) return 0;
+        if (buffer.duration < 0.005) { sampler.buffers.delete(card.id); continue; }
+        this.applyImport(card, record, buffer, true);
+        restored++;
+      } catch (_) { /* Preserve the original generated card if decoding fails. */ }
     }
-    if (restored) this.setState({ status:'Restored ' + restored + ' imported sample' + (restored === 1 ? '' : 's') + ' from this browser.' }, this.drawWaveform.bind(this));
+    var status = 'Restored ' + restored + ' imported sample' + (restored === 1 ? '' : 's') + ' from this browser.';
+    if (restored !== records.length) status += ' Some saved files could not be decoded.';
+    this.setState({ status, selectedTrack:this.selectedCard().slices[this.state.selectedTrack] ? this.state.selectedTrack : 0 });
     return restored;
   }
   validImportSlices(slices, duration) {
     var fallback = [{ index:0, start:0, end:duration, label:'Imported' }];
-    if (!Array.isArray(slices) || !slices.length) return fallback;
+    if (!Array.isArray(slices) || !slices.length || slices.length > 16) return fallback;
     var valid = slices.every(function (sl, i) {
       return sl && typeof sl.start === 'number' && typeof sl.end === 'number' && sl.start >= 0 && sl.end <= duration + 1e-6
         && sl.end - sl.start >= 0.005 - 1e-9 && (i === 0 ? sl.start === 0 : Math.abs(sl.start - slices[i - 1].end) < 1e-6);
@@ -444,37 +668,44 @@ class Component extends DCCourseLogic {
 
   makeSlices(count, duration, labels) {
     var width = duration / count;
-    return Array.from({ length:count }, function (_, i) { return { index:i, start:Number((i * width).toFixed(4)), end:Number(((i + 1) * width).toFixed(4)), label:(labels && labels[i]) || ('Slice ' + (i + 1)) }; });
-  }
-
-  makeWaveform(seed) {
-    var points = [], x = seed || 1;
-    for (var i = 0; i < 96; i += 1) { x = (x * 1664525 + 1013904223) >>> 0; points.push(Number((0.12 + (x / 4294967295) * 0.82).toFixed(3))); }
-    return points;
+    return Array.from({ length:count }, function (_, i) { return { index:i, start:i * width, end:i + 1 === count ? duration : (i + 1) * width, label:(labels && labels[i]) || ('Slice ' + (i + 1)) }; });
   }
 
   buildSliceCards() {
     var self = this;
     var raw = [
-      ['SL-001','Pocket Funk Break',82,16,4.2,8,'breakLoop',101,['Kick','Hat','Snare','Hat','Kick','Ghost','Snare','Hat']],
+      ['SL-001','Pocket Funk Break',82,16,240/82,8,'breakLoop',101,['Kick','Hat','Snare','Hat','Kick','Ghost','Snare','Hat']],
       ['SL-002','Classic House Kick',null,24,0.8,1,'kick',102,['Kick']],
       ['SL-003','Deep Sub Bass',null,16,1.6,1,'sub',103,['Sub']],
       ['SL-004','Bright Machine Snare',null,16,0.7,1,'snare',104,['Snare']],
       ['SL-005','Chord Pad (Amin7)',100,24,4.8,4,'pad',105,['Attack','Bloom','Hold','Tail']],
-      ['SL-006','Breakbeat Lab',136,16,3.53,8,'breakLoop',106,['Kick','Snare','Hat','Kick','Ghost','Snare','Kick','Hat']],
+      ['SL-006','Breakbeat Lab',136,16,480/136,8,'breakLoop',106,['Kick','Snare','Hat','Kick','Ghost','Snare','Kick','Hat']],
       ['SL-007','Dust & Crackle Texture',null,16,2.0,1,'dust',107,['Texture']],
-      ['SL-008','Reese Bass Loop',140,24,3.43,4,'reese',108,['A','B','C','D']],
-      ['SL-009','Synthetic Conga Loop',110,16,4.36,8,'congaLoop',109,['Low','High','Low','Slap','Low','High','Open','Slap']],
+      ['SL-008','Reese Bass Loop',140,24,480/140,4,'reese',108,['A','B','C','D']],
+      ['SL-009','Synthetic Conga Loop',110,16,480/110,8,'congaLoop',109,['Low','High','Low','Slap','Low','High','Open','Slap']],
       ['SL-010','Long Ride Cymbal',null,16,2.8,1,'ride',110,['Ride']],
-      ['SL-011','Formant Ahh Chop',128,16,1.88,4,'vocal',111,['Ah','Eh','Oh','Tail']],
+      ['SL-011','Formant Ahh Chop',128,16,240/128,4,'vocal',111,['Ah','Eh','Oh','Tail']],
       ['SL-012','Closed Hat Loop',120,16,2.0,8,'hatLoop',112,['Hat 1','Hat 2','Hat 3','Hat 4','Hat 5','Hat 6','Hat 7','Hat 8']],
       ['SL-013','Gated Clap',null,24,0.9,1,'clap',113,['Clap']],
       ['SL-014','Deep 808-Style Kick',null,16,1.2,1,'kick',114,['Kick']],
       ['SL-015','Ambient Pad (C Major)',null,24,6.0,1,'pad',115,['Pad']]
     ];
     return raw.map(function (r) {
-      var isLoop = r[2] !== null;
-      return { id:r[0], title:r[1], sourceType:'original_synthesis', originalBpm:r[2], bpmConfirmed:isLoop, bitDepth:r[3], sampleRate:48000, duration:r[4], slices:self.makeSlices(r[5], r[4], r[8]), autoSliced:isLoop, algorithm:isLoop ? 'transient_detection' : null, sensitivity:isLoop ? 70 : null, waveform:self.makeWaveform(r[7]), generator:r[6], seed:r[7], provenance:'Generated locally by the Sample & Circuit engine; no external recording.', license:'Repository original' };
+      r[4] = Math.round(r[4] * 48000) / 48000;
+      var slices = self.makeSlices(r[5], r[4], r[8]), peaks;
+      return {
+        id:r[0], title:r[1], sourceType:'original_synthesis', originalBpm:r[2], bpmConfirmed:r[2] !== null,
+        bitDepth:r[3], sampleRate:48000, duration:r[4], slices:slices, autoSliced:false, algorithm:null, sensitivity:null,
+        events:Object.freeze(slices.map(sl => Object.freeze({ start:sl.start, voice:sl.label.split(' ')[0] }))),
+        notes:r[6] === 'vocal' ? [220,330,495] : r[6] !== 'pad' ? null :
+          r[0] === 'SL-015' ? [130.81,164.81,196] : [110,130.81,164.81,196],
+        get waveform() {
+          if (!peaks) peaks = SamplerEngine.peaks(SamplerEngine.synthesize(this, 0, new Float32Array(Math.round(this.duration * this.sampleRate))));
+          return peaks;
+        },
+        set waveform(value) { peaks = value; },
+        generator:r[6], seed:r[7], provenance:'Generated locally in this browser. No external recording.', license:'Repository original'
+      };
     });
   }
 
@@ -483,62 +714,62 @@ class Component extends DCCourseLogic {
     var lesson = function (id, week, day, title, body, items, widget) { return { id:id, kind:'content', weekTag:W(week), title:'Day ' + day + ': ' + title, body:body, items:items.map(function (text) { return { text:text }; }), widget:widget || null }; };
     return [
       { id:'overview', kind:'overview', weekTag:'Overview', title:'Course Overview', navLabel:'Course Overview' },
-      { id:'w1-intro', kind:'weekintro', weekTag:W(1), navLabel:'Week Overview', title:'Week 1: Power, Routing & the Empty Canvas', objective:'Get sound out of the box, protect headroom and understand the path from a pad to the speakers.' },
-      lesson('w1-d1',1,1,'Power and wiring','Connect power, headphones and speakers before raising any level.', ['Use the correct power supply or supported battery mode.','Connect headphones or monitors with the master level down.','Raise track, master and speaker levels in that order; keep meters out of the red.']),
-      lesson('w1-d2',1,2,'Reset, firmware and track types','Start from a known state and identify what each track controls.', ['Back up anything important before a factory reset.','Install only the firmware published for your exact hardware model.','Identify sample, synth and MIDI tracks on your device.']),
-      lesson('w1-d3',1,3,'Load the starter pack','Use the original Slice Bank in the browser or export your own captures for hardware.', ['Open every Slice Bank card and read its tempo and bit-depth metadata.','On hardware, place imported files in one clearly named project folder.','Leave source BPM blank for one-shots instead of inventing a tempo.'],'sliceBank'),
-      lesson('w1-d4',1,4,'Play one-shots','Learn pad response with a kick, snare and hat.', ['Play pads softly and firmly to hear velocity.','Balance kick, snare and hat without clipping.','Practice alternating hands while keeping relaxed wrists.'],'sliceBank'),
-      lesson('w1-d5',1,5,'Milestone: first beat','Record a one-bar four-on-the-floor beat.', ['Kick on beats 1, 2, 3 and 4.','Snare on beats 2 and 4; hats on eighth notes.','Confirm playback is steady and free of clicks or clipping.'],'patternGrid'),
+      { id:'w1-intro', kind:'weekintro', weekTag:W(1), navLabel:'Week Overview', title:'Week 1: From a pad to a beat', objective:'Get sound safely, choose a source and build a one-bar beat.' },
+      lesson('w1-d1',1,1,'Power and wiring','Turn the listening level down before connecting headphones or monitors. Start in the browser or follow the gear notes below.', ['Check the output device and headphone connection.','Choose Pocket Funk Break and press Play sample.','Raise the listening level gradually. If silent, check the tab mute and audio output.'],'sliceBank'),
+      lesson('w1-d2',1,2,'Find your signal path','A pad plays one region of a sound. A lit step schedules that region on the beat.', ['Compare the full sample with pad 1.','Find the line marking the start of pad 2.','With hardware, back up your work before updating firmware. In the browser, check the storage options before importing.'],'sliceBank'),
+      lesson('w1-d3',1,3,'Load the starter pack','The original sounds are ready in the Slice Bank. The displayed bit depth is for export. Imported files use 16-bit output.', ['Compare a one-shot with a loop.','Find a loop with a named tempo.','Return to Pocket Funk Break and choose Reset markers for the next exercise.'],'sliceBank'),
+      lesson('w1-d4',1,4,'Play one-shots','Use the original Pocket Funk markers. The browser plays a fixed level per slice. Velocity-sensitive hardware can vary level with touch.', ['Play pads 1, 2 and 3.','Identify the kick, hat and snare.','Alternate hands and keep your wrists relaxed.'],'sliceBank'),
+      lesson('w1-d5',1,5,'Milestone: first beat','One bar has 16 steps. Choose Pocket Funk Break with its original markers. Select each pad row before toggling steps.', ['Put pad 1 on steps 1, 5, 9 and 13.','Add pad 3 on 5 and 13. Try pad 2 on 3, 7, 11 and 15.','Press Play. If the mix sounds crowded, remove one hat.'],'patternGrid'),
 
-      { id:'w2-intro', kind:'weekintro', weekTag:W(2), navLabel:'Week Overview', title:'Week 2: Step Sequencing vs. Real-Time Recording', objective:'Use quantisation deliberately without erasing human feel.' },
-      lesson('w2-d1',2,1,'Step sequencing','Enter notes on a 16-step grid, then add available flams — a soft grace hit landing a breath before the main hit — or ratchets, where one step fires several hits inside its own slot.', ['Program the main kick and snare on the grid.','Add hats on alternating steps.','Try one ratchet or flam and listen for crowding.'],'patternGrid'),
-      lesson('w2-d2',2,2,'Real-time recording','Compare a live pad take with sixteenth-note quantisation.', ['Record one pass without quantisation.','Duplicate it and quantise the copy to sixteenths.','Describe which version feels better and why.'],'patternGrid'),
-      lesson('w2-d3',2,3,'Erase and undo','Distinguish a reversible edit from clearing a whole track.', ['Erase one note without stopping playback.','Undo and confirm the note returns.','Locate erase-track and avoid it during a live take.']),
-      lesson('w2-d4',2,4,'Shuffle and swing','Move the off-beats later without moving the downbeats.', ['Start at 50 percent swing.','Raise swing gradually toward 70 percent.','Stop before kick and snare timing becomes unstable.']),
-      lesson('w2-d5',2,5,'Milestone: human funk beat','Record two bars with quiet ghost snares.', ['Play ghost notes at visibly lower velocity.','Quantise the kick and main snare only.','Keep the ghost notes unquantised and confirm the groove remains audible.'],'patternGrid'),
+      { id:'w2-intro', kind:'weekintro', weekTag:W(2), navLabel:'Week Overview', title:'Week 2: Playing versus programming', objective:'Hear how fixed sixteenths differ from hand-played timing.' },
+      lesson('w2-d1',2,1,'Step sequencing','One fast repeat can lift a phrase. Start with your Week 1 beat.', ['Count the four beats.','Play a snare on step 13.','Try another on step 14 and listen for crowding.'],'patternGrid'),
+      lesson('w2-d2',2,2,'Real-time playing','Pad taps are live auditions. The browser grid stores only programmed sixteenths. On hardware with live recording, try a pass with quantisation off.', ['Tap a pattern by hand.','Program its closest sixteenth-note version.','Describe which rhythm you prefer and why.'],'patternGrid'),
+      lesson('w2-d3',2,3,'Erase and restore a hit','Each step toggles. Clear pattern removes every row, including rows hidden by a shorter sample.', ['Note a lit step.','Switch it off during playback.','Switch it on again and listen for its return.'],'patternGrid'),
+      lesson('w2-d4',2,4,'Timing and swing','Swing delays alternating subdivisions. The browser uses straight steps. Compare against a hand-played shuffle or use swing on your device.', ['Play steady eighth notes.','Tap a long-short rhythm by hand.','Check that beats 1 and 3 stay in place.'],'patternGrid'),
+      lesson('w2-d5',2,5,'Milestone: ghost snare','The original Pocket Funk pad 6 is a quieter snare. Try one before the main backbeat.', ['Check pad 6 against pad 3.','Put pad 6 on step 12 before the snare on 13.','Toggle the quiet hit and describe the difference.'],'patternGrid'),
 
-      { id:'w3-intro', kind:'weekintro', weekTag:W(3), navLabel:'Week Overview', title:'Week 3: Chopping & Slicing Breaks', objective:'Turn a generated break into eight playable, editable slices.' },
-      lesson('w3-d1',3,1,'Auto-slicing','Use transient sensitivity to propose slice markers.', ['Load Pocket Funk Break.','Compare low, medium and high sensitivity.','Reject any marker that creates a slice shorter than 5 ms.'],'sliceBank'),
-      lesson('w3-d2',3,2,'Manual slicing','Drag markers while listening for clean attacks and tails.', ['Move a marker to the start of a transient.','Leave enough tail to avoid an abrupt cut.','Confirm adjacent slices still meet with no overlap or gap.'],'sliceBank'),
-      lesson('w3-d3',3,3,'Pad mapping','Verify slice one maps to pad one and continues in order.', ['Play all eight pads from left to right.','Name each slice by its strongest sound.','Correct any empty or misordered slice.'],'sliceBank'),
-      lesson('w3-d4',3,4,'Re-pitching','Use a single slice as raw material for a bass phrase.', ['Choose a kick or tonal slice.','Transpose it across the available pad range on hardware.','Keep the lowest note clear rather than excessively sub-heavy.'],'sliceBank'),
-      lesson('w3-d5',3,5,'Milestone: chopped pattern','Rearrange a break into a distinct one-bar phrase.', ['Trigger a new Kick → Snare → Hat → Kick order.','Record the order as Pattern 1.','Confirm the result is recognisably different from the source.'],'patternGrid'),
+      { id:'w3-intro', kind:'weekintro', weekTag:W(3), navLabel:'Week Overview', title:'Week 3: Chopping and slicing breaks', objective:'Turn a break into eight playable slices.' },
+      lesson('w3-d1',3,1,'Auto-slicing','Auto-slice looks for rises in level. With no clear attack it falls back to equal regions.', ['Load Pocket Funk Break.','Compare low and high sensitivity.','Use 8 equal slices to start with a regular grid.'],'sliceBank'),
+      lesson('w3-d2',3,2,'Manual slicing','Drag a marker to the first peak. With a keyboard, press Enter on the waveform, use left or right to choose a marker and up or down to move it.', ['Listen to both neighbouring pads.','Leave enough tail for a clean cut.','Check that the next attack starts on time.'],'sliceBank'),
+      lesson('w3-d3',3,3,'Pad mapping','Use 8 equal slices. Compare the numbered pads with the waveform.', ['Play all eight pads.','Describe the strongest sound in each.','Move a marker if a pad misses its attack.'],'sliceBank'),
+      lesson('w3-d4',3,4,'Find a bass sound','Compare a short kick with Deep Sub Bass. If your hardware supports pitching a sample, transpose it and compare the length.', ['Audition both cards at a low level.','Listen for the pitch falling.','Choose the cleaner tail for a bass phrase.'],'sliceBank'),
+      lesson('w3-d5',3,5,'Milestone: chopped pattern','Select Pocket Funk Break and reset its markers. Export any earlier grid you want to keep before clearing it.', ['Put kick, snare, hat and kick on steps 1, 5, 9 and 13 respectively.','Play the programmed bar.','Compare it with Play sample.'],'patternGrid'),
 
-      { id:'w4-intro', kind:'weekintro', weekTag:W(4), navLabel:'Week Overview', title:'Week 4: Motion Recording & Parameter Locks', objective:'Create controlled movement that repeats reliably.' },
-      lesson('w4-d1',4,1,'Filter sweeps','Record a four-bar cutoff movement.', ['Compare smooth motion recording with stepped automation.','Keep resonance below an uncomfortable peak.','Replay twice and confirm the sweep repeats.']),
-      lesson('w4-d2',4,2,'Pitch envelopes','Automate pitch on selected bass steps.', ['Lock one step above the root.','Use a short envelope for a percussive result.','Check that the following step returns to its stored pitch.']),
-      lesson('w4-d3',4,3,'Send effects','Create a delay throw without washing out the whole pattern.', ['Raise delay only on the final snare.','Leave the kick send low or off.','Set feedback so the echo decays before the next phrase.']),
-      lesson('w4-d4',4,4,'LFO movement','Route a slow LFO to pan or volume.', ['Start with shallow depth.','Listen in headphones for uncomfortable hard panning.','Match the LFO period to the phrase.']),
-      lesson('w4-d5',4,5,'Milestone: four-bar build','Combine a rising filter and final-snare delay throw.', ['Move cutoff from roughly 200 Hz toward 10 kHz over four bars.','Place the delay throw on the last snare only.','Confirm repeat playback is identical and free of crackle.']),
+      { id:'w4-intro', kind:'weekintro', weekTag:W(4), navLabel:'Week Overview', title:'Week 4: Creating movement', objective:'Use placement and tone to change a repeated phrase. Try automation on supported hardware.' },
+      lesson('w4-d1',4,1,'A change of colour','Tone print adds soft saturation and a high-frequency roll-off where offline processing is available. Try recording a cutoff sweep on hardware with automation.', ['Choose a bright sound.','Print tone to a pad.','Compare it with Play sample at a comfortable level.'],'sliceBank'),
+      lesson('w4-d2',4,2,'Accents by substitution','Use the soft and strong snares of Pocket Funk. On a device with parameter locks, try changing the pitch of one hit.', ['Reset Pocket Funk markers.','Alternate pad 3 and pad 6.','Check the stronger snare still leads.'],'patternGrid'),
+      lesson('w4-d3',4,3,'An echo by hand','Repeat a snare with its quieter partner. On hardware you can try a short delay send instead.', ['Place the main snare on 13.','Put the quiet snare on 15.','Leave room for the next downbeat.'],'patternGrid'),
+      lesson('w4-d4',4,4,'Pulse and space','Make a repeated pulse with a deliberate gap. Try a slow volume LFO if your device offers one.', ['Space four hits evenly.','Remove the last one.','Listen twice for the shape of the gap.'],'patternGrid'),
+      lesson('w4-d5',4,5,'Milestone: four-bar build','Compare a sparse groove with a denser version. Bounce each to its own temporary pad.', ['Bounce the sparse grid.','Add a final snare pickup and bounce again.','Play both pads in turn and download the one you prefer.'],'patternGrid'),
 
-      { id:'w5-intro', kind:'weekintro', weekTag:W(5), navLabel:'Week Overview', title:'Week 5: Pattern Chaining & Song Mode', objective:'Build a dependable structure beyond a one-bar loop.' },
-      lesson('w5-d1',5,1,'Pattern duplication','Create four related patterns from one groove.', ['Pattern 2 adds hats.','Pattern 3 removes the kick.','Pattern 4 becomes the breakdown.'],'patternGrid'),
-      lesson('w5-d2',5,2,'Manual chaining','Launch patterns on phrase boundaries.', ['Count four bars before each change.','Queue the next pattern without double-triggering.','Recover by returning to Pattern 1 on a downbeat.']),
-      lesson('w5-d3',5,3,'Song or chain mode','Program eight pattern slots to play automatically.', ['Use your device chain or song mode.','Repeat sections intentionally rather than duplicating by accident.','Play the chain twice and compare transitions.']),
-      lesson('w5-d4',5,4,'Mute states','Store which tracks are active in each section.', ['Keep the intro sparse.','Remove the kick for the build or breakdown.','Restore the full rhythm exactly on the drop.']),
-      lesson('w5-d5',5,5,'Milestone: 16-bar song','Arrange Intro → Groove → Build → Drop.', ['Give each section four bars.','Confirm there are no gaps or stutters at boundaries.','Save the project to internal memory.'],'patternGrid'),
+      { id:'w5-intro', kind:'weekintro', weekTag:W(5), navLabel:'Week Overview', title:'Week 5: Four sections', objective:'Make four related variations. Use a DAW or a compatible hardware chain to assemble a song.' },
+      lesson('w5-d1',5,1,'Pattern variations','Each bounce captures four repeats of the current grid. Keep up to four bounces here until reload. Download each WAV before leaving.', ['Start with one sparse bar.','Bounce the intro.','Add hats and bounce the groove.'],'patternGrid'),
+      lesson('w5-d2',5,2,'Manual transitions','The pads launch immediately. Rehearse a hand-timed change or use a hardware pattern queue.', ['Count four bars.','Launch the next pad on beat one.','Practise returning to the intro.'],'patternGrid'),
+      lesson('w5-d3',5,3,'Write the order','Make a cue sheet on paper. Use a hardware chain if available, or line up WAVs in a DAW.', ['List the intro and groove.','Plan a build and a drop.','Check how to recall the order after a restart.'],'patternGrid'),
+      lesson('w5-d4',5,4,'Remove and restore','Use fewer hits to set up the return. Download previous pads before removing them to make space.', ['Remove the kick.','Bounce the build.','Bring the kick back and bounce the drop.'],'patternGrid'),
+      lesson('w5-d5',5,5,'Milestone: 16-bar form','Prepare four four-bar sections at one tempo. Save them as separate WAVs or record an external performance.', ['Name the sections in order.','Count four bars per section.','Keep the cue sheet with the files.'],'patternGrid'),
 
-      { id:'w6-intro', kind:'weekintro', weekTag:W(6), navLabel:'Week Overview', title:'Week 6: Resampling Internally', objective:'Turn your own patterns into new, lighter and more textured source material.' },
-      lesson('w6-d1',6,1,'Bounce a pattern','Capture four bars to a new pad using internal resampling.', ['Choose an empty destination pad.','Keep the resample path internal rather than using a microphone.','Compare source and resample length, pitch and level.'],'sliceBank'),
-      lesson('w6-d2',6,2,'Reverse transition','Reverse a bounce and place it before a section change.', ['Trim silence before reversing.','End the reversed sound exactly on the downbeat.','Lower its level if it masks the incoming kick.'],'sliceBank'),
-      lesson('w6-d3',6,3,'Layered resamples','Capture two filter states and layer them carefully.', ['Resample once dark and once bright.','High-pass one layer to reduce low-frequency buildup.','Check the combined level for clipping.'],'sliceBank'),
-      lesson('w6-d4',6,4,'Micro-chopping','Slice a chord into sixteen tiny pieces for a glitch texture.', ['Use slices longer than 5 ms.','Vary the order rather than repeating one slice.','Reduce density if the result becomes harsh.'],'sliceBank'),
-      lesson('w6-d5',6,5,'Milestone: ambient resample','Make two bars using only resampled or reversed material.', ['Do not trigger the original one-shots.','Confirm the captured audio keeps its original pitch.','Listen for clicks and unwanted DC offset.'],'sliceBank'),
+      { id:'w6-intro', kind:'weekintro', weekTag:W(6), navLabel:'Week Overview', title:'Week 6: Resampling', objective:'Turn a pattern into a fresh source without overwriting the original.' },
+      lesson('w6-d1',6,1,'Bounce a pattern','Add at least one hit and choose Bounce pattern to new pad. At 100 BPM, four bars of 4/4 last 9.6 seconds.', ['Set 100 BPM and bounce.','Play the new pad.','Check the duration and download its WAV.'],'patternGrid'),
+      lesson('w6-d2',6,2,'Reuse a bounce','Import the WAV into a free slot and make a pickup. On hardware with reverse playback, try reversing the pickup.', ['Choose the downloaded WAV.','Split into eight equal pieces.','Put a short slice just before beat one.'],'sliceBank'),
+      lesson('w6-d3',6,3,'Compare resamples','Keep the original and the processed print separate.', ['Print tone to a pad.','Compare the print with Play sample.','Download both versions to compare in a DAW.'],'sliceBank'),
+      lesson('w6-d4',6,4,'Micro-chopping','Split Chord Pad into sixteen pieces. Switch between the two pages of eight pads.', ['Choose 16 equal slices.','Try pads 2, 8, 10 and 15 out of order.','Remove a hit if the phrase sounds crowded.'],'sliceBank'),
+      lesson('w6-d5',6,5,'Milestone: second generation','Use only slices from a bounce of your own.', ['Import a four-bar WAV.','Program a new order on the grid.','Export the pattern and compare it with the first WAV.'],'patternGrid'),
 
-      { id:'w7-intro', kind:'weekintro', weekTag:W(7), navLabel:'Week Overview', title:'Week 7: Master FX & Performance Muting', objective:'Turn a saved arrangement into a playable, recoverable performance.' },
-      lesson('w7-d1',7,1,'Compression and limiting','Use dynamics control for cohesion, not loudness alone.', ['Lower threshold until gain reduction is visible.','Use a moderate ratio and compare bypassed level.','Avoid make-up gain that causes the master to clip.']),
-      lesson('w7-d2',7,2,'Isolator EQ','Practice high-pass and low-pass transitions.', ['Remove lows before a build.','Return bass on a downbeat.','Avoid leaving the master filtered by accident.']),
-      lesson('w7-d3',7,3,'Sidechain motion','Duck bass under the kick with a dedicated control or volume LFO.', ['Match the duck period to the kick pattern.','Use enough depth to create space without silencing bass.','Check headphones and speakers.']),
-      lesson('w7-d4',7,4,'Performance layout','Place eight patterns in a predictable physical order.', ['Arrange patterns left to right by song section.','Put essential mute controls under your dominant hand.','Write a one-page recovery map.']),
-      lesson('w7-d5',7,5,'Milestone: live arrangement','Perform the Week 5 song without Song Mode.', ['Launch scenes and mutes manually.','Keep the kick active through the main drop.','Record and review the complete pass.']),
+      { id:'w7-intro', kind:'weekintro', weekTag:W(7), navLabel:'Week Overview', title:'Week 7: Performance and balance', objective:'Practise contrast, avoid overload and plan a recovery.' },
+      lesson('w7-d1',7,1,'Control peaks','Overlapping hits can add up. Pattern export turns the whole render down if needed. Listen for overload during live playback.', ['Begin at low volume.','Remove overlapping hits.','Listen for a cleaner attack.'],'patternGrid'),
+      lesson('w7-d2',7,2,'Leave room for bass','Create contrast by removing low hits. With a hardware isolator, practise lowering the low band instead.', ['Take out the kick.','Bring it back on step 1.','Check the low end on headphones.'],'patternGrid'),
+      lesson('w7-d3',7,3,'Make room for the kick','Move a competing hit between beats. On gear that supports sidechain, compare this with ducking.', ['Find a crowded downbeat.','Move the second sound two steps later.','Compare the kick before and after.'],'patternGrid'),
+      lesson('w7-d4',7,4,'Performance layout','Prepare a pair of bounces for a short live switch.', ['Make one sparse and one full.','Write down the order.','Identify Stop all as a recovery control.'],'patternGrid'),
+      lesson('w7-d5',7,5,'Milestone: live return','Rehearse the handoff between pads. Use an external recorder to capture the live moves if desired.', ['Launch the sparse pad.','Bring in the full beat on the next downbeat.','Stop and restart cleanly.'],'patternGrid'),
 
-      { id:'w8-intro', kind:'weekintro', weekTag:W(8), navLabel:'Week Overview', title:'Week 8: Capstone — Export & Reflect', objective:'Finish, export and critically assess a complete track.' },
-      lesson('w8-d1',8,1,'Final arrangement','Extend the 16-bar form to at least 32 bars.', ['Add a breakdown and second drop.','Use contrast rather than adding every layer.','Aim for a clear Intro, Build, Drop and Outro.']),
-      lesson('w8-d2',8,2,'Hardware export','Render a stereo master from the device or recorder.', ['Prefer 48 kHz / 24-bit when the device supports it.','Leave peak headroom below clipping.','Name the file with track title and version.']),
-      lesson('w8-d3',8,3,'Browser export','Use the Slice Bank Export WAV control when hardware is unavailable.', ['Choose a card or resampled pattern.','Export only 44.1 or 48 kHz at 16 or 24 bit.','Play the downloaded WAV outside the guide.'],'sliceBank'),
-      lesson('w8-d4',8,4,'Critical listening','Compare balance, dynamics and structure with a legally sourced reference.', ['Is the kick punchy without dominating?','Are hats clear without becoming sharp?','Can you hear every major section change?']),
-      lesson('w8-d5',8,5,'Milestone: final track','Save a three-minute, arrangement-complete stereo WAV.', ['Confirm the export opens and plays from start to finish.','Complete the kick, hats and arrangement self-assessment.','Keep the project and export together for future revision.'],'sliceBank'),
-      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'Course complete' }
+      { id:'w8-intro', kind:'weekintro', weekTag:W(8), navLabel:'Week Overview', title:'Week 8: Export and reflect', objective:'Finish a browser loop, or record a longer arrangement with external tools.' },
+      lesson('w8-d1',8,1,'Final arrangement','Choose a four-bar loop for the browser milestone. For a full song, arrange the exported sections in a DAW or rehearse them on hardware.', ['Identify the strongest downbeat.','Leave a gap before the return.','Check the final hit flows into beat one.'],'patternGrid'),
+      lesson('w8-d2',8,2,'Choose the recording path','For hardware, use an external recorder or supported device export. For a programmed browser loop, use Export pattern WAV.', ['Choose a destination.','Check for clipping.','Name the WAV with a title and version.'],'patternGrid'),
+      lesson('w8-d3',8,3,'Browser export','Export selected sample writes the full source. Export pattern WAV writes four repeats of the current 16-step grid in stereo. Live taps and changes to controls require a separate recording.', ['Program at least one hit.','Export the pattern.','Play the downloaded WAV outside the guide.'],'patternGrid'),
+      lesson('w8-d4',8,4,'Critical listening','Compare two versions at a comfortable, similar level.', ['Is the kick clear?','Does the busiest moment have room?','Which version makes the return stronger?'],'patternGrid'),
+      lesson('w8-d5',8,5,'Milestone: keep your groove','Save a four-bar stereo pattern WAV or an externally arranged track. You can extend your sections into a three-minute performance in a DAW.', ['Confirm the file opens and plays from start to finish.','Write one change for the next session.','Keep the WAV and notes together.'],'patternGrid'),
+      { id:'complete', kind:'complete', weekTag:'Complete', navLabel:'Complete', title:'Review your work' }
     ];
   }
 
@@ -548,53 +779,50 @@ class Component extends DCCourseLogic {
     return this.audioCtx;
   }
   ensureSampler() {
-    if (this.sampler) return this.sampler;
+    if (this.sampler) { this.resumeAudio(this.sampler.ctx); return this.sampler; }
     var ctx = this.ensureAudio();
     if (!ctx) throw new Error(this.AUDIO_UNAVAILABLE);
     this.sampler = new this.SamplerEngineClass(ctx);
     return this.sampler;
   }
   selectedCard() { return this.SLICE_CARDS.find(function (card) { return card.id === this.state.selectedCardId; }, this) || this.SLICE_CARDS[0]; }
-  selectCard(id) { this.setState({ selectedCardId:id, status:'' }, this.drawWaveform.bind(this)); }
+  selectCard(id) {
+    this.stopTransport();
+    this.dragSliceIndex = null;
+    this.setState({ selectedCardId:id, selectedSliceIndex:null, selectedTrack:0, status:'' }, this.drawWaveform.bind(this));
+  }
   setSensitivity(value) { var n = Number(value && value.target ? value.target.value : value); this.setState({ sensitivity:Math.max(0, Math.min(100, n)) }); }
 
   async importSample(event) {
     var files = event && event.target && event.target.files ? Array.from(event.target.files) : [];
-    if (!files.length) return;
+    if (!files.length || this.state.importBusy) return;
     var sampler;
-    try { sampler = this.ensureSampler(); } catch (error) { this.setState({ status:error.message || 'Could not decode this file.' }); return; }
-    // One file per slot: the selected card first, then the rest of the bank
-    // in order, wrapping once — so a multi-file pick fills up to all 15
-    // slots. A file that fails (undecodable, under 5 ms) is skipped and
-    // does not consume a slot.
-    var start = Math.max(0, this.SLICE_CARDS.indexOf(this.selectedCard()));
-    var slots = [];
-    for (var s = 0; s < this.SLICE_CARDS.length; s += 1) slots.push(this.SLICE_CARDS[(start + s) % this.SLICE_CARDS.length]);
-    var imported = [], skipped = [], nextSlot = 0;
-    for (var f = 0; f < files.length; f += 1) {
-      var file = files[f], name = (file && file.name) || 'Untitled';
-      if (!file || typeof file.arrayBuffer !== 'function') { skipped.push(name + ' (not a WAV, AIFF or MP3 file)'); continue; }
-      if (nextSlot >= slots.length) { skipped.push(name + ' (bank full — 15 slots)'); continue; }
-      var card = slots[nextSlot];
+    try { sampler = this.ensureSampler(); } catch (error) { this.setState({ status:error.message }); return; }
+    this.stopTransport();
+    this.setState({ importBusy:true });
+    this.dragSliceIndex = null;
+    var keep = this.state.keepImports, generation = this.generation;
+    var start = this.SLICE_CARDS.indexOf(this.selectedCard());
+    var slots = this.SLICE_CARDS.slice(start).concat(this.SLICE_CARDS.slice(0,start)).filter(c => c.sourceType === 'original_synthesis');
+    var imported = [], skipped = [], temporary = 0;
+    for (var file of files) {
+      var name = file && file.name || 'Untitled';
+      var card = slots[imported.length];
+      if (!card) { skipped.push(name + ' (bank full — 15 slots)'); continue; }
       try {
         var bytes = await file.arrayBuffer();
-        var buffer = await sampler.loadSampleBytes(bytes, card.id);
-        if (buffer.length / buffer.sampleRate < 0.005) { sampler.buffers.delete(card.id); throw new Error('shorter than 5 ms'); }
-        card.title = name;
-        card.duration = buffer.length / buffer.sampleRate;
-        card.sampleRate = buffer.sampleRate;
-        card.sourceType = 'user_import';
-        card.originalBpm = null;
-        card.bpmConfirmed = false;
-        card.license = 'User-provided; rights not verified';
-        card.waveform = this.waveformFromBuffer(buffer);
-        card.slices = [{ index:0, start:0, end:card.duration, label:'Imported' }];
-        card.autoSliced = false; card.algorithm = null; card.sensitivity = null;
-        var saved = await this.saveStoredImport({ id:card.id, name:name, type:file.type || '', bytes:bytes, duration:card.duration, sampleRate:card.sampleRate, slices:card.slices, autoSliced:false, algorithm:null, sensitivity:null });
-        card.provenance = 'User-imported local file: ' + name + (saved ? '. Stored in this browser, so it is still here after a refresh.' : '. Not stored after refresh.');
+        // Validate before replacing any cached audio.
+        var buffer = await sampler.ctx.decodeAudioData(bytes.slice(0));
+        if (generation !== this.generation) return;
+        if (buffer.duration < 0.005) { skipped.push(name + ' (shorter than 5 ms)'); continue; }
+        var record = { id:card.id, name, bytes, token:Date.now() + '-' + Math.random(), slices:this.validImportSlices(null,buffer.duration) };
+        var saved = keep && await this.saveStoredImport(record);
+        if (generation !== this.generation) return;
+        if (!saved) temporary++;
+        sampler.buffers.set(card.id, buffer);
+        this.applyImport(card, record, buffer, saved);
         imported.push(name);
-        nextSlot += 1;
-      } catch (error) { skipped.push(name + ' (' + (error.message || 'could not decode this file') + ')'); }
+      } catch (_) { skipped.push(name + ' (could not decode here, try a PCM WAV)'); }
     }
     if (event.target) event.target.value = '';
     var parts = [];
@@ -602,45 +830,113 @@ class Component extends DCCourseLogic {
     else if (imported.length > 1) parts.push('Imported ' + imported.length + ' samples: ' + imported.join(', ') + '.');
     if (skipped.length) parts.push('Skipped ' + skipped.length + ': ' + skipped.join('; ') + '.');
     if (!imported.length && !skipped.length) parts.push('Nothing imported.');
-    this.setState({ status:parts.join(' ') }, this.drawWaveform.bind(this));
+    if (temporary) parts.push((keep ? 'Storage unavailable or slot occupied. ' : '') + temporary + ' temporary. Download your work before leaving.');
+    this.setState({ importBusy:false, selectedCardId:imported.length ? slots[0].id : this.selectedCard().id,
+      selectedSliceIndex:null, selectedTrack:0, status:parts.join(' ') }, this.drawWaveform.bind(this));
   }
 
-  waveformFromBuffer(buffer) {
-    var data = buffer.getChannelData(0), points = [], block = Math.max(1, Math.floor(data.length / 96));
-    for (var i = 0; i < 96; i += 1) { var peak = 0; for (var j = i * block; j < Math.min(data.length, (i + 1) * block); j += 1) peak = Math.max(peak, Math.abs(data[j])); points.push(Number(peak.toFixed(3))); }
-    return points;
+  setSlices(slices, algorithm) {
+    var card = this.selectedCard();
+    this.stopTransport();
+    card.slices = slices;
+    card.autoSliced = algorithm === 'transient_detection';
+    card.algorithm = algorithm;
+    card.sensitivity = card.autoSliced ? this.state.sensitivity : null;
+    this.dragSliceIndex = null;
+    this.rememberSlices(card);
+    this.setState({ selectedSliceIndex:null, selectedTrack:0,
+      status:'Created ' + slices.length + (card.autoSliced ? ' slices from detected attacks.' : ' equal slices.') },
+      this.drawWaveform.bind(this));
+  }
+  equalSlices(count) {
+    var card = this.selectedCard();
+    if (card.duration < 0.005 * count) { this.setState({status:'Choose a longer sound. Each slice needs at least 5 ms.'}); return; }
+    this.setSlices(this.makeSlices(count,card.duration), 'equal');
+  }
+  resetSlices() {
+    var card = this.selectedCard();
+    var original = this.buildSliceCards().find(c => c.id === card.id);
+    this.setSlices(card.sourceType === 'user_import' ? this.validImportSlices(null,card.duration) : original.slices, null);
+    this.setState({status:'Restored original markers.'});
   }
 
   autoSliceSelected() {
+    if (!this.ensureAudio()) return;
     var card = this.selectedCard(), sampler = this.ensureSampler();
     if (card.duration < 0.01) { this.setState({ status:'Need at least 10 ms to create two 5 ms slices.' }); return; }
     sampler.createGenerated(card);
     var slices = sampler.slice(card.id, this.state.sensitivity);
-    if (slices.length < 2) slices = this.makeSlices(Math.min(8, Math.max(2, card.slices.length), Math.floor(card.duration / 0.005)), card.duration);
-    card.slices = slices; card.autoSliced = true; card.algorithm = 'transient_detection'; card.sensitivity = this.state.sensitivity;
-    this.rememberSlices(card);
-    this.setState({ status:'Created ' + slices.length + ' slices.' }, this.drawWaveform.bind(this));
+    if (slices.length < 2) {
+      this.equalSlices(Math.min(8, Math.max(2, card.slices.length), Math.floor(card.duration / 0.005)));
+      this.setState({status:'No clear onset change. Used equal slices instead.'});
+    } else this.setSlices(slices, 'transient_detection');
   }
 
-  playSlice(index, when) { return this.ensureSampler().playSlice(this.selectedCard(), index, when); }
+  playSlice(index, when) { if (this.ensureAudio()) return this.ensureSampler().playSlice(this.selectedCard(), index, when); }
+  preview(buffer) {
+    this.stopTransport();
+    this.ensureSampler().playBuffer(buffer);
+  }
+  addBounce(source, buffer, label) {
+    if (this.bounces.length >= 4) {
+      this.setState({ status:'All four bounce pads are in use. Download a pad and remove it to make space.' });
+      return;
+    }
+    this.bounces.push({ source, buffer, label });
+    this.setState({ status:'Pad ' + this.bounces.length + ' is ready. Download the WAV to keep it.' });
+    return buffer;
+  }
   async resampleSelected() {
+    if (!this.ensureAudio()) return;
     var card = this.selectedCard(), sampler = this.ensureSampler();
-    var result = await sampler.resample(card);
-    sampler.buffers.set(card.id, result);
-    card.waveform = this.waveformFromBuffer(result);
-    card.resampled = (card.resampled || 0) + 1;
-    this.setState({ status:'Resampled ' + card.title + ' through the circuit stage (soft saturation, 12 kHz roll-off) at ' + result.sampleRate + ' Hz.' }, this.drawWaveform.bind(this));
-    return result;
+    try {
+      var result = await sampler.resample(card);
+      if (this.sampler !== sampler || sampler.buffers.get(card.id) === undefined) return;
+      return this.addBounce(card, result, card.title + (window.OfflineAudioContext || window.webkitOfflineAudioContext ? ' · tone print' : ' · dry copy'));
+    } catch (_) { this.setState({ status:'Could not process this sample. The original is unchanged.' }); }
+  }
+  renderPattern() {
+    try {
+      return this.ensureSampler().renderPattern(this.selectedCard(), this.state.pattern, this.state.tempo);
+    } catch (error) { this.setState({ status:error.message }); }
+  }
+  bouncePattern() {
+    var result = this.renderPattern();
+    if (result) return this.addBounce(this.selectedCard(), result, this.selectedCard().title + ' · 4 bars · ' + this.state.tempo + ' BPM');
+  }
+  exportPatternWav() {
+    var result = this.renderPattern();
+    if (result) return this.downloadBuffer(result, 'pattern-4-bars-' + this.state.tempo + 'bpm');
+  }
+  downloadBuffer(buffer, name) {
+    return this.downloadWav({ buffer:this.ensureSampler().encodeWav(buffer, 16), sampleRate:buffer.sampleRate, bitDepth:16, mimeType:'audio/wav' }, name);
+  }
+  exportPadWav() {
+    if (!this.ensureAudio()) return;
+    var card = this.selectedCard(), pad = this.state.selectedTrack;
+    var slice = card.slices[pad];
+    if (!slice) return;
+    var source = this.ensureSampler().createGenerated(card);
+    var start = Math.round(slice.start * source.sampleRate);
+    var end = Math.min(source.length, Math.round(slice.end * source.sampleRate));
+    var out = this.audioCtx.createBuffer(Math.min(2, source.numberOfChannels), end - start, source.sampleRate);
+    for (var ch = 0; ch < out.numberOfChannels; ch++) out.getChannelData(ch).set(source.getChannelData(ch).subarray(start,end));
+    return this.downloadBuffer(out, card.id + '-pad-' + (pad + 1));
   }
   exportSelectedWav() {
-    var card = this.selectedCard(), exported = this.ensureSampler().exportWav(card, card.bitDepth);
+    if (!this.ensureAudio()) return;
+    var card = this.selectedCard();
+    return this.downloadWav(this.ensureSampler().exportWav(card, card.bitDepth), card.id + '-' + card.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+  }
+  downloadWav(exported, name) {
     if (typeof document !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL && document.createElement) {
       var blob = new Blob([exported.buffer], { type:exported.mimeType });
       var link = document.createElement('a');
-      link.href = URL.createObjectURL(blob); link.download = card.id + '-' + card.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.wav'; link.click();
-      setTimeout(function () { URL.revokeObjectURL(link.href); }, 0);
+      link.href = URL.createObjectURL(blob); link.download = name + '.wav'; link.click();
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
     }
-    this.setState({ status:'Exported ' + exported.sampleRate + ' Hz / ' + exported.bitDepth + '-bit WAV.' });
+    var channels = new DataView(exported.buffer).getUint16(22, true);
+    this.setState({ status:'Prepared ' + name + '.wav · ' + (channels === 2 ? 'stereo' : 'mono') + ' · ' + exported.sampleRate + ' Hz · ' + exported.bitDepth + '-bit.' });
     return exported;
   }
 
@@ -653,14 +949,27 @@ class Component extends DCCourseLogic {
     return patterns.map(function (id) { var item = { id:id, start:cursor, end:cursor + bar }; cursor += bar; return item; });
   }
   setTempo(value) {
+    this.tempoDraft = null;
     var next = Math.max(40, Math.min(240, Number(value && value.target ? value.target.value : value) || 120));
     var wasPlaying = this.state.playing;
     if (wasPlaying) this.stopTransport();
     this.setState({ tempo:next }, wasPlaying ? this.startTransport.bind(this) : undefined);
   }
-  togglePatternStep(index) { this.setState(function (state) { var pattern = state.pattern.map(function (row) { return row.slice(); }); pattern[state.selectedTrack][index] = !pattern[state.selectedTrack][index]; return { pattern:pattern }; }); }
-  clearPattern() { this.setState({ pattern:this.makePattern() }); }
-  selectTrack(index) { this.setState({ selectedTrack:index }); }
+  togglePatternStep(index) {
+    if (!this.selectedCard().slices[this.state.selectedTrack]) return;
+    this.cleared = null;
+    this.setState(function (state) { var pattern = state.pattern.map(function (row) { return row.slice(); }); pattern[state.selectedTrack][index] = !pattern[state.selectedTrack][index]; return { pattern:pattern }; }); }
+  clearPattern() {
+    if (this.state.pattern.some(row => row.some(Boolean))) this.cleared = this.state.pattern;
+    this.setState({ pattern:this.makePattern() });
+  }
+  undoClear() {
+    if (!this.cleared) return;
+    var previous = this.cleared;
+    this.cleared = null;
+    this.setState({ pattern:previous });
+  }
+  selectTrack(index) { if (this.selectedCard().slices[index]) this.setState({ selectedTrack:index }); }
   // The 16-step grid runs on the shared audio-clock scheduler: the timer only
   // decides when to look ahead, each hit is booked at an exact AudioContext time,
   // and the playhead follows the step that is actually sounding.
@@ -676,10 +985,9 @@ class Component extends DCCourseLogic {
     this.startSequence('sampler', {
       onStep:function (col, at) {
         var card = self.selectedCard(), ring = 0.05;
-        self.state.pattern.forEach(function (row, pad) {
-          if (!row[col]) return;
-          var trig = self.playSlice(Math.min(pad, card.slices.length - 1), at);
-          if (trig && trig.duration > ring) ring = trig.duration;
+        self.sampler.forEachHit(card, self.state.pattern, col, function (pad) {
+          var trig = self.playSlice(pad, at);
+          if (trig.duration > ring) ring = trig.duration;
         });
         return { nodes:[], ring:ring };
       },
@@ -720,6 +1028,7 @@ class Component extends DCCourseLogic {
   waveformPointerMove(event) {
     if (this.dragSliceIndex === null) return;
     var marker = this.markerFromEvent(event), card = this.selectedCard(), i = this.dragSliceIndex;
+    if (!card.slices[i]) { this.dragSliceIndex = null; return; }
     var min = card.slices[i - 1].start + 0.005, max = card.slices[i].end - 0.005, time = Math.max(min, Math.min(max, marker.time));
     card.slices[i - 1].end = time; card.slices[i].start = time; this.drawWaveform();
   }
@@ -727,6 +1036,8 @@ class Component extends DCCourseLogic {
   waveformKeydown(event) {
     var card = this.selectedCard();
     var currentIndex = this.state.selectedSliceIndex;
+    if (card.slices.length < 2) return;
+    if (currentIndex !== null && !card.slices[currentIndex]) { this.setState({ selectedSliceIndex:null }); return; }
     if (event.key === 'ArrowLeft' && currentIndex !== null && currentIndex > 1) {
       event.preventDefault();
       this.setState({ selectedSliceIndex: currentIndex - 1 });
@@ -749,7 +1060,7 @@ class Component extends DCCourseLogic {
       this.rememberSlices(card); this.drawWaveform();
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (currentIndex === null && card.slices.length > 0) {
+      if (currentIndex === null && card.slices.length > 1) {
         this.setState({ selectedSliceIndex: 1 });
       } else if (currentIndex !== null) {
         this.setState({ selectedSliceIndex: null });
@@ -757,24 +1068,96 @@ class Component extends DCCourseLogic {
     }
   }
 
-  buildSliceCardsView() { var self = this; return this.SLICE_CARDS.map(function (card) { var selected = card.id === self.state.selectedCardId; return { id:card.id, title:card.title, meta:(card.originalBpm ? card.originalBpm + ' BPM · ' : 'One-shot · ') + card.bitDepth + '-bit', pressed:selected ? 'true' : 'false', select:function () { self.selectCard(card.id); }, style:'display:flex;flex-direction:column;text-align:left;gap:3px;padding:10px;border-radius:var(--radius-md);border:1px solid var(--color-divider);cursor:pointer;font:inherit;background:' + (selected ? 'var(--color-accent)' : 'var(--color-bg)') + ';color:' + (selected ? 'var(--color-bg)' : 'var(--color-text)') + ';' }; }); }
-  buildSlicePads(card) { var self = this; return Array.from({ length:8 }, function (_, i) { var slice = card.slices[i]; return { number:i + 1, label:slice ? slice.label : 'Empty', ariaLabel:slice ? 'Play pad ' + (i + 1) + ': ' + slice.label : 'Pad ' + (i + 1) + ' is empty', play:function () { if (slice) self.playSlice(i); }, style:'min-height:62px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px;border-radius:var(--radius-md);border:1px solid var(--color-divider);cursor:' + (slice ? 'pointer' : 'not-allowed') + ';font:inherit;background:' + (slice ? 'var(--color-accent-2-200)' : 'var(--color-neutral-300)') + ';color:var(--color-text);' }; }); }
-  buildTrackPads() { var self = this; return Array.from({ length:8 }, function (_, i) { var selected = i === self.state.selectedTrack; return { number:i + 1, pressed:selected ? 'true' : 'false', select:function () { self.selectTrack(i); }, style:'padding:9px 5px;border-radius:var(--radius-sm);border:1px solid var(--color-divider);cursor:pointer;font:inherit;font-size:12px;background:' + (selected ? 'var(--color-accent)' : 'var(--color-bg)') + ';color:' + (selected ? 'var(--color-bg)' : 'var(--color-text)') + ';' }; }); }
-  buildPatternSteps() { var self = this, row = this.state.pattern[this.state.selectedTrack]; return row.map(function (on, i) { return { number:i + 1, pressed:on ? 'true' : 'false', ariaLabel:'Pad ' + (self.state.selectedTrack + 1) + ', step ' + (i + 1), toggle:function () { self.togglePatternStep(i); }, style:'min-width:30px;aspect-ratio:1;border-radius:var(--radius-sm);border:1px solid var(--color-divider);cursor:pointer;font:inherit;font-size:10px;background:' + (on ? 'var(--color-accent-2-600)' : (i % 4 === 0 ? 'var(--color-neutral-300)' : 'var(--color-bg)')) + ';color:' + (on ? 'var(--color-bg)' : 'var(--color-text)') + ';' + (i === self.state.playCol ? 'outline:2px solid var(--color-accent);outline-offset:1px;' : '') }; }); }
+  buildSliceCardsView() { var self = this; return this.SLICE_CARDS.map(function (card) { var selected = card.id === self.state.selectedCardId; return { id:card.id, title:card.title, meta:(card.originalBpm ? card.originalBpm + ' BPM · ' : card.sourceType === 'user_import' ? (card.stored ? 'Kept · ' : 'Temporary · ') : 'One-shot · ') + card.bitDepth + '-bit output', pressed:selected ? 'true' : 'false', select:function () { self.selectCard(card.id); }, style:'display:flex;flex-direction:column;text-align:left;gap:3px;padding:10px;border-radius:var(--radius-md);border:1px solid var(--color-divider);cursor:pointer;font:inherit;background:' + (selected ? 'var(--color-accent)' : 'var(--color-bg)') + ';color:' + (selected ? 'var(--color-bg)' : 'var(--color-text)') + ';' }; }); }
+  buildSlicePads(card) {
+    var offset = this.state.selectedTrack >= 8 && card.slices.length > 8 ? 8 : 0;
+    return Array.from({ length:8 }, (_, i) => {
+      var pad = i + offset, slice = card.slices[pad];
+      return {
+        number:pad + 1, label:slice ? slice.label : 'Empty', empty:!slice || this.state.importBusy,
+        ariaLabel:slice ? 'Play pad ' + (pad + 1) + ': ' + slice.label : 'Pad ' + (pad + 1) + ' is empty',
+        play:() => { if (slice) { this.selectTrack(pad); this.playSlice(pad); } },
+        pressed:pad === this.state.selectedTrack ? 'true' : 'false'
+      };
+    });
+  }
+  buildBounces() {
+    return this.bounces.map((item, index) => ({
+      label:'Pad ' + (index + 1) + ' · ' + item.label + ' · ' + item.buffer.duration.toFixed(2) + ' s',
+      play:() => this.preview(item.buffer),
+      download:() => this.downloadBuffer(item.buffer, 'bounce-' + (index + 1)),
+      remove:() => {
+        this.stopTransport();
+        this.bounces.splice(index, 1);
+        this.setState({ status:'Removed bounce pad ' + (index + 1) + '.' });
+      }
+    }));
+  }
+  buildPatternSteps() { var self = this, row = this.state.pattern[this.state.selectedTrack]; return row.map(function (on, i) { return { number:i + 1, pressed:on ? 'true' : 'false', ariaLabel:'Pad ' + (self.state.selectedTrack + 1) + ', step ' + (i + 1), toggle:function () { self.togglePatternStep(i); }, style:'min-width:0;min-height:38px;aspect-ratio:1;border-radius:var(--radius-sm);border:1px solid var(--color-divider);cursor:pointer;font:inherit;font-size:10px;background:' + (on ? 'var(--color-accent-2-600)' : (i % 4 === 0 ? 'var(--color-neutral-300)' : 'var(--color-bg)')) + ';color:' + (on ? 'var(--color-bg)' : 'var(--color-text)') + ';' + (i === self.state.playCol ? 'outline:2px solid var(--color-accent);outline-offset:1px;' : '') }; }); }
   componentDidMount() { this.drawWaveform(); }
   componentDidUpdate() { this.drawWaveform(); }
   componentWillUnmount() { this.stopTransport(); if (this.audioCtx) { try { this.audioCtx.close(); } catch (e) {} } super.componentWillUnmount(); }
 
+  deviceRoute(step) {
+    var week = Number(step.weekTag.split(' ')[1]);
+    var reference = 'https://fael-downloads-prod.focusrite.com/customer/prod/';
+    if (this.state.device === 'rhythm') {
+      if (week === 6) return {
+        tip:'For an internal bounce, open Sample Rec, choose an empty slot and enable pad 31 (RSP). On firmware 2.0, pad 17 enables fixed length. Select 64 steps for four bars at sixteenths. Check the source level, press Record and listen back.',
+        href:reference + 'downloads/circuit_rhythm_2.0_firmware_update_addendum_v1_english_en.pdf',
+        label:'Circuit Rhythm firmware 2.0 · pp. 4–5'
+      };
+      return {
+        tip:'In Sample Mode choose Slice, then 4, 8 or 16 equal parts. For uneven hits, use Live Slice Point Recording in Expanded Note View. In Sample Rec, pad 31 (RSP) selects internal resampling. Capture the final stereo performance externally.',
+        href:reference + 's3fs-public/downloads/Circuit%20Rhythm%20User%20Guide%20v1.0%20English%20-%20EN.pdf',
+        label:'Circuit Rhythm user guide · pp. 33–35, 78'
+      };
+    }
+    if (this.state.device === 'tracks') return {
+      tip:'Choose each slice, use Export pad WAV to prepare individual hits and upload them through Novation Components. Sequence them on the four sample drum tracks. Use the browser for slicing, then record the stereo outputs with an external interface or recorder and upload new sounds through Components.',
+      href:reference + 'downloads/circuit_tracks_user_guide_v3_en.pdf', label:'Circuit Tracks user guide · p. 6'
+    };
+    if (this.state.device === 'elektron') return {
+      tip:'Export a pad WAV and use Elektron Transfer for 16-bit, 48 kHz mono samples. Try locking Sample Start and Length to different steps. Record the output externally. Write down the pattern order and rehearse rebuilding it. Chains disappear on power-off or a bank or pattern change.',
+      href:'https://www.elektron.se/media/2024/10/Model-Samples-User-Manual_ENG_OS1.13_241030.pdf',
+      label:'Model:Samples OS 1.13 · §§ 8.13, 9.2, 12.6.1'
+    };
+    if (this.state.device === 'roland') return {
+      tip:'Chop a sample by tapping the edit points or use Auto Chop. Sequence the pads, then convert a pattern or chain to a new sample. Check your firmware manual before choosing the destination. Internal audio is 16-bit linear at 48 kHz. Select external recording settings separately.',
+      href:'https://www.roland.com/global/products/sp-404mk2/', label:'SP-404MKII · sampling and specifications'
+    };
+    return null;
+  }
+
   renderVals() {
     var step = this.STEPS[this.state.step], card = this.selectedCard();
+    var pads = this.buildSlicePads(card);
+    var active = card.slices[this.state.selectedTrack] ? this.state.selectedTrack : 0;
+    var hits = card.slices.reduce((n, _, i) => n + this.state.pattern[i].filter(Boolean).length, 0);
     return {
+      dismissStatus:() => this.setState({ status:'' }), padNumber:active + 1, exportPad:() => this.exportPadWav(),
+      canUndoClear:!!this.cleared, undoClear:() => this.undoClear(),
+      device:this.state.device, route:this.deviceRoute(step), chooseDevice:e => this.setState({ device:e.target.value }),
       hasAudioError: !!this.state.audioError, audioError: this.state.audioError || '',
       weekLabel:step.weekTag, stepNumber:this.state.step + 1, totalSteps:this.STEPS.length, progressPct:Math.round(this.state.step / (this.STEPS.length - 1) * 100),
       isOverview:step.kind === 'overview', isWeekIntro:step.kind === 'weekintro', isContent:step.kind === 'content', isComplete:step.kind === 'complete',
-      currentStep:{ weekTag:step.weekTag, title:step.title, objective:step.objective, body:step.body || '', items:this.buildItems(step), showSliceBank:step.widget === 'sliceBank', showPatternGrid:step.widget === 'patternGrid' },
-      sliceCards:this.buildSliceCardsView(), selectedCard:{ title:card.title, provenance:card.provenance, tempoLabel:card.originalBpm ? card.originalBpm + ' BPM confirmed' : 'One-shot · no source BPM', waveformLabel:'Waveform for ' + card.title + ' with ' + card.slices.length + ' slice regions' }, slicePads:this.buildSlicePads(card),
+      currentStep:{ weekTag:step.weekTag, title:step.title, objective:step.objective, body:step.body || '', items:this.buildItems(step), showSliceBank:!!step.widget, showPatternGrid:!!step.widget, bankOpen:step.widget === 'sliceBank' },
+      sliceCards:this.buildSliceCardsView(), selectedCard:{ title:card.title, provenance:card.provenance, tempoLabel:card.originalBpm ? card.originalBpm + ' BPM' : 'No source BPM', waveformLabel:'Waveform for ' + card.title + ' with ' + card.slices.length + ' slice regions' }, slicePads:pads,
+      hasSecondPage:card.slices.length > 8, pageLabel:active >= 8 ? 'Show pads 1–8' : 'Show pads 9–16',
+      nextPage:() => this.selectTrack(active >= 8 ? 0 : 8),
+      resetSlices:() => this.resetSlices(), equal8:() => this.equalSlices(8), equal16:() => this.equalSlices(16),
+      selectedLabel:'Pad ' + (active + 1) + ' · ' + card.slices[active].label,
+      canBounce:hits > 0 && !this.state.importBusy, hasBounces:this.bounces.length > 0, bounces:this.buildBounces(),
+      patternSummary:hits + (hits === 1 ? ' hit per bar' : ' hits per bar') + ' · 4 bars at ' + this.state.tempo + ' BPM · ' + (960 / this.state.tempo).toFixed(2) + ' s',
+      bounce:() => this.bouncePattern(), exportPattern:() => this.exportPatternWav(),
+      stopAll:() => this.stopTransport(), preview:() => { if (this.ensureAudio()) this.preview(this.ensureSampler().createGenerated(card)); },
+      keepImports:this.state.keepImports, importBusy:this.state.importBusy, imported:card.sourceType === 'user_import',
+      changeKeep:e => this.setState({ keepImports:e.target.checked }), forget:() => this.forgetSelected(),
       sensitivity:this.state.sensitivity, status:this.state.status, importSample:function (e) { return this.importSample(e); }.bind(this), setSensitivity:function (e) { this.setSensitivity(e); }.bind(this), autoSlice:function () { this.autoSliceSelected(); }.bind(this), resample:function () { return this.resampleSelected(); }.bind(this), exportWav:function () { return this.exportSelectedWav(); }.bind(this), waveformPointerDown:function (e) { this.waveformPointerDown(e); }.bind(this), waveformPointerMove:function (e) { this.waveformPointerMove(e); }.bind(this), waveformPointerUp:function () { this.waveformPointerUp(); }.bind(this), waveformKeydown:function (e) { this.waveformKeydown(e); }.bind(this),
-      tempo:this.state.tempo, trackPads:this.buildTrackPads(), patternSteps:this.buildPatternSteps(), transportLabel:this.state.playing ? 'Stop' : 'Play', toggleTransport:function () { this.toggleTransport(); }.bind(this), clearPattern:function () { this.clearPattern(); }.bind(this), setTempo:function (e) { this.setTempo(e); }.bind(this),
+      tempo:this.tempoDraft ?? this.state.tempo,
+      editTempo:e => { this.tempoDraft = e.target.value; this.setState({}); },
+      tempoKey:e => { if (e.key === 'Enter') e.currentTarget.blur(); },
+      trackPads:pads, patternSteps:this.buildPatternSteps(), transportLabel:this.state.playing ? 'Stop' : 'Play', toggleTransport:function () { this.toggleTransport(); }.bind(this), clearPattern:function () { this.clearPattern(); }.bind(this), setTempo:function (e) { this.setTempo(e); }.bind(this),
       navGroups:this.buildNavGroups(), dialogOpen:this.state.dialogOpen, openDialog:function () { this.openCourseMap(); }.bind(this), closeDialog:function () { this.closeCourseMap(); }.bind(this), dialogKeydown:function (e) { this.onCourseMapKeydown(e); }.bind(this), stopProp:function (e) { e.stopPropagation(); }, goNext:function () { this.goNext(); }.bind(this), goBack:function () { this.goBack(); }.bind(this), clearResumeNotice:function () { this.clearResumeNotice(); }.bind(this), isFirst:this.state.step === 0, isLast:this.state.step === this.STEPS.length - 1, restart:function () { this.restart(); }.bind(this)
     };
   }

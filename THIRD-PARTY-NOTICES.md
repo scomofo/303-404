@@ -26,11 +26,18 @@ Rule (enforced by README + tests): a software or pattern-dataset license
 must never be reused as an audio-sample license. Any future audio card
 needs its own redistribution-compatible recording license.
 
-## Runtime CDN dependencies (loaded, not vendored)
+## Runtime libraries and fonts
 
-* React 18.3.1 + ReactDOM 18.3.1 (`unpkg.com`, MIT-licensed by Meta).
-* Babel Standalone 7.29.0 (`unpkg.com`, MIT-licensed by Babel).
-* Design-system fonts via `_ds/.../styles.css`.
+* React and ReactDOM 18.3.1, MIT. The production UMD files in `vendor/`
+  are the unmodified npm releases with their respective license texts.
+  Their integrity hashes are pinned in `support.js`.
+* The Latin WOFF2 files in `vendor/fonts/` come from Fontsource packages
+  `@fontsource/chakra-petch`, `@fontsource/ibm-plex-sans`,
+  `@fontsource/share-tech-mono` and `@fontsource/vt323` at 5.3.1,
+  and `@fontsource/ibm-plex-mono` at 5.3.2. Each family includes its
+  copyright notice and SIL Open Font License.
+* The runtime supports optional JSX components through Babel Standalone
+  7.29.0 on unpkg.com (MIT). The six courses use plain JavaScript.
 
-No React/Babel code is copied into this repo. `support.js` is generated
-from `dc-runtime` plus the hand-maintained `__DC_COURSE_SHARED_*` block.
+`support.js` is generated from `dc-runtime` with local React paths and
+the hand-maintained `__DC_COURSE_SHARED_*` block.

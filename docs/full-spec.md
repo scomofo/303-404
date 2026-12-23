@@ -25,13 +25,15 @@ programmed pattern, not performance timing or a recording of your playing.
   remain untouched; failed saves keep stars for the current visit with a notice
   and retry through **Check my beat**. Course and guided-practice saves stay separate.
 - Draft beats survive switching rounds while the page is open, but not a
-  reload. **Make this yours in Studio** saves the player's current steps as a
+  reload. Empty grids cannot be handed off. **Make this yours in Studio** saves the player's current steps as a
   separate project and opens that exact project. All four scenes contain the
   player's drums, with bass empty and muted; the initial arrangement loops B
   for four bars. Other projects remain intact. Failed saving keeps the player
   on the Arcade page with the beat available for retry.
 - Pads support touch, Space/Enter, arrow keys and Home/End. Playhead changes
   do not flood screen readers, and celebrations respect reduced motion.
+
+The first nonempty check per challenge and visit records the challenge, weakest lane, hint use and number of matches in `303-404/arcade/v1/listening`. Home suggests a related challenge at the same level. Scores stay independent. **Copy the reference on TR-06** opens the target in the hardware guide, separately from the editable paper grid.
 
 ### Remix Mode
 
@@ -103,7 +105,7 @@ Open **Drop Lab** from Home for a ready-to-play intro, groove, breakdown and
 return. Tap the four large scene pads or keys **1–4** to perform; changes queue
 on the next bar, with separate indicators for the scene you hear and the one
 coming next. Mute drums or bass, sweep the bass filter, or reset the current
-scene's controls. Optional prompts suggest a few live moves to try. **Make the return land** is a guided four-scene challenge: play each scene in order for one full bar. It follows playback events, adds no score or saved progress, and uses the current scene names. Record a take afterward if you want to keep the performance; see `docs/HANDOFF_DROP_LAB_GUIDED_SET.md` for the progression contract and browser acceptance steps.
+scene's controls. Optional prompts suggest a few live moves to try. **Make the return land** is a guided four-scene challenge: play each scene in order for one full bar. It follows playback events, counts a practice date on completion, adds no score, and uses the current scene names. Record a take afterward if you want to keep the performance; see `docs/HANDOFF_DROP_LAB_GUIDED_SET.md` for the progression contract and browser acceptance steps.
 
 - **Build a Drop Lab set** in Arcade builds four contrasting scenes from your
   current beat or remix B. **Perform in Drop Lab** in Studio and **Load scenes**
@@ -113,9 +115,8 @@ scene's controls. Optional prompts suggest a few live moves to try. **Make the r
   scene launches, mutes and filter moves. Finish early, listen back, and download
   the recording in the browser-supported format. Live playback and listen-back
   pause each other. Stop or hiding the tab finishes an active recording.
-- A successful new recording replaces the previous take; failed recordings keep
-  it available. Download each take you want to keep before recording again or
-  leaving. Audio takes are held only for this visit and are not stored in projects.
+- Studio and Drop Lab each retain the two latest successful takes until page exit. Failed recordings leave both intact. Starting a third take prompts before replacing an undownloaded recording. Download each take separately.
+
 - **Keep scene settings** saves a separate Studio project; repeated unchanged
   saves reuse the saved copy. **Edit in Studio** opens that exact project. These
   saves retain the final scene settings and arrangement, not a replay of live
@@ -127,9 +128,10 @@ scene's controls. Optional prompts suggest a few live moves to try. **Make the r
 
 Open `groove-studio.html` from the practice home or any course. **Use in Groove
 Studio** on a Song Bank or Drum Bank card starts a separate project with that
-pattern. The starter contains an intro, groove, breakdown and return; press
+pattern at the selected tempo. The starter contains an intro, groove, breakdown and return; press
 **Play arrangement** to hear the complete one-minute form at 128 BPM.
 
+- **Capture original** stores a validated copy of one scene. A/B playback changes at a bar boundary and always leaves the editable scene in the arrangement. Optional v1 fields `original` and `lastScene` preserve the comparison and editor position.
 - Edit four independent scenes, each with drum hits, bass notes, rests, accents,
   slides, mutes, track levels, cutoff, resonance and waveform.
 - Combine all 31 bass patterns and 11 drum patterns. Drums retain 16/32-step
@@ -170,6 +172,8 @@ routes into guided practice, all six courses and free play in Groove Studio.
 Every guide and the studio have a **Home** link; **All courses** jumps straight
 to the course list. Older `index.dc.html` bookmarks redirect to Home.
 
+The first visit offers a four-bar exercise with the last offbeat hi-hat removed from the second pair of bars. Either answer can be kept as a separate project once the player identifies the change. Both scenes stay editable. A returning player can audition four bars of a saved scene before opening Studio.
+
 ### Your first finished groove
 
 Seven original, browser-first sessions connect a short practice to a musical
@@ -186,28 +190,12 @@ listening goals, an optional stretch challenge and a brief reflection:
 | Rehearse the return | A repeatable live scene sequence and sound change |
 | Keep a finished take | A heard audio export, project backup and next idea |
 
-Starting a session opens its collapsible brief below Groove Studio's playback
-controls, with links to the instruments and back to the brief. **Next** and the
-**Practice session** selector change the brief on the same page, preserving the
-current project, playback and any live take. Free play remains available without a brief.
-The path builds on the studio starter or the learner's latest saved project;
-opening a session does not replace patterns or create a project.
+Opening a brief loads the associated project and scene. An untouched next session can continue the preceding completed project. A missing or damaged reference opens a fresh starter and offers the library. Choose another project and use **Save for later** to reconnect. A bass exercise with insufficient sounding notes offers a playable copy. Switching sessions preserves the current take in the tab.
 
-Checklists and reflections save in this browser. Completing a session requires
-all three goals and a self-assessment; visiting a page or moving a playhead earns
-no progress. **Save for later** keeps your place without completing a session or
-counting a practice day. Home resumes the most recently saved unfinished session,
-including a note-only or reflection-only draft, then recommends the first
-unfinished session or a completed skill marked **Worth another pass**. Every
-session is always accessible. After the final session, links lead into the
-sampling and keyboard courses or the full course menu. The
-practice-day count measures distinct local dates with an explicitly completed
-session during the last seven calendar days. Repeating a session on the same day
-does not add another day, and missed days do not remove completed milestones.
-These are self-reported listening checks, not automated audio assessment.
+Home prioritizes unfinished drafts, then completed skills marked **Worth another pass**, then the first untouched session. Completion requires all three listening checks, a self-assessment and a successful project save. The seven-day count combines completed session dates with one date per weekday stored under `303-404/practice-day/`. Checking a course task or nonempty beat, keeping a playable project, completing the four-scene set or recording a Studio or Drop Lab take also counts. The separate course counters measure tasks, with the 18 optional DJ scratch tasks shown apart from the 120 core tasks.
 
 Session records use separate `303-404/practice-sessions/v1/<session-id>` keys;
-course and studio saves stay independent. The optional `updatedAt` field orders
+course and studio saves stay independent. Optional `projectId` and `scene` fields link to the music. The optional `updatedAt` field orders
 unfinished drafts; older v1 records remain readable without rewriting them.
 Notes are limited to 500 characters
 and rendered as text. Storage errors are visible, corrupt or incompatible records
@@ -297,7 +285,7 @@ The **DJ-404 performance curriculum** in `DDJ-FLX4 Guide.dc.html` is one eight-w
 | 8 | Re-recording, safe export, artwork, tracklist and self-assessment |
 | 9 | Optional: scratch technique — baby scratch, stab, chirp, tear and transform |
 
-The existing cable, jog, tempo, mixer, beatmatch, cue, loop, FX and performance-map widgets remain part of the course. New labs add a phase-meter canvas, harmonic-compatibility guidance and a short practice recorder. The browser recorder creates original-synth stereo WAV drills at **44.1 kHz / 16-bit**, with a three-minute memory cap. The final 30-minute set should be recorded in rekordbox or Serato.
+The existing cable, jog, tempo, mixer, beatmatch, cue, loop, FX and performance-map widgets remain part of the course. New labs add a phase-meter canvas, harmonic-compatibility guidance and a short practice recorder. The browser recorder captures up to three minutes of actual browser mixer output in a MediaRecorder-supported format. Download before replacing a take or leaving. Use a verified hardware or software recording route for external audio and full sets. Check software licensing and streaming restrictions first.
 
 ### Transition Bank
 
@@ -334,7 +322,7 @@ Week 4 includes a dual-pane performance timeline that shows the **TD-3/RD-6 role
 | 5 | A 20-bar arrangement layering the drum grid, progression and arp by section |
 | 6 | Four style presets, practice rhythm and choosing what to study next |
 
-Everything is synthesized in the browser — five parameterised drum voices and one subtractive synth voice shared by the keys, chords and arpeggiator — so the mechanics can be practised before any software is installed. Grid cells store a **velocity** rather than a boolean and are shaded by it, because "every hit at full" is the habit Week 2 exists to break.
+The physical controller has eight pads in banks A and B. In the browser, style previews keep a recoverable copy and Play starts the edited arrangement. Everything is synthesized in the browser — five parameterised drum voices and one subtractive synth voice shared by the keys, chords and arpeggiator — so the mechanics can be practised before any software is installed. Grid cells store a **velocity** rather than a boolean and are shaded by it, because "every hit at full" is the habit Week 2 exists to break.
 
 Three guarantees the guide states in its own copy are enforced by tests rather than left to trust: **no key can produce an out-of-scale note**, and none snaps further than the nearest scale tone; a chord stacks **only scale tones**, with its Roman numeral read off the intervals the stack produced rather than assumed from the degree; and **Mutate never leaves the held chord**, abandoning an octave jump at the edge of the playable range rather than clamping onto a note outside the chord. The eight knobs edit a live filter, waveshaper and tempo-synced delay while the loop plays, and an unassigned knob target falls back to its own default rather than to zero, so reassigning a knob never silently mutes the instrument.
 
@@ -342,26 +330,15 @@ Lessons are listed by **title rather than link**, for the same reason the DDJ Pr
 
 ## Sample & Circuit Guide
 
-`SampleCircuit Guide.dc.html` is an eight-week, beginner-friendly curriculum for Novation Circuit Tracks / Rhythm, Elektron Model:Samples, Roland SP-404MKII, or the built-in browser sampler. Its sequence is power and routing, live versus step recording, slicing, motion recording, pattern chaining, resampling, performance controls, and a final stereo export.
-
-| Week | Covers |
-| --- | --- |
-| 1 | Power, routing, gain staging, sample organisation and a first pattern |
-| 2 | Step sequencing, real-time recording, quantisation, swing and ghost notes |
-| 3 | Transient detection, draggable slice markers, pad mapping and chopping |
-| 4 | Motion recording, parameter locks, sends and LFO movement |
-| 5 | Pattern variants, chains, mute states and a 16-bar form |
-| 6 | Internal resampling, reverse transitions, layering and micro-chopping |
-| 7 | Master dynamics, isolator EQ, sidechain motion and live muting |
-| 8 | A 32-bar capstone, stereo WAV export and critical listening |
+`SampleCircuit Guide.dc.html` is an eight-week, beginner-friendly curriculum for Novation Circuit Tracks / Rhythm, Elektron Model:Samples, Roland SP-404MKII, or the built-in browser sampler. The eight weeks cover signal routing, hand and grid timing, slicing, movement, four-section arrangement, resampling, performance and balance, and export. The browser goal is a four-bar WAV. Use a DAW or recorder for a longer arrangement.
 
 ### Slice Bank and browser sampler
 
-The Slice Bank contains **15 cards**. Every bundled sound is deterministically generated in the browser and uses `sourceType: original_synthesis`; the repository does not embed or download commercial recordings. This keeps the default experience immediately playable while making its provenance exact. The page can also decode a user-selected WAV, AIFF or MP3 locally, but imported audio remains the user's responsibility and is not persisted after refresh.
+The Slice Bank contains **15 cards**. Every bundled sound is deterministically generated in the browser and uses `sourceType: original_synthesis`; the repository does not embed or download commercial recordings. This keeps the default experience immediately playable while making its provenance exact. The browser may support WAV, AIFF or MP3 decoding. Imports are temporary by default. Opting into retention stores new files with names and markers in local IndexedDB. Individual removal restores the bundled sample. Start Over clears all retained imports.
 
 Each card keeps `id`, `title`, `sourceType`, `originalBpm`, `bpmConfirmed`, `bitDepth`, `sampleRate`, `duration`, `slices`, `autoSliced`, `algorithm`, `sensitivity`, `waveform`, `provenance` and `license`. One-shots use `originalBpm: null` and do not claim a tempo. Auto-sliced loops record `algorithm: transient_detection` and a 0–100 sensitivity value. Slice indices are zero-based in data and map directly to one-based pad labels.
 
-The raw Web Audio `SamplerEngine` is authored inside the guide, not in generated `support.js`. It provides `loadSample()`, transient-based `slice()`, `playSlice()`, OfflineAudioContext-backed `resample()`, and stereo PCM `exportWav()`. The internal WAV writer supports 44.1/48 kHz at 16 or 24 bit. The 16-step Pattern Lab schedules against the audio clock; a tempo change stops and restarts transport before using the new grid.
+The raw Web Audio `SamplerEngine` is authored inside the guide, not in generated `support.js`. It provides `loadSample()`, transient-based `slice()`, `playSlice()`, OfflineAudioContext-backed `resample()`, and stereo PCM `exportWav()`. The internal WAV writer supports 44.1/48 kHz at 16 or 24 bit. Source synthesis uses its original events independently of slice marker edits. Pattern export and bounce render four repeats of the current 16-step bar at the selected BPM with a hard cut at the end. Pad and source exports are separate. Download temporary bounces before leaving. The 16-step Pattern Lab schedules against the audio clock; a tempo change stops and restarts transport before using the new grid.
 
 A symbolic rhythm chart and an audio sample are not the same asset. A properly sourced chart may describe a rhythm such as the Amen pattern without bundling the original recording. Any future audio card must still document a redistribution-compatible recording license; a software or pattern-dataset license must not be reused as an audio-sample license.
 
@@ -378,7 +355,7 @@ using the same browser saves. Individual `.dc.html` files can still be opened
 directly, but browsers may isolate or block `file:` storage, so the home may
 not see saves made in other local files.
 
-The interactive guides load React 18, ReactDOM, Babel Standalone and fonts at runtime. Audio starts only after a user gesture, as required by browsers.
+The shipped guides use local React 18, ReactDOM and font assets. Only optional JSX extensions require Babel from the CDN. Audio starts only after a user gesture, as required by browsers.
 
 For an optional auto-refresh development preview, run `npm ci` and `npm run dev`.
 This uses the pinned Vite development dependency and requires Node 20.19+ or
@@ -402,17 +379,14 @@ slice edits to the bundled cards. Never stored: `dialogOpen`, playing flags,
 playheads, recorder state, transient labels, the audio-unavailable notice,
 audio nodes, contexts, timers, imported audio or object URLs. Saves are
 debounced, skipped when the snapshot is unchanged, flushed on
-`pagehide`/`visibilitychange`, and the listeners are removed on unmount. A
-version mismatch is ignored and `step` is normalized to an integer within the
-course length. Checklist hydration keeps only existing lesson IDs, valid item
-positions and boolean checks. Saved sessions can still be read when storage is
+`pagehide`/`visibilitychange`, and the listeners are removed on unmount. Unreadable or conflicting saves are left untouched and `step` is normalized to an integer within the
+course length. Checklist hydration keeps existing tasks, watch resources and milestones, truncating each to its current length. Saved sessions can still be read when storage is
 full; reading never depends on a successful probe write. Start Over resets
 in-memory state via `initialState()`. Dismissing a restored-session notice does
 not delete saved work. `test/regression.test.mjs` and `test/home.test.mjs`
 guards the key names, the transient exclusions and the round trip.
 
-If audio blobs are ever persisted, use IndexedDB rather than `localStorage`,
-and document quota, deletion and migration. See `docs/HANDOFF_*.md`.
+A clean tab skips unload writes. Failed writes show an actionable warning. Opted-in audio is held separately in the sampler IndexedDB store.
 
 ## Tests
 
@@ -485,10 +459,10 @@ _ds/                            shared Organic design system
 uploads/                        retained hardware reference images (not embedded; keeps guides light/offline-friendly)
 test/                           dependency-free harness and regression suites
 LICENSE                         MIT license for original course code
-THIRD-PARTY-NOTICES.md          dataset/CDN attributions (not re-licensed)
+THIRD-PARTY-NOTICES.md          dataset, library and font attributions (not re-licensed)
 package.json                    test script and Node engine requirement
 ```
 
 The six guides keep independent component state but share the runtime and design system. Prefer the design-system tokens in `_ds/.../styles.css` over hard-coded visual values. Maintainer notes live in `docs/HANDOFF_MODULES_1_4.md`, `docs/HANDOFF_SAMPLE_CIRCUIT.md`, and `docs/HANDOFF_DJ_404.md`.
 
-**`support.js` provenance:** the file is generated from the external `dc-runtime` TypeScript repo (rebuild with `cd dc-runtime && bun run build`; the repo's location is not recorded here, so confirm the source checkout before regenerating). The `DCCourseLogic` block between the `__DC_COURSE_SHARED_START__`/`__END__` markers is hand-maintained in this repo and must be re-inserted after any rebuild — a blind regeneration drops it.
+**`support.js` provenance:** the file is generated from the external `dc-runtime` TypeScript repo (rebuild with `cd dc-runtime && bun run build`; the repo's location is not recorded here, so confirm the source checkout before regenerating). The `DCCourseLogic` block between the `__DC_COURSE_SHARED_START__`/`__END__` markers is hand-maintained in this repo and must be re-inserted after any rebuild — a blind regeneration drops it. Retain local React paths and integrity values on rebuild.

@@ -40,8 +40,7 @@
     const id = text(value.id, 100, 'project ID');
     if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error('Invalid project ID.');
     if (!Array.isArray(value.scenes) || value.scenes.length !== 4) throw new Error('Projects need four scenes.');
-    const scenes = SCENES.map((id, index) => {
-      const s = value.scenes[index];
+    function validateScene(s, id) {
       if (!record(s) || s.id !== id || !record(s.drums) || !record(s.bass) || !record(s.mix)) throw new Error('Invalid scene.');
       if (![16, 32].includes(s.drums.steps) || !record(s.drums.rows)) throw new Error('Drum patterns need 16 or 32 steps.');
       const rows = Object.fromEntries(VOICES.map(voice => [voice, indices(s.drums.rows[voice] || [], s.drums.steps, 'drum hits')]));
@@ -62,7 +61,10 @@
       return { id, name: text(s.name, 40, 'scene name'),
         drums: { steps: s.drums.steps, rows, pair, source: sourceInfo(s.drums.source) },
         bass: { notes, accent: indices(s.bass.accent, notes.length, 'accents'), slide: indices(s.bass.slide, notes.length, 'slides'), waveform: s.bass.waveform, source: sourceInfo(s.bass.source) }, mix };
-    });
+    }
+    const scenes = SCENES.map((id, index) => validateScene(value.scenes[index], id));
+    const original = value.original;
+    if (original !== undefined && !SCENES.includes(original?.id)) throw new Error('Invalid comparison scene.');
     if (!Array.isArray(value.arrangement) || value.arrangement.length < 1 || value.arrangement.length > 8) throw new Error('Use 1–8 arrangement sections.');
     const arrangement = value.arrangement.map(part => {
       if (!record(part) || !SCENES.includes(part.scene)) throw new Error('Invalid arrangement scene.');
@@ -71,7 +73,8 @@
     if (arrangement.reduce((sum, part) => sum + part.bars, 0) > 32) throw new Error('Keep arrangements within 32 bars.');
     return { version: VERSION, id, name: text(value.name, 80, 'project name'),
       bpm: number(value.bpm, 40, 240, 'tempo'), master: number(value.master, 0, 1, 'master level'),
-      scenes, arrangement, updatedAt: Number.isFinite(value.updatedAt) ? Math.max(0, value.updatedAt) : 0 };
+      scenes, arrangement, ...(SCENES.includes(value.lastScene) ? { lastScene: value.lastScene } : {}),
+      ...(original ? { original: validateScene(original, original.id) } : {}), updatedAt: Number.isFinite(value.updatedAt) ? Math.max(0, value.updatedAt) : 0 };
   }
   function attribution(card) {
     return { id: card.id, title: card.title, type: card.sourceType,
@@ -91,11 +94,24 @@
   function createProject(banks, selections = {}) {
     const drum = banks.drums.find(card => card.id === selections.drums) || banks.drums.find(card => card.id === 'four-on-the-floor');
     const bass = banks.bass.find(card => card.id === selections.bass) || banks.bass.find(card => card.id === 'practice-1');
+    const selected = selections.bass === bass.id ? bass : selections.drums === drum.id ? drum : null;
+    const bpm = selections.bpm >= 40 && selections.bpm <= 240 && Number.isFinite(selections.bpm)
+      ? selections.bpm : selected?.bpm || 128;
     const names = ['Intro', 'Groove', 'Breakdown', 'Return'];
-    return validateProject({ version: VERSION, id: newId(), name: 'My first groove', bpm: 128, master: 0.7, updatedAt: 0,
+    return validateProject({ version: VERSION, id: newId(), name: selected ? selected.title.slice(0, 80) : 'My first groove', bpm, master: 0.7, updatedAt: 0,
       scenes: SCENES.map((id, i) => ({ id, name: names[i], drums: drumsFromCard(drum), bass: bassFromCard(bass),
         mix: { drums: 0.75, bass: 0.65, muteDrums: i === 2, muteBass: i === 0, cutoff: [650, 1200, 700, 2200][i], resonance: 5 } })),
       arrangement: SCENES.map(scene => ({ scene, bars: 8 })) });
+  }
+  function defaultScene(project) {
+    if (project.lastScene) return project.lastScene;
+    if (project.arrangement.length === 1) return project.arrangement[0].scene;
+    return 'B';
+  }
+  function canHear(scene) {
+    const { mix, drums, bass } = scene;
+    return (!mix.muteDrums && mix.drums > 0 && VOICES.some(v => v !== 'ac' && drums.rows[v].length)) ||
+      (!mix.muteBass && mix.bass > 0 && bass.notes.some(Boolean));
   }
   function totalBars(project) { return project.arrangement.reduce((sum, part) => sum + part.bars, 0); }
   function duration(project) { return totalBars(project) * 240 / project.bpm; }
@@ -128,6 +144,10 @@
       }
       return { projects: projects.sort((a, b) => b.updatedAt - a.updatedAt), damaged };
     }
+    isCurrent(id) {
+      try { return this.seen.has(id) && this.storage.getItem(PREFIX + id) === this.seen.get(id); }
+      catch { return false; }
+    }
     save(project) {
       const validated = validateProject(project);
       const previous = this.storage.getItem(PREFIX + project.id);
@@ -145,5 +165,5 @@
     }
   }
   globalThis.DCStudioProject = { VERSION, PREFIX, SCENES, VOICES, copy, noteMidi, validateProject,
-    drumsFromCard, bassFromCard, newId, createProject, totalBars, duration, arrangementEvents, ProjectStore };
+    drumsFromCard, bassFromCard, newId, createProject, defaultScene, canHear, totalBars, duration, arrangementEvents, ProjectStore };
 })();

@@ -109,3 +109,10 @@
 @media (max-width: 960px) { .arcade-layout { grid-template-columns: minmax(0, 1fr); } .arcade-rounds { min-width: 0; } .arcade-rounds ol { grid-template-columns: repeat(6, 195px); overflow-x: auto; padding: .3rem; margin: .5rem -.3rem; scroll-snap-type: x proximity; } .arcade-rounds li { scroll-snap-align: start; } .arcade-rounds > p { margin-bottom: .5rem; } }
 @media (max-width: 640px) { .lane-pads { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; } .arcade-heading { align-items: start; } .round-stars { font-size: 1.2rem; } .challenge-heading { align-items: start; } .home-header, .home-main { padding-inline: 1rem; } .beat-console { padding: 1rem; } .arcade-total strong { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { .beat-result[data-complete="true"] h3 { animation: none; } .beat-console .beat-pad[data-current="true"] { transform: none; } .beat-console .beat-pad.pad-pop { animation: none; } }
+.hardware-sheet { display:inline-flex; align-items:center; min-height:44px; margin-top:.7rem; color:#b7dfc8; }
+@media (max-width: 640px) {
+  .arcade-transport { position:sticky; top:0; z-index:4; padding:.5rem; background:#142a22; box-shadow:0 4px 12px #0004; display:grid; grid-template-columns:1fr 1fr auto; gap:.35rem; }
+  .beat-console .arcade-transport button { min-width:0; font-size:.8rem; padding:.4rem; }
+  .drum-lane { scroll-margin-top:6rem; }
+  .beat-console .beat-pad { min-height:44px; }
+}

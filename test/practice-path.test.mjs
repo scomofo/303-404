@@ -95,7 +95,7 @@ test('home → studio goals → next session → returning home preserves progre
 
   const returned = load('index.html', storage);
   assert.equal(returned.document.getElementById('path-count').textContent, '1 of 7 sessions completed');
-  assert.equal(returned.document.getElementById('practice-session-link').href, './groove-studio.html?mission=bass-space');
+  assert.equal(returned.document.getElementById('practice-session-link').href, './groove-studio.html?mission=pocket', 'Worth another pass prioritizes a revisit');
   const first = returned.document.getElementById('practice-path-list').children[0].querySelector('button');
   first.fire('click');
   assert.equal(first.getAttribute('aria-pressed'), 'true');
@@ -105,7 +105,7 @@ test('home → studio goals → next session → returning home preserves progre
   assert.equal(returned.document.getElementById('path-complete').hidden, true);
   returned.document.getElementById('practice-session-link').fire('click');
   for (const refresh of returned.events.get('pageshow')) refresh({ persisted: true });
-  assert.equal(returned.document.getElementById('practice-session-link').href, './groove-studio.html?mission=bass-space');
+  assert.equal(returned.document.getElementById('practice-session-link').href, './groove-studio.html?mission=pocket', 'Worth another pass prioritizes a revisit');
   const restored = load('groove-studio.html', storage, '?mission=pocket').document.getElementById('guided-session-body');
   assert.ok(restored.querySelectorAll('input').every(input => input.checked));
   assert.equal(restored.querySelector('form').querySelector('select').value, 'revisit');

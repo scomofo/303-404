@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert';
 import path from 'path';
 import http from 'node:http';
-import { readFile } from 'fs/promises';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'url';
 import { GUIDES } from './harness.mjs';
 
@@ -20,6 +21,8 @@ const guides = [
   'index.html',
   'index.dc.html',
   'groove-studio.html',
+  'beat-arcade.html',
+  'drop-lab.html',
   ...GUIDES.map(guide => guide.file),
 ];
 
@@ -33,6 +36,7 @@ const CONTENT_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.wav': 'audio/wav',
+  '.woff2': 'font/woff2',
 };
 
 // Guides are meant to be served over HTTP (see README: "Serve the repository
@@ -69,29 +73,25 @@ test('Guide Boot Check: guides load without errors', { skip: !chromium }, async 
     const { port } = server.address();
     const baseUrl = `http://127.0.0.1:${port}`;
 
-    const options = {};
-    // Use pre-installed Chromium in CI if available
-    if (process.env.PLAYWRIGHT_BROWSERS_PATH) {
-      options.executablePath = path.join(process.env.PLAYWRIGHT_BROWSERS_PATH, 'chromium', 'chromium');
-    }
-    browser = await chromium.launch(options);
-
+    const executablePath = process.env.CHROMIUM_PATH ||
+      (!existsSync(chromium.executablePath()) && existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+    browser = await chromium.launch({ executablePath });
     for (const guide of guides) {
       await t.test(`${guide} boots successfully`, async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
-        let navigationError = null;
+        const failures = [];
 
         page.on('error', (err) => {
-          navigationError = err;
+          failures.push(err.message);
         });
 
         // Attach the console listener before navigation so early errors
         // cannot slip past it.
-        const consoleErrors = [];
+        page.on('pageerror', err => failures.push(err.message));
         page.on('console', (msg) => {
           if (msg.type() === 'error') {
-            consoleErrors.push(msg.text());
+            failures.push(msg.text());
           }
         });
 
@@ -99,16 +99,15 @@ test('Guide Boot Check: guides load without errors', { skip: !chromium }, async 
         try {
           await page.goto(guideUrl, { waitUntil: 'domcontentloaded', timeout: 10000 });
 
-          if (navigationError) {
-            throw navigationError;
-          }
-
-          // Wait a bit for any initial scripts to run
-          await page.waitForTimeout(1000);
-
-          assert.strictEqual(consoleErrors.length, 0, `Console errors detected: ${consoleErrors.join(', ')}`);
-
-          // Check that the page has content
+          const control = {
+            'index.html': '#room-play', 'index.dc.html': '#room-play',
+            'groove-studio.html': '#drum-grid button', 'beat-arcade.html': '#pattern-grid button',
+            'drop-lab.html': '#scene-pads button',
+          }[guide] || 'footer button:last-child';
+          await page.locator(control).first().waitFor({ state: 'visible', timeout: 8000 });
+          await page.evaluate(() => document.fonts.ready);
+          assert.deepStrictEqual(failures, [], guide);
+          assert.ok((await page.locator('main').innerText()).trim().length > 40);
           const title = await page.title();
           assert.ok(title.length > 0, 'Page has no title');
 
@@ -119,6 +118,90 @@ test('Guide Boot Check: guides load without errors', { skip: !chromium }, async 
         }
       });
     }
+    await t.test('a bass draft reopens the chosen scene after making a different beat', async () => {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      page.setDefaultTimeout(8000);
+      try {
+        await page.goto(baseUrl + '/groove-studio.html?mission=bass-space');
+        await page.fill('#project-name', 'Night bus');
+        await page.click('[data-scene="D"]');
+        await page.click('#capture-original');
+        await page.click('#drum-grid button:nth-child(3)');
+        await page.fill('.session-reflection textarea', 'Compare beat four.');
+        await page.click('.session-save-later');
+        await page.goto(baseUrl + '/beat-arcade.html');
+        assert.ok(await page.isDisabled('#open-studio'));
+        await page.click('[data-voice="bd"] [data-step="0"]');
+        await page.click('#open-studio');
+        await page.waitForSelector('#scene-tabs button');
+        assert.notEqual(await page.inputValue('#project-name'), 'Night bus');
+        await page.goto(baseUrl);
+        assert.equal(await page.textContent('#room-title'), 'Night bus');
+        assert.match(await page.textContent('#practice-days'), /^1 practice day /);
+        await page.click('#room-switch');
+        assert.ok(await page.isVisible('#room-quiz'));
+        await page.click('#room-switch');
+        assert.equal(await page.textContent('#room-title'), 'Night bus');
+        await page.click('#room-continue');
+        await page.waitForSelector('#scene-tabs button');
+        assert.equal(await page.inputValue('#project-name'), 'Night bus');
+        assert.equal(await page.inputValue('.session-reflection textarea'), 'Compare beat four.');
+        assert.equal(await page.getAttribute('[data-scene="D"]', 'aria-pressed'), 'true');
+        const step = '#drum-grid button:nth-child(3)';
+        assert.equal(await page.getAttribute(step, 'aria-pressed'), 'true');
+        await page.click('#restore-original');
+        assert.equal(await page.getAttribute(step, 'aria-pressed'), 'false');
+        await page.click('#save-project');
+        await page.reload();
+        assert.equal(await page.getAttribute('[data-scene="D"]', 'aria-pressed'), 'true');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+        await page.evaluate(() => {
+          const record = JSON.parse(localStorage.getItem('303-404/practice-sessions/v1/bass-space'));
+          localStorage.removeItem('303-404/studio/project/' + record.projectId);
+        });
+        await page.reload();
+        await page.waitForSelector('#error');
+        assert.match(await page.textContent('#error'), /missing or unreadable/);
+        assert.equal(await page.inputValue('#project-name'), 'My first groove');
+        assert.ok(await page.isVisible('#project-list'));
+      } finally { await page.close(); }
+    });
+    await t.test('sampler keeps slider focus and renders audible pattern edits into a four-bar WAV', async () => {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(8000);
+      const button = name => page.getByRole('button', { name, exact: true });
+      const lesson = async name => {
+        await button('Course map').click();
+        await page.getByRole('dialog').getByRole('button', { name }).first().click();
+      };
+      async function exportPattern() {
+        const download = page.waitForEvent('download');
+        await button('Export pattern WAV').click();
+        return readFile(await (await download).path());
+      }
+      try {
+        await page.goto(baseUrl + '/SampleCircuit%20Guide.dc.html');
+        await lesson(/Load the starter pack/i);
+        const range = page.getByRole('slider', { name: 'Auto-slice sensitivity' });
+        const before = Number(await range.inputValue());
+        await range.press('ArrowRight');
+        assert.equal(Number(await range.inputValue()), before + 1);
+        assert.ok(await range.evaluate(el => el === document.activeElement));
+        await lesson(/Milestone: first beat/i);
+        await button('Pad 1, step 1').click();
+        const tempo = page.getByRole('spinbutton');
+        await tempo.fill('100');
+        await tempo.press('Tab');
+        const a = await exportPattern();
+        const rate = a.readUInt32LE(24);
+        assert.equal(a.length, 44 + 9.6 * rate * 4);
+        assert.ok(a.subarray(44).some(byte => byte));
+        await button('Pad 1, step 6').click();
+        const b = await exportPattern();
+        assert.equal(a.length, b.length);
+        assert.ok(!a.equals(b), 'adding the second hit must change the audio');
+      } finally { await page.close(); }
+    });
   } finally {
     if (browser) {
       await browser.close();

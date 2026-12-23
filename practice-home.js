@@ -93,7 +93,7 @@
 
   // Also usable by the dependency-free Node tests, without a DOM or audio runtime.
   globalThis.DCPracticeHome = { summarizeProgress, readProgress, latestSession };
-  if (typeof document !== 'undefined' && globalThis.DCCourseCatalog) {
+  if (typeof document !== 'undefined' && globalThis.DCCourseCatalog && document.getElementById('continue-practice')) {
     mount(document, window, globalThis.DCCourseCatalog);
   }
 })();

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Player week · 303–404</title>
+<style>
+*{box-sizing:border-box}
+body{background:#131619;color:#ece6d6;margin:0;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:clamp(1rem,4vw,3.25rem)}
+header{border-top:3px solid #f26b1d;padding-top:1rem}
+header span,th,dt{font:600 .85rem/1.6 ui-monospace,monospace;letter-spacing:.04em}
+header span{color:#ffac76}
+h1{font-size:clamp(2.15rem,6vw,3.6rem);line-height:1.1;margin:.5rem 0}
+p{max-width:78ch;color:#c5cbd0}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:1px;background:#3b4246;border:1px solid #3b4246;border-radius:.5rem;overflow:hidden;margin:1.6rem 0}
+dl>div{background:#20252b;padding:1rem}dt{color:#c5cbd0}dd{margin:.25rem 0 0;color:#d6f578;font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums}
+.table{overflow:auto;border-bottom:1px solid #475057}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+th,td{padding:.8rem .45rem;border-top:1px solid #3b4246}
+th:first-child{text-align:left}
+th[scope=row]{min-width:10rem}
+th small{display:block;font-weight:400;color:#acb6be}
+td[data-active]{background:#243b2c;color:#d6f578}
+td[data-idle]{color:#acb6be}
+button{cursor:pointer;font:inherit;border-radius:.3rem;color:inherit;background:#262e34;border:1px solid #687680;padding:.55rem .78rem;margin:0 .2rem;min-height:44px}
+button:hover,button:focus-visible{border-color:#ffac76}
+button:focus-visible,.table:focus-visible{outline:2px solid #d6f578}
+#status{color:#ffbc90;min-height:1.5rem}
+footer{border-top:1px solid #475057;font-size:.92rem;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span>303–404 &nbsp;/&nbsp; PLAYER TRIAL</span>
+<h1>Who came back?</h1>
+<p>Choose one week file per musician, exported on their seventh day. Each row starts on that player’s first day. Files stay on this page and disappear when you reload.</p>
+</header>
+<dl aria-live="polite">
+<div><dt>Reports included</dt><dd id="reports">0 / 5</dd></div>
+<div><dt>Active on day 2</dt><dd id="day2">—</dd></div>
+<div><dt>Returned on days 2–6</dt><dd id="returns">—</dd></div>
+<div><dt>Right on first try</dt><dd id="first">—</dd></div>
+</dl>
+<div class="table" tabindex="0" role="region" aria-label="Practice by player and day">
+<table>
+<thead><tr><th scope="col">Player</th><th scope="col">D1</th><th scope="col">D2</th><th scope="col">D3</th><th scope="col">D4</th><th scope="col">D5</th><th scope="col">D6</th><th scope="col">D7</th><th scope="col">Solved</th><th scope="col">Report</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p id="status" role="status">Waiting for the first report.</p>
+<p>✓ marks a recorded practice day. A dash indicates no recorded activity. A blank row means no usable report. The return count excludes day seven because collecting the file can prompt a visit.</p>
+<p>First tries and solves count each challenge once per player per day. A correct retry earns a solve. The accuracy figure pools all first answers, so frequent players contribute more.</p>
+<footer><p>Use the file dates to check that each week starts on the intended day. Confirm any reminders, shared browsers or gaps with the musician. This small trial can uncover friction. It cannot establish a retention rate for all players.</p></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const rows = Array.from({ length: 5 }, (_, i) => {
+  const tr = document.querySelector('tbody').insertRow();
+  const th = document.createElement('th');
+  th.scope = 'row';
+  th.textContent = 'Player ' + (i + 1);
+  const date = document.createElement('small');
+  th.append(date); tr.append(th);
+  const days = Array.from({ length: 7 }, () => tr.insertCell());
+  const solved = tr.insertCell(), controls = tr.insertCell();
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json'; input.hidden = true;
+  const pick = document.createElement('button'), remove = document.createElement('button');
+  pick.textContent = 'Choose'; pick.setAttribute('aria-label', 'Choose report for player ' + (i + 1));
+  remove.textContent = 'Clear'; remove.hidden = true;
+  remove.setAttribute('aria-label', 'Clear player ' + (i + 1));
+  controls.append(input, pick, remove);
+  const row = { days, solved, date, remove, pick, data: null };
+  pick.onclick = () => input.click();
+  remove.onclick = () => { row.data = null; update('Report cleared.'); pick.focus(); };
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    input.value = '';
+    pick.disabled = remove.disabled = true;
+    try {
+      if (file.size > 16384) throw Error();
+      const data = JSON.parse(await file.text());
+      if (data.version !== 1 || !Array.isArray(data.activity) || data.activity.length !== 7) throw Error();
+      if (data.partial !== false) { $('status').textContent = 'Incomplete history. This file was excluded. Check browser storage with the player.'; return; }
+      let last;
+      for (const d of data.activity) {
+        const time = Date.parse(d.date);
+        if (new Date(time).toISOString().slice(0,10) !== d.date || (last != null && time - last !== 86400000) ||
+            typeof d.practised !== 'boolean' || (d.tried && !d.practised) || ![d.tried, d.solved, d.first].every(Number.isInteger) ||
+            d.first < 0 || d.first > d.solved || d.solved > d.tried || d.tried > 30) throw Error();
+        last = time;
+      }
+      const totals = data.activity.map(d => [d.date,d.practised,d.tried,d.solved,d.first]);
+      const similar = rows.some(r => r !== row && JSON.stringify(r.data) === JSON.stringify(totals));
+      row.data = totals;
+      update(similar ? 'Matching activity in two reports. Check that each row belongs to a different player.' :
+        'Report loaded for player ' + (i + 1) + '. Check the start date.');
+    } catch { $('status').textContent = 'Choose a valid seven-day JSON file from Download week. The table is unchanged.'; }
+    finally { pick.disabled = remove.disabled = false; }
+  };
+  return row;
+});
+function update(message) {
+  const reports = rows.filter(row => row.data);
+  let first = 0, tries = 0;
+  for (const row of rows) {
+    row.date.textContent = row.data ? row.data[0][0] : '';
+    row.remove.hidden = !row.data;
+    row.pick.textContent = row.data ? 'Replace' : 'Choose';
+    let solved = 0, total = 0;
+    row.days.forEach((cell, index) => {
+      const d = row.data?.[index];
+      cell.toggleAttribute('data-active', !!d?.[1]);
+      cell.toggleAttribute('data-idle', !!d && !d[1]);
+      cell.textContent = !d ? '' : d[1] ? '✓' : '–';
+      cell.title = d ? d[0] + ' · ' + d[3] + '/' + d[2] + ' solved' : '';
+      if (d) { total += d[2]; solved += d[3]; first += d[4]; }
+    });
+    tries += total;
+    row.solved.textContent = !row.data ? '' : total ? solved + '/' + total : '—';
+  }
+  const count = fn => reports.length ? reports.filter(fn).length + ' / ' + reports.length : '—';
+  $('reports').textContent = reports.length + ' / 5';
+  $('day2').textContent = count(r => r.data[1][1]);
+  $('returns').textContent = count(r => r.data.slice(1,6).some(d => d[1]));
+  $('first').textContent = tries ? first + ' / ' + tries : '—';
+  $('status').textContent = message;
+}
+</script>
+</body>
+</html>

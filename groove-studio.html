@@ -13,6 +13,7 @@
   <script defer src="practice-activity.js"></script>
   <script defer src="studio/banks.js"></script>
   <script defer src="studio/project.js"></script>
+  <script defer src="music-storage.js"></script>
   <script defer src="studio/audio.js"></script>
   <script defer src="practice-sessions.js"></script>
   <script defer src="studio/app.js"></script>
@@ -23,7 +24,7 @@
   <div class="studio-shell">
     <header class="studio-header">
       <div><p class="eyebrow">303–404</p><h1>Groove Studio</h1><p class="subtle">Drums and acid bass, on one clock.</p></div>
-      <nav aria-label="Studio navigation"><a href="./index.html">Home</a><a href="./beat-arcade.html">Beat Arcade</a><a href="./index.html#practice">Guided practice</a><a href="./index.html#courses">All courses</a><a href="./Behringer%20Setup%20Guide.dc.html">TD-3 / RD-6 guide</a></nav>
+      <nav aria-label="Studio navigation"><a href="./index.html">Home</a><a href="./my-music.html">My Music</a><a href="./beat-arcade.html">Beat Arcade</a><a href="./index.html#practice">Guided practice</a><a href="./index.html#courses">All courses</a><a href="./Behringer%20Setup%20Guide.dc.html">TD-3 / RD-6 guide</a></nav>
     </header>
 
     <noscript><p class="notice">Enable JavaScript to use the instruments. Your <a href="./index.html">course links</a> are still available.</p></noscript>
@@ -115,13 +116,13 @@
 
       <section class="takes-panel" aria-labelledby="takes-heading">
         <div class="section-heading"><div><p class="eyebrow">Capture the performance</p><h2 id="takes-heading">Live take</h2></div><button id="record" type="button" aria-pressed="false">Record take</button></div>
-        <p class="subtle">Records the studio's actual output, including your scene launches, mutes and sound changes. Takes stop after three minutes. Download a take to keep it after leaving.</p>
-        <div id="take-result" class="take-result" hidden><label id="take-label" for="take-preview">Latest take</label><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="button">Download take</a></div>
-        <div id="take-result-previous" class="take-result" hidden><label id="take-label-previous" for="take-preview-previous">Latest take</label><audio id="take-preview-previous" controls preload="metadata"></audio><a id="download-take-previous" class="button">Download take</a></div>
-      <p class="subtle">Compare your last two takes here. Download each one before leaving or recording over it.</p>
+        <p class="subtle">Records the studio's actual output, including your scene launches, mutes and sound changes. Takes stop after three minutes. Takes stay on this page until you choose to keep or download them.</p>
+        <div id="take-result" class="take-result" hidden><label id="take-label" for="take-preview">Latest take</label><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="button">Download take</a> <button id="keep-take" type="button">Keep in My Music</button> <span id="keep-status" role="status"></span></div>
+        <div id="take-result-previous" class="take-result" hidden><label id="take-label-previous" for="take-preview-previous">Latest take</label><audio id="take-preview-previous" controls preload="metadata"></audio><a id="download-take-previous" class="button">Download take</a> <button id="keep-take-previous" type="button">Keep in My Music</button> <span id="keep-status-previous" role="status"></span></div>
+      <p class="subtle">Compare your last two takes here. Choose <strong>Keep in My Music</strong> to save audio in this browser. Clearing site data deletes recordings. Download a separate backup or <a href="./my-music.html#takes">open kept takes</a>.</p>
       </section>
 
-      <details class="project-library" id="library"><summary>Projects &amp; backups</summary><div class="library-content"><label>Projects saved in this browser<select id="project-list"></select></label><div class="section-actions"><button id="open-project" type="button">Open project</button><button id="delete-project" type="button">Delete selected project</button><button id="export-project" type="button">Download project backup</button><label class="button import-label">Import project<input id="import-project" type="file" accept=".json,application/json"></label></div><p class="subtle">Pattern projects save in this browser. Download a JSON backup to move them to another device or keep a separate copy. Live takes are downloaded separately.</p></div></details>
+      <details class="project-library" id="library"><summary>Projects &amp; backups</summary><div class="library-content"><label>Projects saved in this browser<select id="project-list"></select></label><div class="section-actions"><button id="open-project" type="button">Open project</button><button id="delete-project" type="button">Delete selected project</button><button id="export-project" type="button">Download project backup</button><label class="button import-label">Import project<input id="import-project" type="file" accept=".json,application/json"></label></div><p class="subtle">Pattern projects save in this browser. Download a JSON backup to move them to another device or keep a separate copy. Keep or download live takes separately.</p></div></details>
     </main>
     <footer class="studio-footer"><a href="./index.html">Back to Home</a><span>Original browser synthesis · Pattern attributions stay with your project</span></footer>
   </div>

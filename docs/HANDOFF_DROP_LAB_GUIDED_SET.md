@@ -28,7 +28,7 @@ record a take separately.
 | `test/drop.test.mjs` | Partial/wrong-scene rejection, full arc, renamed scenes and reset coverage |
 | `README.md` | Learner-facing feature summary |
 
-The guided set stores no score. The shared activity counter keeps one date per weekday. The last two takes can be played and downloaded independently until the page closes.
+The guided set stores no score. The shared activity counter keeps one date per weekday. The last two takes can be played and downloaded independently until the page closes. **Keep in My Music** writes an individual recording to the local library for later playback.
 
 ## Automated validation
 The Drop Lab test harness uses a transport double and dispatches the same

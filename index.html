@@ -18,6 +18,8 @@
   <script defer src="studio/project.js"></script>
   <script defer src="studio/audio.js"></script>
   <script defer src="arcade/game.js"></script>
+  <script defer src="ear-exercises.js"></script>
+  <script defer src="ear-practice.js"></script>
   <script defer src="practice-room.js"></script>
   <script defer src="practice-path.js"></script>
 </head>
@@ -25,36 +27,49 @@
   <a class="skip-link" href="#practice">Skip to practice</a>
   <header class="home-header">
     <a class="home-brand" href="./index.html" aria-label="303–404 Home">303–404<span class="brand-caption">Your practice room</span></a>
-    <nav class="home-nav" aria-label="Main menu"><a href="./beat-arcade.html">Beat Arcade</a><a href="./drop-lab.html">Drop Lab</a><a href="#practice">Guided practice</a><a href="#courses">Courses</a><a href="./groove-studio.html">Groove Studio</a></nav>
+    <nav class="home-nav" aria-label="Main menu"><a href="./my-music.html">My Music</a><a href="./beat-arcade.html">Beat Arcade</a><a href="./drop-lab.html">Drop Lab</a><a href="#practice">Guided practice</a><a href="#courses">Courses</a><a href="./groove-studio.html">Groove Studio</a></nav>
   </header>
   <main class="home-main">
-    <section class="listening-room" aria-labelledby="room-title">
+    <section class="listening-room" id="listening" aria-labelledby="room-title">
       <div class="room-copy">
-        <p class="eyebrow" id="room-label">Quick listen · 108 BPM</p>
-        <h1 id="room-title">Which sound drops out?</h1>
-        <p id="room-prompt">Four bars. One change halfway through. Count along and listen for the missing hit.</p>
+        <p class="eyebrow" id="room-label">Daily ear training</p>
+        <h1 id="room-title" tabindex="-1">Hear the difference</h1>
+        <p id="room-prompt">Four bars. One change halfway through. Keep your favourite version and build on it in Studio.</p>
         <p class="path-note" id="room-note" hidden></p>
         <div class="home-play-actions">
-          <button id="room-play" type="button" class="home-action home-action-primary" hidden>Play both versions</button>
+          <button id="room-play" type="button" class="home-action home-action-primary" hidden>Play A and B</button>
           <a id="room-continue" class="home-action" href="#courses">I have my gear ↓</a>
         </div>
         <p id="room-feedback" role="status"></p>
-        <button id="room-switch" type="button" hidden>Try the listening challenge</button>
+        <button id="room-switch" type="button" hidden>Today’s challenge</button>
       </div>
       <div class="room-display" id="room-display" hidden>
         <div class="room-strip"><span id="room-track">Four on the floor</span><span id="room-position">A → B</span></div>
         <div id="room-steps" aria-hidden="true"></div>
-        <div id="room-quiz" role="group" aria-label="Which sound changes?">
-          <button type="button" data-answer="bd">Kick</button>
-          <button type="button" data-answer="sd">Snare</button>
-          <button type="button" data-answer="ch">Hi-hat</button>
-        </div>
+        <div id="room-quiz" role="group" aria-labelledby="room-title" aria-describedby="room-hint"></div>
         <div id="room-choices" hidden>
           <button id="room-a" type="button">Keep A</button>
           <button id="room-b" type="button">Keep B</button>
-          <a id="room-begin" href="./beat-arcade.html">Try the snare →</a>
+          <button id="room-next" type="button">Next challenge →</button>
         </div>
         <p id="room-hint">A plays for two bars, then B takes over.</p>
+      </div>
+      <div class="ear-tools" id="ear-tools" hidden>
+        <div class="ear-coach" id="ear-coach" hidden>
+          <div><strong id="ear-suggestion"></strong><span id="ear-reason"></span></div>
+          <button id="ear-train" type="button">Practise now →</button>
+        </div>
+        <details id="ear-browse">
+          <summary><span>All 30 challenges</span><span id="ear-score"></span></summary>
+          <button type="button" id="ear-today">Back to today’s challenge</button>
+          <p id="ear-week"></p>
+          <div id="ear-skills"></div>
+          <div class="ear-report">
+            <p>Only your first answer per challenge each day counts toward accuracy. Retries count toward solves. Download a local summary of seven days of practice and listening results. No music, names or notes are included.</p>
+            <button type="button" id="ear-download">Download week</button>
+          </div>
+        </details>
+        <p id="ear-storage" role="status" hidden>Some listening history is unavailable. Results may only last for this visit.</p>
       </div>
     </section>
     <p class="room-retry" id="room-retry" hidden><span id="retry-copy"></span> <a id="retry-link" href="./beat-arcade.html"></a></p>
@@ -74,7 +89,7 @@
     <section id="practice" class="practice-path" data-practice-home aria-labelledby="path-title" tabindex="-1">
       <div class="path-heading">
         <div><p class="eyebrow">Guided practice · No hardware needed</p><h2 id="path-title">Your first finished groove</h2><p>Seven short sessions. One piece of music worth keeping. Go at your own pace; every session is open.</p></div>
-        <div class="path-stats"><strong id="path-count">7 sessions · 10–15 min each</strong><progress id="path-progress" max="7" value="0" aria-label="Guided sessions completed"></progress><span id="practice-days">Start with one good practice.</span><p class="home-note">Counts days you check a course task or a beat, keep music, complete a guided session, record a take or perform the guided set.</p></div>
+        <div class="path-stats"><strong id="path-count">7 sessions · 10–15 min each</strong><progress id="path-progress" max="7" value="0" aria-label="Guided sessions completed"></progress><span id="practice-days">Start with one good practice.</span><p class="home-note">Counts days you answer a listening challenge, check a course task or a beat, keep music, complete a guided session, record a take or perform the guided set.</p></div>
       </div>
       <div class="path-layout">
         <ol id="practice-path-list" class="path-list" aria-label="Choose a guided session"></ol>

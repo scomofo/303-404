@@ -109,3 +109,54 @@
 .room-copy .path-note { max-height:7em; overflow:auto; }
 
 #room-switch { background:transparent; color:var(--color-neutral-800); font-size:.9rem; min-height:44px; margin-top:.4rem; border:0; padding:0; text-decoration:underline; text-underline-offset:.25em; }
+
+/* Keep the daily player and the practice history together at every width. */
+.listening-room { row-gap:1.15rem; padding-bottom:1rem; scroll-margin-top:1rem; }
+#room-title:focus { outline:none; }
+.home-nav a[href="./my-music.html"] { color:var(--color-accent-700); }
+#room-quiz button { flex:1 1 6.6rem; line-height:1.3; }
+#room-quiz button[data-missed] { color:#ffc992; border-color:#ae6430; }
+#room-switch { color:var(--color-accent-700); }
+.ear-tools { grid-column:1/-1; border-top:1px solid var(--color-divider); padding-top:.55rem; }
+.ear-tools summary { position:relative; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.2rem 1rem; cursor:pointer; min-height:44px; font-size:.95rem; color:var(--color-neutral-800); padding:.4rem 0 .4rem 1.3rem; }
+.ear-tools summary::-webkit-details-marker { display:none; }
+.ear-tools summary::before { content:'›'; position:absolute; left:.1rem; top:.27rem; color:var(--color-accent-700); font:500 1.4rem/1.5 var(--font-mono); }
+.ear-tools details[open] summary::before { transform:rotate(90deg); }
+#ear-score { font:500 .84rem var(--font-mono); color:#d6f578; }
+.ear-tools button { min-height:44px; padding:.45rem .85rem; font:500 .94rem var(--font-body); color:var(--color-text); border-radius:var(--radius-md); border:1px solid var(--color-neutral-500); background:#232b31; cursor:pointer; }
+.ear-tools button:hover { background:#394044; border-color:var(--color-accent-700); }
+.ear-coach, .ear-report { display:flex; gap:.65rem 1rem; justify-content:space-between; align-items:center; flex-wrap:wrap; padding:.4rem 0 .9rem; }
+.ear-coach { border-bottom:1px solid var(--color-divider); padding-bottom:.85rem; }
+.ear-coach strong { font-weight:600; color:#d6f578; }
+.ear-coach span { display:block; font-size:.92rem; color:var(--color-neutral-800); margin-top:.2rem; }
+.ear-tools p { font-size:.9rem; margin:.5rem 0; color:var(--color-neutral-800); }
+#ear-today { margin:.25rem 0; }
+#ear-skills { display:grid; gap:.45rem; margin:1rem 0; }
+#ear-skills > div { display:grid; grid-template-columns:minmax(14rem,1.8fr) repeat(6,minmax(0,1fr)); gap:.4rem; align-items:center; }
+#ear-skills button { position:relative; padding:.4rem 0; font:500 .9rem var(--font-mono); }
+#ear-skills button[aria-pressed=true] { border-color:#ff9d5b; background:#512912; color:#ffe1bb; }
+#ear-skills button[data-done=true]::after { content:'✓'; color:#d6f578; position:absolute; right:4px; top:0; font-size:.75rem; }
+#ear-skills strong { text-transform:capitalize; font-weight:500; }
+#ear-skills small { font-weight:400; text-transform:none; color:var(--color-neutral-700); }
+.ear-report { border-top:1px solid var(--color-divider); padding:.6rem 0; }
+.ear-report p { flex:1 1 24rem; max-width:80ch; }
+#ear-storage { color:#f9c595; }
+@media (max-width:760px) {
+  #ear-skills > div { grid-template-columns:repeat(6,minmax(0,1fr)); gap:.22rem; }
+  #ear-skills strong { grid-column:1/-1; margin-top:.45rem; }
+  #ear-skills button[data-done=true]::after { right:2px; }
+  .room-display, .ear-tools, .room-copy { min-width:0; }
+  .ear-tools summary { padding-left:1.1rem; gap:.2rem .5rem; }
+  .ear-tools summary::before { left:0; }
+  .ear-coach { padding-top:.3rem; }
+}
+@media (max-width: 760px) {
+  .room-copy .eyebrow { font-size:.76rem; letter-spacing:.02em; }
+  .room-copy .home-play-actions { gap:.5rem; }
+  .room-copy .home-action { padding-inline:.6rem; }
+  #room-play { min-width:8rem; justify-content:center; }
+  #room-quiz button { flex:1 1 0; min-width:0; font-size:.86rem; overflow-wrap:anywhere; padding-inline:.25rem; }
+}
+@media (max-width: 350px) {
+  #room-quiz button { flex-basis:100%; }
+}

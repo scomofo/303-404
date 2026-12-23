@@ -61,7 +61,7 @@ extension, has a three-minute cap, and stops tracks/disconnects capture on finis
 The app pauses playback when hidden and saves edits on page exit. Changing
 tempo, arrangement, project, undo or redo stops transport. Pattern and scene
 sound edits affect steps not already in the lookahead queue. Master changes
-ramp over 15 ms. The latest two successful takes have separate download URLs until replaced or discarded. A third take prompts before replacing an undownloaded take. Backups contain no audio.
+ramp over 15 ms. The latest two successful takes have separate download URLs until replaced or discarded. A third take prompts before replacing a recording that has neither been downloaded nor kept in My Music. Only an explicit Keep action writes the recording to IndexedDB. Backups contain no audio.
 
 ## Validation and remaining checks
 

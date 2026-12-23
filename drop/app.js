@@ -7,7 +7,7 @@
   let selected = 'A', audible = null, requested = null, ctx = null, transport = null, audioEpoch = 0;
   let recordEpoch = 0, phase = 'idle', recorder = null, limitTimer = null, elapsedTimer = null, recordStarted = 0;
   let opening = false, disposed = false;
-  const takes = new A.TakeHistory(() => stopAll('Listening to your recorded take.'));
+  const takes = new A.TakeHistory(() => stopAll('Listening to your recorded take.'), 'Drop Lab');
   // The guided set is optional: if drop/mission.js failed to load, the page still
   // works and the guide section stays hidden instead of throwing at startup.
   const challenge = M ? new M.Session() : {
@@ -150,9 +150,9 @@
       $('record-status').textContent = 'Recording your performance. Finish whenever you like; the take stops at 60 seconds.';
       take.start().then(({ blob, extension }) => {
         if (disposed) return;
-        takes.add(blob, extension, name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'drop-lab');
+        takes.add(blob, extension, name);
         globalThis.DCActivity?.mark();
-        $('record-status').textContent = 'Take ready. Play it back, then download it to keep it.';
+        $('record-status').textContent = 'Take ready. Listen back, then keep it in My Music or download it.';
       }).catch(err => { error(`Could not record this take: ${err.message}`); $('record-status').textContent = 'Recording failed. Any previous take is still available. Try again or use Studio’s WAV export.'; }).finally(() => {
         clearRecordTimers(); if (recorder === take) recorder = null;
         phase = 'idle'; renderRecord();
@@ -219,7 +219,7 @@
   $('load-project').addEventListener('click', () => { if (phase !== 'idle') return; refreshProjects(); const source = projects.get($('project-list').value); if (source) useProject(source); });
   $('starter').addEventListener('click', () => { if (phase === 'idle') useProject(D.starter(banks)); });
   $('save-set').addEventListener('click', () => {
-    try { saveCopy(); $('save-status').textContent = 'Scene settings saved as a Studio project. Download your take separately to keep the live performance.'; }
+    try { saveCopy(); $('save-status').textContent = 'Scene settings saved as a Studio project. Keep or download the live take separately.'; }
     catch { $('save-status').textContent = 'Could not save scene settings. Your set is still here; free some browser storage and try again.'; }
   });
   $('open-studio').addEventListener('click', () => {

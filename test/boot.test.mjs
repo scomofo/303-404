@@ -23,6 +23,7 @@ const guides = [
   'groove-studio.html',
   'beat-arcade.html',
   'drop-lab.html',
+  'my-music.html',
   ...GUIDES.map(guide => guide.file),
 ];
 
@@ -102,7 +103,7 @@ test('Guide Boot Check: guides load without errors', { skip: !chromium }, async 
           const control = {
             'index.html': '#room-play', 'index.dc.html': '#room-play',
             'groove-studio.html': '#drum-grid button', 'beat-arcade.html': '#pattern-grid button',
-            'drop-lab.html': '#scene-pads button',
+            'drop-lab.html': '#scene-pads button', 'my-music.html': '#music-search',
           }[guide] || 'footer button:last-child';
           await page.locator(control).first().waitFor({ state: 'visible', timeout: 8000 });
           await page.evaluate(() => document.fonts.ready);
@@ -208,6 +209,117 @@ test('Guide Boot Check: guides load without errors', { skip: !chromium }, async 
         assert.match(await page.textContent('#error'), /missing or unreadable/);
         assert.ok(await page.isVisible('#project-list'));
         assert.equal(await page.inputValue('#project-name'), 'My first groove');
+      } finally { await page.close(); }
+    });
+    await t.test('daily ear training preserves the first try, transfers both scenes and keeps takes only on request', async () => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await context.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', err => errors.push(err.message));
+      try {
+        await page.goto(baseUrl);
+        await page.click('#ear-browse summary');
+        assert.equal(await page.locator('[data-exercise]').count(), 30);
+        await page.click('[data-exercise="platform-one"]');
+        assert.ok(await page.isDisabled('[data-answer="1"]'));
+        await page.click('#room-play');
+        await page.click('[data-answer="0"]');
+        assert.match(await page.textContent('#room-feedback'), /Try again/);
+        await page.waitForFunction(() => document.querySelector('#room-position').textContent.includes('/2'));
+        const library = await context.newPage();
+        await library.goto(baseUrl + '/my-music.html');
+        await library.click('#practice-list a');
+        assert.equal(await library.textContent('#room-track'), 'Platform One');
+        await library.close();
+        await page.bringToFront();
+        await page.click('[data-answer="1"]');
+        assert.match(await page.textContent('#room-feedback'), /hi-hat on step 15/);
+        assert.match(await page.textContent('#ear-suggestion'), /rhythm/);
+        assert.match(await page.textContent('#ear-week'), /0\/1 right first time/);
+        assert.match(await page.textContent('#practice-days'), /^1 practice day /);
+        await page.reload();
+        assert.equal(await page.textContent('#ear-score'), '1/30 solved');
+        await page.click('#ear-browse summary');
+        const download = page.waitForEvent('download');
+        await page.click('#ear-download');
+        const report = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+        assert.equal(report.listening.first, 0);
+        assert.equal(report.listening.solved, 1);
+        assert.equal(report.activity.length, 7);
+        await page.click('[data-exercise="platform-one"]');
+        await page.click('#room-play');
+        await page.click('[data-answer="1"]');
+        await page.click('#room-a');
+        await page.waitForSelector('#scene-tabs button');
+        assert.equal(await page.inputValue('#project-name'), 'Platform One · A');
+        assert.equal(await page.getAttribute('[data-scene="A"]', 'aria-pressed'), 'true');
+        const project = await page.evaluate(() => new DCStudioProject.ProjectStore(localStorage).list().projects[0]);
+        assert.deepEqual(project.scenes[0].drums.rows.ch, [2, 6, 10, 14]);
+        assert.deepEqual(project.scenes[1].drums.rows.ch, [2, 6, 10]);
+        await page.click('#record');
+        await page.waitForSelector('#record[aria-pressed="true"]');
+        await page.waitForTimeout(1100);
+        await page.click('#record');
+        await page.waitForSelector('#keep-take');
+        assert.equal(await page.evaluate(async () => (await DCMusicStorage.listTakes()).takes.length), 0);
+        await page.click('#keep-take');
+        await page.waitForFunction(() => document.querySelector('#keep-take').textContent.includes('Kept'));
+        await page.goto(baseUrl + '/my-music.html');
+        await page.click('[data-favorite]');
+        await page.reload();
+        await page.waitForSelector('#takes audio');
+        assert.equal(await page.locator('#favorites-list article').count(), 1);
+        await page.click('[data-preview-project]');
+        await page.waitForSelector('[data-preview-project][aria-pressed="true"]');
+        await page.fill('#music-search', 'no such piece');
+        assert.ok(await page.isHidden('#projects-list article'));
+        assert.equal(await page.getAttribute('[data-preview-project]', 'aria-pressed'), 'false');
+        await page.fill('#music-search', 'Platform One');
+        assert.ok(await page.isVisible('#projects-list article'));
+        const recorded = page.waitForEvent('download');
+        await page.click('#takes a[download]');
+        assert.ok((await readFile(await (await recorded).path())).length > 1000);
+        page.once('dialog', dialog => dialog.accept());
+        await page.click('[data-delete-take]');
+        await page.waitForSelector('#takes audio', { state: 'detached' });
+        await page.reload();
+        assert.equal(await page.evaluate(async () => (await DCMusicStorage.listTakes()).takes.length), 0);
+        assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    });
+    await t.test('the local trial viewer separates return days from collection and rejects unusable reports', async () => {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      page.setDefaultTimeout(5000);
+      try {
+        await page.goto(baseUrl);
+        const report = await page.evaluate(() => {
+          const t = DCEarPractice, log = new t.History(localStorage);
+          log.answer(DCEarExercises.exercises[0], 100, true);
+          log.answer(DCEarExercises.exercises[1], 106, false);
+          return t.report(log.snapshot(106), []);
+        });
+        await page.goto(baseUrl + '/docs/trial-review.html');
+        const put = (index, data) => page.locator('input[type=file]').nth(index).setInputFiles({
+          name: 'private.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
+        });
+        await put(0, report);
+        await page.waitForFunction(() => document.querySelector('#reports').textContent === '1 / 5');
+        assert.equal(await page.textContent('#returns'), '0 / 1');
+        assert.equal(await page.textContent('#first'), '1 / 2');
+        report.activity[1].practised = true;
+        await put(1, report);
+        await page.waitForFunction(() => document.querySelector('#reports').textContent === '2 / 5');
+        assert.equal(await page.textContent('#returns'), '1 / 2');
+        assert.equal(await page.textContent('#day2'), '1 / 2');
+        await put(2, { ...report, partial: true });
+        await page.waitForFunction(() => document.querySelector('#status').textContent.includes('excluded'));
+        await put(0, {});
+        await page.waitForFunction(() => document.querySelector('#status').textContent.includes('unchanged'));
+        assert.equal(await page.textContent('#reports'), '2 / 5');
+        await page.click('[aria-label="Clear player 2"]');
+        assert.equal(await page.textContent('#returns'), '0 / 1');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
       } finally { await page.close(); }
     });
     await t.test('sampler keeps slider focus and renders audible pattern edits into a four-bar WAV', async () => {

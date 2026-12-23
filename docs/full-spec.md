@@ -115,7 +115,7 @@ scene's controls. Optional prompts suggest a few live moves to try. **Make the r
   scene launches, mutes and filter moves. Finish early, listen back, and download
   the recording in the browser-supported format. Live playback and listen-back
   pause each other. Stop or hiding the tab finishes an active recording.
-- Studio and Drop Lab each retain the two latest successful takes until page exit. Failed recordings leave both intact. Starting a third take prompts before replacing an undownloaded recording. Download each take separately.
+- Studio and Drop Lab each retain the two latest successful takes until page exit. Failed recordings leave both intact. Starting a third take prompts before replacing a recording without a download or library copy. Download or keep each take separately.
 
 - **Keep scene settings** saves a separate Studio project; repeated unchanged
   saves reuse the saved copy. **Edit in Studio** opens that exact project. These
@@ -148,7 +148,7 @@ pattern at the selected tempo. The starter contains an intro, groove, breakdown 
 - Record the studio's live output, including scene launches, mutes and sound
   changes, through `MediaStreamAudioDestinationNode` and `MediaRecorder`.
   Takes stop after three minutes and download in the browser-supported WebM,
-  Ogg or M4A format. Listen back before downloading; takes do not persist on reload.
+  Ogg or M4A format. Listen back and choose **Keep in My Music** or download the take before leaving.
 - Autosave edits to separate browser-local projects, save copies, undo/redo,
   and import/export portable `.groove.json` backups. Invalid imports do not
   replace current work. Quota failures and conflicting edits in another tab
@@ -172,7 +172,13 @@ routes into guided practice, all six courses and free play in Groove Studio.
 Every guide and the studio have a **Home** link; **All courses** jumps straight
 to the course list. Older `index.dc.html` bookmarks redirect to Home.
 
-The first visit offers a four-bar exercise with the last offbeat hi-hat removed from the second pair of bars. Either answer can be kept as a separate project once the player identifies the change. Both scenes stay editable. A returning player can audition four bars of a saved scene before opening Studio.
+The listening panel selects one of 30 original four-bar comparisons by local civil date. Six rounds each cover rhythm, bass, accents, slides and arrangement. **All 30 challenges** lets a player switch questions at any time. The Studio transport plays two bars of A followed by two of B. Answer controls become active in the fourth bar. Each answer replays a short comparison of one bar each. A miss gets a listening cue. A correct choice reveals the explanation and **Keep A** and **Keep B**. Both scenes remain editable in a new project. The chosen version loops for four bars. Returning players can preview their linked groove or newest project and switch to the daily question.
+
+One key per exercise under `303-404/ear/v1/` keeps up to 30 answered dates with first-answer accuracy and eventual success. A retry never overwrites the first result. Blocked writes fall back to memory with a warning. The coach prioritises an unfinished question, a delayed retry, a different example of a skill with recent misses, a fresh question and finally an older question. The skill comparison uses up to six recent first answers within 14 local dates. The separate seven-day download contains dates, practice indicators and aggregate listening results. It excludes IDs, recordings, individual answers and project content. See [the trial protocol](PLAYER_TRIAL.md).
+
+### My Music
+
+`my-music.html` reads projects, unfinished listening challenges, unfinished courses, guided drafts, revisits and pinned patterns from their existing stores. A project star writes a separate `303-404/music/favorite/<id>` key. The library previews four bars of a saved scene, pauses other playback and preserves the scene when opening Studio. Studio and Drop Lab each expose two temporary recording slots. **Keep in My Music** explicitly stores the selected Blob and metadata in the `takes` store of the `303-404/music` IndexedDB database. Storage failures leave the download available. A user can listen, download and remove individual recordings in the library. Audio stays separate from portable project JSON.
 
 ### Your first finished groove
 
@@ -192,7 +198,7 @@ listening goals, an optional stretch challenge and a brief reflection:
 
 Opening a brief loads the associated project and scene. An untouched next session can continue the preceding completed project. A missing or damaged reference opens a fresh starter and offers the library. Choose another project and use **Save for later** to reconnect. A bass exercise with insufficient sounding notes offers a playable copy. Switching sessions preserves the current take in the tab.
 
-Home prioritizes unfinished drafts, then completed skills marked **Worth another pass**, then the first untouched session. Completion requires all three listening checks, a self-assessment and a successful project save. The seven-day count combines completed session dates with one date per weekday stored under `303-404/practice-day/`. Checking a course task or nonempty beat, keeping a playable project, completing the four-scene set or recording a Studio or Drop Lab take also counts. The separate course counters measure tasks, with the 18 optional DJ scratch tasks shown apart from the 120 core tasks.
+Home prioritizes unfinished drafts, then completed skills marked **Worth another pass**, then the first untouched session. Completion requires all three listening checks, a self-assessment and a successful project save. The seven-day count combines completed session dates with one date per weekday stored under `303-404/practice-day/`. Answering a listening challenge, checking a course task or nonempty beat, keeping a playable project, completing the four-scene set or recording a Studio or Drop Lab take also counts. The separate course counters measure tasks, with the 18 optional DJ scratch tasks shown apart from the 120 core tasks.
 
 Session records use separate `303-404/practice-sessions/v1/<session-id>` keys;
 course and studio saves stay independent. Optional `projectId` and `scene` fields link to the music. The optional `updatedAt` field orders
@@ -386,7 +392,7 @@ in-memory state via `initialState()`. Dismissing a restored-session notice does
 not delete saved work. `test/regression.test.mjs` and `test/home.test.mjs`
 guards the key names, the transient exclusions and the round trip.
 
-A clean tab skips unload writes. Failed writes show an actionable warning. Opted-in audio is held separately in the sampler IndexedDB store.
+A clean tab skips unload writes. Failed writes show an actionable warning. Opted-in sampler imports and explicitly kept Studio and Drop Lab takes use separate IndexedDB databases.
 
 ## Tests
 
@@ -418,7 +424,10 @@ There is no install step. The suite uses Node's built-in `node:test` and `node:a
 | `test/arcade.test.mjs` | Exact-lane scoring, target/draft isolation, immutable best scores, failed-save recovery, keyboard events, pending-audio cancellation, remix variations and full-scene undo, A/B comparison state, solo/export isolation and exact Studio project handoff using a DOM/audio double; does not test visual layout or browser sound |
 | `test/mission.test.mjs` | Guided remix progression, hats-only edits, uninterrupted comparison bars, stale-listen invalidation, adaptive hints, ungraded reflections and save-gated completion |
 | `test/drop.test.mjs` | Independent scene generation, queued/audible controls, capture limits and finalization, cancellation, listen-back cleanup, project save/import recovery and handoffs using DOM/audio doubles; no browser layout or sound assessment |
-| `test/boot.test.mjs` | Optional Playwright boot check; skipped when Playwright is not installed, including in the dependency-free CI job |
+| `test/ear-exercises.test.mjs` | Independent answer key, score differences and synthesis events for every exercise |
+| `test/ear-practice.test.mjs` | Local rotation, daily accuracy, coach selection, corrupt saves and week report boundaries |
+| `test/my-music.test.mjs` | Opt-in take storage and rotation, quota failures, previews, unfinished questions, favourites and source warnings |
+| `test/boot.test.mjs` | Playwright CI job for page startup, project recovery, listening, recording, library, trial report review and sampler export. Skipped when Playwright is absent locally. |
 
 The test harness loads each guide's inline component logic against a stub runtime and stub Web Audio API. Timing tests wait for the data they need instead of depending on a fixed wall-clock window, and every engine started by a test is disposed during cleanup.
 
@@ -428,6 +437,11 @@ The test harness loads each guide's inline component logic against a stub runtim
 index.html                     home, main menu, guided practice and all six courses
 index.dc.html                  legacy bookmark redirect to Home
 practice-home.css / .js         home styling and read-only course progress summary
+practice-room.js                A/B listening and saved scene previews
+ear-exercises.js                original ear-training scores and question content
+ear-practice.js                 local history, rotation, coach and week export
+my-music.html / .css / .js      library search, playback and navigation
+music-storage.js                opt-in recordings and project favourites
 practice-sessions.js            original seven-session curriculum and local progress store
 practice-path.css / .js         shared guided-practice interface for Home and Studio
 course-catalog.js               generated lesson labels and checklist sizes

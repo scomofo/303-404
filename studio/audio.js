@@ -293,7 +293,8 @@
   // Only rotate on a successful recording. Both players own their Blob URL
   // until it ages out or the page unloads.
   class TakeHistory {
-    constructor(onPreview) {
+    constructor(onPreview, source) {
+      this.source = source;
       this.takes = [];
       this.count = 0;
       this.slots = ['', '-previous'].map((suffix, index) => {
@@ -304,13 +305,56 @@
           onPreview();
         });
         link.addEventListener('click', () => { if (this.takes[index]) this.takes[index].downloaded = true; });
-        return { audio, link, label: el('take-label'), row: el('take-result') };
+        const keep = el('keep-take');
+        keep.addEventListener('click', () => this.keep(this.takes[index]));
+        return { audio, link, keep, notice: el('keep-status'), label: el('take-label'), row: el('take-result') };
       });
+      const refresh = () => {
+        if (document.hidden) return;
+        for (const take of this.takes) if (take.kept) this.checkKept(take);
+      };
+      document.addEventListener('visibilitychange', refresh);
+      globalThis.addEventListener?.('pageshow', refresh);
+      globalThis.addEventListener?.('focus', refresh);
     }
-    get unsaved() { return this.takes.some(take => !take.downloaded); }
+    async checkKept(take) {
+      const id = take.kept;
+      try {
+        const exists = await globalThis.DCMusicStorage.hasTake(id, take.createdAt);
+        if (id !== take.kept) return;
+        take.error = exists ? '' : 'No longer in My Music. You can save this copy again.';
+        if (!exists) take.kept = null;
+      } catch {
+        if (id !== take.kept) return;
+        take.error = 'Cannot verify the saved recording. Download a backup before leaving.';
+      }
+      this.showKeepState(take);
+    }
+    get unsaved() { return this.takes.some(take => !take.downloaded && !take.kept); }
+    showKeepState(take) {
+      const slot = this.slots[this.takes.indexOf(take)];
+      if (!slot) return; // A recording may rotate while the transaction commits.
+      slot.keep.disabled = !!(take.pending || take.kept);
+      slot.keep.textContent = take.kept ? 'Kept in My Music' : take.pending ? 'Saving…' : 'Keep in My Music';
+      slot.keep.setAttribute('aria-label', slot.keep.textContent + ' · Take ' + take.number);
+      slot.notice.textContent = take.error || (take.kept ? 'Saved in this browser.' : '');
+    }
+    async keep(take) {
+      if (!take || take.pending || take.kept) return;
+      take.pending = true; take.error = '';
+      this.showKeepState(take);
+      try {
+        take.kept = await globalThis.DCMusicStorage.keepTake(take);
+      } catch {
+        take.error = 'Could not keep this take in browser storage. Download it before leaving or try again.';
+      } finally {
+        take.pending = false;
+        this.showKeepState(take);
+      }
+    }
     allowRecording() {
       const older = this.takes[1];
-      return !older || older.downloaded ||
+      return !older || older.downloaded || older.kept ||
         window.confirm(`A successful recording will replace take ${older.number}. Cancel to download it first. Continue?`);
     }
     pause() { for (const slot of this.slots) slot.audio.pause(); }
@@ -318,12 +362,14 @@
       if (this.closed) return;
       const url = URL.createObjectURL(blob);
       this.pause();
-      this.takes.unshift({ url, extension, name, number: ++this.count, downloaded: false });
+      this.takes.unshift({ url, blob, extension, name, number: ++this.count, downloaded: false, createdAt: Date.now(), source: this.source });
       if (this.takes.length > 2) URL.revokeObjectURL(this.takes.pop().url);
       this.takes.forEach((take, i) => {
         const { row, link, audio, label } = this.slots[i];
         label.textContent = `Take ${take.number} · ${take.name}`;
-        link.download = `${take.name}-take-${take.number}.${take.extension}`;
+        const filename = take.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'groove';
+        link.download = `${filename}-take-${take.number}.${take.extension}`;
+        this.showKeepState(take);
         link.textContent = `Download take ${take.number} · ${take.extension.toUpperCase()}`;
         link.href = audio.src = take.url;
         row.hidden = false;

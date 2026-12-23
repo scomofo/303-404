@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reopen saved grooves, replay kept takes and resume practice on this browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; media-src 'self' blob:; connect-src 'self';">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>My Music · 303–404</title>
+  <link rel="stylesheet" href="_ds/organic-a1ee2274-b5d1-4b02-b801-60a22fb5cbe6/styles.css">
+  <link rel="stylesheet" href="practice-home.css">
+  <link rel="stylesheet" href="my-music.css">
+  <script defer src="studio/banks.js"></script>
+  <script defer src="studio/project.js"></script>
+  <script defer src="studio/audio.js"></script>
+  <script defer src="practice-sessions.js"></script>
+  <script defer src="ear-exercises.js"></script>
+  <script defer src="ear-practice.js"></script>
+  <script defer src="course-catalog.js"></script>
+  <script defer src="practice-home.js"></script>
+  <script defer src="music-storage.js"></script>
+  <script defer src="my-music.js"></script>
+</head>
+<body class="practice-home music-page">
+  <a class="skip-link" href="#library">Skip to library</a>
+  <header class="home-header">
+    <a class="home-brand" href="./index.html">303–404<span class="brand-caption">Your practice room</span></a>
+    <nav class="home-nav" aria-label="Main menu"><a href="./index.html">Home</a><a href="./my-music.html" aria-current="page">My Music</a><a href="./groove-studio.html">Groove Studio</a><a href="./drop-lab.html">Drop Lab</a><a href="./beat-arcade.html">Beat Arcade</a></nav>
+  </header>
+  <main id="library" class="home-main">
+    <div class="library-head">
+      <div><p class="eyebrow">Saved in this browser</p><h1>My Music</h1></div>
+      <label class="library-search">Search your library<input type="search" id="music-search" placeholder="Title, sound, tempo or note" autocomplete="off"></label>
+    </div>
+    <p class="music-copy">Clearing site data removes local saves. Download takes here and back up projects in Studio to keep separate copies.</p>
+    <noscript>Enable JavaScript to read your saved music in this browser.</noscript>
+    <nav class="library-links" id="library-links" aria-label="Jump to a collection">
+      <a href="#projects">Projects <span id="projects-count">0</span></a>
+      <a href="#takes">Takes <span id="takes-count">0</span></a>
+      <a href="#practice">Practice <span id="practice-count">0</span></a>
+      <a href="#favorites">Favorites <span id="favorites-count">0</span></a>
+    </nav>
+    <p role="alert" id="local-warning"></p>
+    <p role="status" id="music-status"></p>
+    <button class="home-action" id="clear-search" type="button" hidden>Clear search</button>
+    <section id="projects" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Saved projects</h2>
+      <p id="preview-status" role="status"></p>
+      <div id="projects-list" class="music-grid"></div>
+      <p class="empty" id="projects-empty" hidden>Start with a beat, then save it in Studio to bring it back here. <a href="./groove-studio.html">Open Groove Studio →</a></p>
+    </section>
+    <section id="takes" aria-labelledby="takes-heading">
+      <h2 id="takes-heading" tabindex="-1">Kept takes</h2>
+      <p role="alert" id="take-warning"></p>
+      <div id="takes-list" class="music-grid"></div>
+      <p class="empty" id="takes-empty" hidden>Record in Studio or Drop Lab and choose <strong>Keep in My Music</strong>. Audio stays on the recording page until you choose to save it. <a href="./drop-lab.html">Record a set →</a></p>
+    </section>
+    <section id="practice" aria-labelledby="practice-heading">
+      <h2 id="practice-heading">Resume practice</h2>
+      <div id="practice-list" class="music-grid"></div>
+      <p class="empty" id="practice-empty" hidden>Unfinished listening challenges, courses, drafts and sessions marked for another pass appear here. <a href="./index.html#practice">Choose a session →</a></p>
+    </section>
+    <section id="favorites" aria-labelledby="favorites-heading">
+      <h2 id="favorites-heading">Favorites</h2>
+      <div id="favorites-list" class="music-grid"></div>
+      <p class="empty" id="favorites-empty" hidden>Star a saved project or pin a pattern in the Song Bank or Drum Bank. <a href="./Behringer%20Setup%20Guide.dc.html">Visit the TD-3 / RD-6 guide →</a></p>
+    </section>
+  </main>
+  <footer class="home-footer"><a href="./index.html">Back to Home ↑</a> · <a href="./index.html#listening">Practice listening</a></footer>
+</body>
+</html>

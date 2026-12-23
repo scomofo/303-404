@@ -29,7 +29,7 @@ Six single-page interactive courses that share one runtime and design system, pl
 - Loop a scene and queue the next one on a bar boundary, or reorder up to eight arrangement sections totalling 32 bars.
 - **Capture original** keeps a copy of a scene alongside your edits. Audition either version on a bar boundary, then keep the edit or restore the original. The comparison survives a save and reload.
 - Export the arrangement as stereo 44.1 kHz / 16-bit WAV, including 1.1 seconds of release tails. Offline export and playback share the same synthesis engine and step events.
-- Record live output (scene launches, mutes, sound changes) via `MediaStreamAudioDestinationNode` and `MediaRecorder`; takes stop after three minutes and don't persist on reload.
+- Record live output (scene launches, mutes, sound changes) via `MediaStreamAudioDestinationNode` and `MediaRecorder`; takes stop after three minutes. Keep a recording in My Music or download it before leaving.
 - Projects autosave to browser-local storage, with undo/redo, save-as-copy, and portable `.groove.json` import/export. An invalid import won't replace your current work, and quota failures and conflicting edits in another tab are surfaced instead of silently overwriting.
 
 The studio synthesizes its own sounds — an approximation of the instruments, not a hardware input or a sample player.
@@ -44,15 +44,21 @@ Home uses the first nonempty check of each challenge during a visit to suggest a
 
 ## Drop Lab
 
-A ready-to-play intro, groove, breakdown and return on four large scene pads (or keys 1–4). Scene changes queue on the next bar, with separate indicators for the scene you're hearing and the one coming next. Mute drums or bass, sweep the bass filter, or reset the current scene. **Make the return land** is a guided challenge: play each scene in order for one full bar — no score. Finishing the set counts as a practice day. **Record a take** captures up to 60 seconds of live output, including scene launches, mutes and filter moves; Studio and Drop Lab each keep the latest two takes for the visit. Download each separately before leaving or replacing it. Sets can be built from an Arcade beat, imported from Studio, and saved back to Studio as a separate project.
+A ready-to-play intro, groove, breakdown and return on four large scene pads (or keys 1–4). Scene changes queue on the next bar, with separate indicators for the scene you're hearing and the one coming next. Mute drums or bass, sweep the bass filter, or reset the current scene. **Make the return land** is a guided challenge: play each scene in order for one full bar — no score. Finishing the set counts as a practice day. **Record a take** captures up to 60 seconds of live output, including scene launches, mutes and filter moves; Studio and Drop Lab each keep the latest two takes for the visit. Choose **Keep in My Music** or download each take separately before leaving or replacing it. Sets can be built from an Arcade beat, imported from Studio, and saved back to Studio as a separate project.
 
 ## Practice home
 
-Home starts with a four-bar listening challenge. Identify the missing instrument, then keep either version in Studio or try a guided snare exercise. Returning players can preview their last saved scene and open the matching project directly.
+Home offers a daily four-bar listening challenge. A plays twice, then B plays twice. Identify the change and hear a shorter comparison after each answer. **Keep A** or **Keep B** opens a separate Studio project with both versions editable. A returning player can preview the linked practice scene or latest saved project, then switch to the daily challenge.
+
+**All 30 challenges** opens six examples each of rhythm, bass, accents, slides and arrangement. Each local day brings a new question. The coach suggests unfinished questions, a delayed retry or a new example of a skill that needs practice. Only the first answer to each exercise per day affects accuracy. A correct retry still counts as a solve. **Download week** exports seven local dates, activity indicators and listening totals, including counts by skill. See the [five-player trial](docs/PLAYER_TRIAL.md) and [offline report viewer](docs/trial-review.html).
+
+### My Music
+
+Open [My Music](my-music.html) to search projects, preview the last saved scene, star favourites and resume unfinished practice. Unfinished listening questions reopen at the exact challenge. The library also shows pinned Song Bank and Drum Bank patterns with their source warnings. A take goes into the library only when you choose **Keep in My Music** in Studio or Drop Lab. Play, download or delete individual recordings there. Clearing browser data can remove local saves. Use separate project backups and audio downloads for permanent copies.
 
 Seven guided sessions each take 10–15 minutes. Complete three listening goals and a self-assessment or use **Save for later**. The session record keeps the project ID, scene, checks, reflection and note. Missing projects open a fresh starter with a recovery message. A draft takes priority, followed by a skill marked **Worth another pass** and the next unfinished session. Hardware course cards have a separate **Continue lesson** link. Optional DJ scratch drills have their own count.
 
-The seven-day indicator counts distinct local dates. Check a task or nonempty beat, keep a playable groove, finish a guided session or guided set, or record a Studio or Drop Lab take. The separate `303-404/practice-day/` store holds one date per weekday. No analytics are sent off-device.
+The seven-day indicator counts distinct local dates. Answer a listening challenge, check a task or nonempty beat, keep a playable groove, finish a guided session or guided set, or record a Studio or Drop Lab take. The separate `303-404/practice-day/` store holds one date per weekday. No analytics are sent off-device.
 
 ## Run it
 
@@ -108,7 +114,7 @@ Drum cards identify their sources, including tr808r and GiantSteps. Check `bpmCo
 
 ## Persistence contract
 
-Every guide persists serializable learner state to versioned, namespaced `localStorage` through the shared `DCCourseLogic` adapter in `support.js`, under keys `303-404/behringer/v1`, `303-404/tr06/v1`, `303-404/ddj-flx4/v1`, `303-404/mpk-mini-mk4/v1`, `303-404/hybrid/v1` and `303-404/sample-circuit/v1`. Stored: step, checklists, patterns, mixer and knob settings, tempo, selections. Playing flags, playheads, recorder state, audio nodes, contexts, imported audio bytes and object URLs stay out of localStorage. Only opted-in sampler imports use IndexedDB. Saves are debounced, skipped when nothing changed, and flushed on `pagehide`/`visibilitychange`. Existing unreadable or conflicting saves are protected. A clean tab skips the final write. Start Over resets the course after confirmation. Studio projects, Arcade scores, practice sessions and course saves are all separate stores.
+Every guide persists serializable learner state to versioned, namespaced `localStorage` through the shared `DCCourseLogic` adapter in `support.js`, under keys `303-404/behringer/v1`, `303-404/tr06/v1`, `303-404/ddj-flx4/v1`, `303-404/mpk-mini-mk4/v1`, `303-404/hybrid/v1` and `303-404/sample-circuit/v1`. Stored: step, checklists, patterns, mixer and knob settings, tempo, selections. Playing flags, playheads, recorder state, audio nodes, contexts, imported audio bytes and object URLs stay out of localStorage. IndexedDB holds opted-in sampler imports and explicitly kept Studio and Drop Lab recordings in separate databases. Listening history keeps the last 30 answered dates per exercise under `303-404/ear/v1/`. Project stars use `303-404/music/favorite/`. Saves are debounced, skipped when nothing changed, and flushed on `pagehide`/`visibilitychange`. Existing unreadable or conflicting saves are protected. A clean tab skips the final write. Start Over resets the course after confirmation. Studio projects, Arcade scores, practice sessions and course saves are all separate stores.
 
 ## Tests
 
@@ -116,7 +122,7 @@ Every guide persists serializable learner state to versioned, namespaced `localS
 npm test
 ```
 
-There's no install step: the suite uses Node's built-in `node:test` and `node:assert` on Node 20+, and GitHub Actions runs it on Node 20 and 22 for pushes to `main` and pull requests. Twenty test files in `test/` guard, among other things:
+There's no install step: the suite uses Node's built-in `node:test` and `node:assert` on Node 20+, and GitHub Actions runs it on Node 20 and 22 for pushes to `main` and pull requests. The suites cover the following areas.
 
 - `structure` — step rendering, unique ids, Course Map behaviour, restart state, accessibility and design-system rules across all six guides
 - `songbank` / `drumbank` / `slicebank` / `transitionbank` — card schemas, provenance, tempo rules, chart/engine agreement
@@ -124,7 +130,9 @@ There's no install step: the suite uses Node's built-in `node:test` and `node:as
 - `timing` — lookahead scheduling, exact grids, swing, filter envelopes, pattern-chain boundaries
 - `studio` / `arcade` / `mission` / `drop` — project validation and isolation, exact-lane scoring, immutable best scores, guided-remix progression, scene generation and take capture, all against DOM/audio doubles (no browser layout or sound assessment)
 - `home` / `practice-sessions` / `practice-path` — catalog consistency, honest checklist progress, corrupt-save isolation, quota failure, cross-tab conflicts
-- `boot` — separate Playwright CI job for the entry points, a cross-project resume and the sampler slider and WAV. Skips locally without Playwright. Set `CHROMIUM_PATH` to select a Chromium executable.
+- `ear-exercises` / `ear-practice` — independent musical answer key, synthesis events, local day boundaries, retries, coach recommendations and weekly summary privacy
+- `my-music` — opt-in takes, download safety, previews and saved project links
+- `boot` — separate Playwright CI job for the entry points, cross-project resume, daily exercise, Studio recording, library, trial viewer, sampler slider and WAV. Skips locally without Playwright. Set `CHROMIUM_PATH` to select a Chromium executable.
 
 The harness loads each guide's inline component logic against a stub runtime and a stub Web Audio API.
 
@@ -134,7 +142,11 @@ The harness loads each guide's inline component logic against a stub runtime and
 index.html                       home, main menu, guided practice, course list
 index.dc.html                    legacy bookmark redirect to Home
 practice-home.css / .js          home styling and course progress summary
-practice-room.js                 quick listening exercise and saved groove preview
+practice-room.js                 daily listening player and saved groove preview
+ear-exercises.js                 30 original A/B scores and teaching prompts
+ear-practice.js                  rotation, listening history, coaching and reports
+my-music.html / .css / .js       searchable local library and previews
+music-storage.js                 project stars and opt-in audio storage
 practice-activity.js             seven local practice dates
 vendor/                          React production files, Latin fonts and licenses
 practice-sessions.js             seven-session curriculum and local progress store
@@ -161,6 +173,8 @@ scripts/build-course-catalog.mjs catalog generator (npm run catalog)
 scripts/build-studio-banks.mjs   studio bank generator (npm run studio:banks)
 test/                            dependency-free harness and regression suites
 docs/full-spec.md                the complete feature specification
+docs/HARDWARE_ACCEPTANCE.md      source audit and hands-on checks
+docs/PLAYER_TRIAL.md             week-long listening and return trial
 docs/HANDOFF_*.md                maintainer handoff notes per feature
 ```
 

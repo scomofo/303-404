@@ -14,6 +14,7 @@
   <script defer src="practice-activity.js"></script>
   <script defer src="studio/banks.js"></script>
   <script defer src="studio/project.js"></script>
+  <script defer src="music-storage.js"></script>
   <script defer src="studio/audio.js"></script>
   <script defer src="drop/project.js"></script>
   <script defer src="drop/mission.js"></script>
@@ -21,7 +22,7 @@
 </head>
 <body class="practice-home drop-page">
   <a class="skip-link" href="#stage">Skip to scene pads</a>
-  <header class="home-header"><a class="home-brand" href="./index.html">303–404<span class="brand-caption">Your practice room</span></a><nav class="home-nav" aria-label="Main menu"><a href="./index.html">Home</a><a href="./beat-arcade.html">Beat Arcade</a><a href="./drop-lab.html" aria-current="page">Drop Lab</a><a href="./groove-studio.html">Groove Studio</a></nav></header>
+  <header class="home-header"><a class="home-brand" href="./index.html">303–404<span class="brand-caption">Your practice room</span></a><nav class="home-nav" aria-label="Main menu"><a href="./index.html">Home</a><a href="./my-music.html">My Music</a><a href="./beat-arcade.html">Beat Arcade</a><a href="./drop-lab.html" aria-current="page">Drop Lab</a><a href="./groove-studio.html">Groove Studio</a></nav></header>
   <main class="home-main">
     <div class="drop-heading"><div><p class="eyebrow">Perform · Record · Play it back</p><h1>Drop Lab</h1></div><p>Four scenes. Your timing. Your set.</p></div>
     <noscript><p>Enable JavaScript to use Drop Lab. Your <a href="./index.html#courses">courses</a> are still available.</p></noscript>
@@ -44,14 +45,14 @@
       <p class="grid-help">Keyboard: 1–4 launch scenes. Try holding a groove for four bars before making a change.</p>
       <div class="drop-record"><div><h3>Keep the performance</h3><p>Record up to 60 seconds of scene changes, mutes and filter moves.</p></div><button id="record" type="button" aria-pressed="false">Record a take</button><span id="record-time" aria-live="off">0:00 / 1:00</span></div>
       <p id="record-status" class="console-status" role="status">Recording captures the app’s sound. No microphone is needed.</p>
-      <div id="take-result" class="take-result" hidden><label id="take-label" for="take-preview">Latest take</label><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="home-action">Download take</a></div>
-      <div id="take-result-previous" class="take-result" hidden><label id="take-label-previous" for="take-preview-previous">Latest take</label><audio id="take-preview-previous" controls preload="metadata"></audio><a id="download-take-previous" class="home-action">Download take</a></div>
-      <p class="grid-help">Compare your last two takes here. Download each one before leaving or recording over it.</p>
+      <div id="take-result" class="take-result" hidden><label id="take-label" for="take-preview">Latest take</label><audio id="take-preview" controls preload="metadata"></audio><a id="download-take" class="home-action">Download take</a> <button id="keep-take" type="button">Keep in My Music</button> <span id="keep-status" role="status"></span></div>
+      <div id="take-result-previous" class="take-result" hidden><label id="take-label-previous" for="take-preview-previous">Latest take</label><audio id="take-preview-previous" controls preload="metadata"></audio><a id="download-take-previous" class="home-action">Download take</a> <button id="keep-take-previous" type="button">Keep in My Music</button> <span id="keep-status-previous" role="status"></span></div>
+      <p class="grid-help">Compare your last two takes here. Choose <strong>Keep in My Music</strong> to save audio in this browser. Clearing site data deletes recordings. Download a separate backup or <a href="./my-music.html#takes">open kept takes</a>.</p>
       <p id="error" class="arcade-error" role="alert" hidden></p>
     </section>
     <section class="drop-bottom" aria-label="Performance ideas and projects">
       <div class="drop-prompt"><p class="eyebrow">Try this</p><h2 id="prompt-title">Leave some space</h2><p id="prompt-text">Play the intro, let the groove settle, then make room with the breakdown. Bring the full groove back when it feels right.</p><button id="next-prompt" type="button" class="home-action">Another idea</button></div>
-      <div class="drop-projects"><h2>Your scenes</h2><label>Saved Studio project<select id="project-list"></select></label><div class="drop-project-actions"><button id="load-project" type="button" class="home-action">Load scenes</button><button id="starter" type="button" class="home-action">Use starter</button><button id="save-set" type="button" class="home-action">Keep scene settings</button><button id="open-studio" type="button" class="home-action">Edit in Studio ↗</button></div><p id="save-status" class="home-note" role="status">Keeping settings saves a new project. Your live performance is saved with Download take.</p></div>
+      <div class="drop-projects"><h2>Your scenes</h2><label>Saved Studio project<select id="project-list"></select></label><div class="drop-project-actions"><button id="load-project" type="button" class="home-action">Load scenes</button><button id="starter" type="button" class="home-action">Use starter</button><button id="save-set" type="button" class="home-action">Keep scene settings</button><button id="open-studio" type="button" class="home-action">Edit in Studio ↗</button></div><p id="save-status" class="home-note" role="status">Keeping settings saves a new project. Keep or download the live take separately.</p></div>
     </section>
   </main>
 </body>

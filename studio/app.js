@@ -9,7 +9,7 @@
   let ctx = null, transport = null, starting = false, audioRequest = 0, lastEvent = null;
   let recorder = null, recordLimit = null, exporting = false, preparingTake = false;
 
-  const takes = new A.TakeHistory(() => stopPlayback('Listening to your recorded take.'));
+  const takes = new A.TakeHistory(() => stopPlayback('Listening to your recorded take.'), 'Groove Studio');
   function status(message) { $('status').textContent = message; }
   function error(message) { $('error').textContent = message; $('error').hidden = !message; }
   function scene() { return project.scenes.find(scene => scene.id === selectedScene); }
@@ -323,9 +323,9 @@
       recorder = take; error(''); $('record').textContent = 'Stop recording'; $('record').setAttribute('aria-pressed', 'true');
       status('Recording the live studio output. Scene changes, mutes and sound edits are captured.');
       take.start().then(({ blob, extension }) => {
-        takes.add(blob, extension, filename(name));
+        takes.add(blob, extension, name);
         globalThis.DCActivity?.mark();
-        status('Take ready. Listen back and download it to keep it.');
+        status('Take ready. Listen back, then keep it in My Music or download it.');
       }).catch(err => error(err.message)).finally(() => {
         clearTimeout(recordLimit); recordLimit = null;
         if (recorder === take) recorder = null;
@@ -465,7 +465,13 @@
   $('delete-project').addEventListener('click', () => {
     const id = $('project-list').value, saved = projects.get(id);
     if (!saved || !window.confirm(`Delete “${saved.name}” from this browser? Download a project backup first if you want to keep it.`)) return;
-    try { store.remove(id); projects.delete(id); if (project.id === id) useProject(P.createProject(banks)); else renderLibrary(); status('Project deleted from this browser.'); }
+    try {
+      store.remove(id); projects.delete(id);
+      try { globalThis.DCMusicStorage?.setFavorite(window.localStorage, id, false); }
+      catch { /* A missing project is always excluded from favorites. */ }
+      if (project.id === id) useProject(P.createProject(banks)); else renderLibrary();
+      status('Project deleted from this browser.');
+    }
     catch (err) { error(err.message || 'The project could not be deleted.'); }
   });
   $('export-project').addEventListener('click', () => {

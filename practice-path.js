@@ -58,6 +58,7 @@
     refresh();
     window.addEventListener('pageshow', refresh);
     window.addEventListener('focus', refresh);
+    window.addEventListener('practice-activity', refresh);
     window.addEventListener('storage', event => { if (event.key === null || event.key.startsWith('303-404/')) refresh(); });
   }
 
